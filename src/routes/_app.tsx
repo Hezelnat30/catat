@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
-import { BottomNav } from '@/components/bottom-nav'
+import { BottomNav } from '@/components/common'
 import { sessionQueryOptions } from '@/features/auth'
 
 export const Route = createFileRoute('/_app')({

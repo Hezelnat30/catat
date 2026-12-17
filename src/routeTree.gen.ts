@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as MasukRouteImport } from './routes/masuk'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppAnggaranRouteImport } from './routes/_app/anggaran'
 import { Route as AppPengaturanRouteImport } from './routes/_app/pengaturan'
+import { Route as AppTransaksiRouteImport } from './routes/_app/transaksi'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 
 const AppRoute = AppRouteImport.update({
@@ -29,9 +31,19 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAnggaranRoute = AppAnggaranRouteImport.update({
+  id: '/anggaran',
+  path: '/anggaran',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPengaturanRoute = AppPengaturanRouteImport.update({
   id: '/pengaturan',
   path: '/pengaturan',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTransaksiRoute = AppTransaksiRouteImport.update({
+  id: '/transaksi',
+  path: '/transaksi',
   getParentRoute: () => AppRoute,
 } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
@@ -43,12 +55,16 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/masuk': typeof MasukRoute
+  '/anggaran': typeof AppAnggaranRoute
   '/pengaturan': typeof AppPengaturanRoute
+  '/transaksi': typeof AppTransaksiRoute
   '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRoutesByTo {
   '/masuk': typeof MasukRoute
+  '/anggaran': typeof AppAnggaranRoute
   '/pengaturan': typeof AppPengaturanRoute
+  '/transaksi': typeof AppTransaksiRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/': typeof AppIndexRoute
 }
@@ -56,20 +72,36 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/masuk': typeof MasukRoute
+  '/_app/anggaran': typeof AppAnggaranRoute
   '/_app/pengaturan': typeof AppPengaturanRoute
+  '/_app/transaksi': typeof AppTransaksiRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/_app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/masuk' | '/pengaturan' | '/auth/callback'
+  fullPaths:
+    | '/'
+    | '/masuk'
+    | '/anggaran'
+    | '/pengaturan'
+    | '/transaksi'
+    | '/auth/callback'
   fileRoutesByTo: FileRoutesByTo
-  to: '/masuk' | '/pengaturan' | '/auth/callback' | '/'
+  to:
+    | '/masuk'
+    | '/anggaran'
+    | '/pengaturan'
+    | '/transaksi'
+    | '/auth/callback'
+    | '/'
   id:
     | '__root__'
     | '/_app'
     | '/masuk'
+    | '/_app/anggaran'
     | '/_app/pengaturan'
+    | '/_app/transaksi'
     | '/auth/callback'
     | '/_app/'
   fileRoutesById: FileRoutesById
@@ -103,11 +135,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/anggaran': {
+      id: '/_app/anggaran'
+      path: '/anggaran'
+      fullPath: '/anggaran'
+      preLoaderRoute: typeof AppAnggaranRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/pengaturan': {
       id: '/_app/pengaturan'
       path: '/pengaturan'
       fullPath: '/pengaturan'
       preLoaderRoute: typeof AppPengaturanRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/transaksi': {
+      id: '/_app/transaksi'
+      path: '/transaksi'
+      fullPath: '/transaksi'
+      preLoaderRoute: typeof AppTransaksiRouteImport
       parentRoute: typeof AppRoute
     }
     '/auth/callback': {
@@ -121,12 +167,16 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppAnggaranRoute: typeof AppAnggaranRoute
   AppPengaturanRoute: typeof AppPengaturanRoute
+  AppTransaksiRoute: typeof AppTransaksiRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAnggaranRoute: AppAnggaranRoute,
   AppPengaturanRoute: AppPengaturanRoute,
+  AppTransaksiRoute: AppTransaksiRoute,
   AppIndexRoute: AppIndexRoute,
 }
 
