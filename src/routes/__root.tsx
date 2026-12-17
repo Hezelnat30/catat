@@ -1,4 +1,3 @@
-import { BottomNav } from '@/components/bottom-nav'
 import appCss from '@/styles.css?url'
 import type { QueryClient } from '@tanstack/react-query'
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from '@tanstack/react-router'
@@ -21,12 +20,7 @@ function RootDocument({ children }: { children: ReactNode }) {
 function RootComponent() {
   return (
     <RootDocument>
-      <div className="mx-auto flex min-h-dvh max-w-md flex-col pt-[env(safe-area-inset-top)]">
-        <main className="flex-1 px-4 pb-24">
-          <Outlet />
-        </main>
-        <BottomNav />
-      </div>
+      <Outlet />
     </RootDocument>
   )
 }
@@ -40,7 +34,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: 'theme-color', content: '#131318', media: '(prefers-color-scheme: dark)' },
       { title: 'Catat' },
     ],
-    links: [{ rel: 'stylesheet', href: appCss }],
+    links: [
+      { rel: 'stylesheet', href: appCss },
+      // .ico untuk browser lama (sizes="32x32" supaya browser modern tetap pilih SVG).
+      { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      // icon-192/512 & icon-maskable-512 dipakai manifest PWA (F8).
+    ],
   }),
   component: RootComponent,
 })

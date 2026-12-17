@@ -1,13 +1,41 @@
+# deps
 node_modules
-.DS_Store
+
+# build output
 dist
 dist-ssr
-*.local
-.env
+.output
 .nitro
 .tanstack
-.wrangler
-.output
 .vinxi
+.vercel
+.wrangler
+
+# env & secrets (.env.example tetap di-commit)
+.env
+.env.*
+!.env.example
+*.local
+
+# supabase CLI (state lokal hasil `supabase link`)
+supabase/.temp
+supabase/.branches
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.idea
+*.swp
+
+# developer
+CLAUDE.md
+PRD-Catat.md
+
+# misc
 __unconfig*
 todos.json

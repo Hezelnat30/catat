@@ -1,0 +1,829 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.2"
+  }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+  public: {
+    Tables: {
+      budgets: {
+        Row: {
+          amount: number
+          category_id: string
+          created_at: string
+          cycle_id: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          category_id: string
+          created_at?: string
+          cycle_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          category_id?: string
+          created_at?: string
+          cycle_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "budgets_category_id_user_id_fkey"
+            columns: ["category_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "budgets_cycle_id_user_id_fkey"
+            columns: ["cycle_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "cycle_category_spend"
+            referencedColumns: ["cycle_id", "user_id"]
+          },
+          {
+            foreignKeyName: "budgets_cycle_id_user_id_fkey"
+            columns: ["cycle_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "cycles"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      categories: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          default_wallet_id: string | null
+          due_day: number | null
+          id: string
+          is_system: boolean
+          kind: string
+          name: string
+          sort: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          default_wallet_id?: string | null
+          due_day?: number | null
+          id?: string
+          is_system?: boolean
+          kind: string
+          name: string
+          sort?: number
+          user_id: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          default_wallet_id?: string | null
+          due_day?: number | null
+          id?: string
+          is_system?: boolean
+          kind?: string
+          name?: string
+          sort?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "categories_default_wallet_id_user_id_fkey"
+            columns: ["default_wallet_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wallet_balances"
+            referencedColumns: ["wallet_id", "user_id"]
+          },
+          {
+            foreignKeyName: "categories_default_wallet_id_user_id_fkey"
+            columns: ["default_wallet_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wallets"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      connect_tokens: {
+        Row: {
+          created_at: string
+          id: string
+          label: string
+          last_used_at: string | null
+          revoked_at: string | null
+          token_hash: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          label: string
+          last_used_at?: string | null
+          revoked_at?: string | null
+          token_hash: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label?: string
+          last_used_at?: string | null
+          revoked_at?: string | null
+          token_hash?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      cycles: {
+        Row: {
+          created_at: string
+          ends_on: string
+          id: string
+          is_early: boolean
+          nominal_payday: string
+          salary_amount: number | null
+          salary_confirmed_at: string | null
+          starts_on: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ends_on: string
+          id?: string
+          is_early?: boolean
+          nominal_payday: string
+          salary_amount?: number | null
+          salary_confirmed_at?: string | null
+          starts_on: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ends_on?: string
+          id?: string
+          is_early?: boolean
+          nominal_payday?: string
+          salary_amount?: number | null
+          salary_confirmed_at?: string | null
+          starts_on?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      drafts: {
+        Row: {
+          connect_token_id: string | null
+          created_at: string
+          dedupe_key: string
+          id: string
+          parse_status: string
+          parsed: Json | null
+          raw_text: string
+          received_at: string
+          ref: string | null
+          rule_snapshot: Json | null
+          rule_touched: boolean
+          source_app: string | null
+          status: string
+          suggested_category_id: string | null
+          suggested_wallet_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          connect_token_id?: string | null
+          created_at?: string
+          dedupe_key: string
+          id?: string
+          parse_status: string
+          parsed?: Json | null
+          raw_text: string
+          received_at?: string
+          ref?: string | null
+          rule_snapshot?: Json | null
+          rule_touched?: boolean
+          source_app?: string | null
+          status?: string
+          suggested_category_id?: string | null
+          suggested_wallet_id?: string | null
+          user_id: string
+        }
+        Update: {
+          connect_token_id?: string | null
+          created_at?: string
+          dedupe_key?: string
+          id?: string
+          parse_status?: string
+          parsed?: Json | null
+          raw_text?: string
+          received_at?: string
+          ref?: string | null
+          rule_snapshot?: Json | null
+          rule_touched?: boolean
+          source_app?: string | null
+          status?: string
+          suggested_category_id?: string | null
+          suggested_wallet_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "drafts_connect_token_id_user_id_fkey"
+            columns: ["connect_token_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "connect_tokens"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "drafts_suggested_category_id_user_id_fkey"
+            columns: ["suggested_category_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "drafts_suggested_wallet_id_user_id_fkey"
+            columns: ["suggested_wallet_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wallet_balances"
+            referencedColumns: ["wallet_id", "user_id"]
+          },
+          {
+            foreignKeyName: "drafts_suggested_wallet_id_user_id_fkey"
+            columns: ["suggested_wallet_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wallets"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      merchant_rules: {
+        Row: {
+          category_id: string
+          confirm_count: number
+          created_at: string
+          display_name: string
+          id: string
+          last_confirmed_at: string
+          merchant_key: string
+          user_id: string
+          wallet_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_id: string
+          confirm_count?: number
+          created_at?: string
+          display_name: string
+          id?: string
+          last_confirmed_at?: string
+          merchant_key: string
+          user_id: string
+          wallet_id: string
+        }
+        Update: {
+          category_id?: string
+          confirm_count?: number
+          created_at?: string
+          display_name?: string
+          id?: string
+          last_confirmed_at?: string
+          merchant_key?: string
+          user_id?: string
+          wallet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "merchant_rules_category_id_user_id_fkey"
+            columns: ["category_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "merchant_rules_wallet_id_user_id_fkey"
+            columns: ["wallet_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wallet_balances"
+            referencedColumns: ["wallet_id", "user_id"]
+          },
+          {
+            foreignKeyName: "merchant_rules_wallet_id_user_id_fkey"
+            columns: ["wallet_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wallets"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      payday_overrides: {
+        Row: {
+          created_at: string
+          id: string
+          month: string
+          pay_date: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          month: string
+          pay_date: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          month?: string
+          pay_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          payday_day: number | null
+          payday_weekend_rule: string
+          salary_wallet_id: string | null
+          setup_completed_at: string | null
+          setup_step: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          payday_day?: number | null
+          payday_weekend_rule?: string
+          salary_wallet_id?: string | null
+          setup_completed_at?: string | null
+          setup_step?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          payday_day?: number | null
+          payday_weekend_rule?: string
+          salary_wallet_id?: string | null
+          setup_completed_at?: string | null
+          setup_step?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_salary_wallet_fk"
+            columns: ["salary_wallet_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wallet_balances"
+            referencedColumns: ["wallet_id", "user_id"]
+          },
+          {
+            foreignKeyName: "profiles_salary_wallet_fk"
+            columns: ["salary_wallet_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wallets"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          last_success_at: string | null
+          p256dh: string
+          user_agent: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          last_success_at?: string | null
+          p256dh: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          last_success_at?: string | null
+          p256dh?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      transactions: {
+        Row: {
+          amount: number
+          category_id: string | null
+          created_at: string
+          dedupe_key: string | null
+          draft_id: string | null
+          fee_transaction_id: string | null
+          from_wallet_id: string | null
+          id: string
+          merchant: string | null
+          note: string | null
+          occurred_at: string
+          ref: string | null
+          source: string
+          source_app: string | null
+          to_wallet_id: string | null
+          type: string
+          user_id: string
+          wallet_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category_id?: string | null
+          created_at?: string
+          dedupe_key?: string | null
+          draft_id?: string | null
+          fee_transaction_id?: string | null
+          from_wallet_id?: string | null
+          id?: string
+          merchant?: string | null
+          note?: string | null
+          occurred_at: string
+          ref?: string | null
+          source: string
+          source_app?: string | null
+          to_wallet_id?: string | null
+          type: string
+          user_id: string
+          wallet_id?: string | null
+        }
+        Update: {
+          amount?: number
+          category_id?: string | null
+          created_at?: string
+          dedupe_key?: string | null
+          draft_id?: string | null
+          fee_transaction_id?: string | null
+          from_wallet_id?: string | null
+          id?: string
+          merchant?: string | null
+          note?: string | null
+          occurred_at?: string
+          ref?: string | null
+          source?: string
+          source_app?: string | null
+          to_wallet_id?: string | null
+          type?: string
+          user_id?: string
+          wallet_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transactions_category_id_user_id_fkey"
+            columns: ["category_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "transactions_draft_id_user_id_fkey"
+            columns: ["draft_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "drafts"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "transactions_fee_transaction_id_user_id_fkey"
+            columns: ["fee_transaction_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "transactions"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "transactions_from_wallet_id_user_id_fkey"
+            columns: ["from_wallet_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wallet_balances"
+            referencedColumns: ["wallet_id", "user_id"]
+          },
+          {
+            foreignKeyName: "transactions_from_wallet_id_user_id_fkey"
+            columns: ["from_wallet_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wallets"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "transactions_to_wallet_id_user_id_fkey"
+            columns: ["to_wallet_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wallet_balances"
+            referencedColumns: ["wallet_id", "user_id"]
+          },
+          {
+            foreignKeyName: "transactions_to_wallet_id_user_id_fkey"
+            columns: ["to_wallet_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wallets"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "transactions_wallet_id_user_id_fkey"
+            columns: ["wallet_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wallet_balances"
+            referencedColumns: ["wallet_id", "user_id"]
+          },
+          {
+            foreignKeyName: "transactions_wallet_id_user_id_fkey"
+            columns: ["wallet_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wallets"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      wallets: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          id: string
+          is_salary_account: boolean
+          last4: string | null
+          name: string
+          opening_balance: number
+          role: string | null
+          sort: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          is_salary_account?: boolean
+          last4?: string | null
+          name: string
+          opening_balance?: number
+          role?: string | null
+          sort?: number
+          user_id: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          is_salary_account?: boolean
+          last4?: string | null
+          name?: string
+          opening_balance?: number
+          role?: string | null
+          sort?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      connect_tokens_safe: {
+        Row: {
+          created_at: string | null
+          id: string | null
+          label: string | null
+          last_used_at: string | null
+          revoked_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          id?: string | null
+          label?: string | null
+          last_used_at?: string | null
+          revoked_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string | null
+          label?: string | null
+          last_used_at?: string | null
+          revoked_at?: string | null
+        }
+        Relationships: []
+      }
+      cycle_category_spend: {
+        Row: {
+          budget: number | null
+          category_id: string | null
+          category_name: string | null
+          cycle_id: string | null
+          is_system: boolean | null
+          kind: string | null
+          remaining: number | null
+          sort: number | null
+          spent: number | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      wallet_balances: {
+        Row: {
+          archived_at: string | null
+          balance: number | null
+          name: string | null
+          opening_balance: number | null
+          user_id: string | null
+          wallet_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+    }
+    Functions: {
+      jkt_date: { Args: { ts: string }; Returns: string }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
+  public: {
+    Enums: {},
+  },
+} as const
