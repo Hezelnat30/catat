@@ -1,0 +1,101 @@
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+:root {
+  color-scheme: light dark;
+
+  --background: #f5f4f0;
+  --surface: #fcfbf8;
+  --foreground: #1b1b22;
+  --muted-foreground: #5f5e6a;
+  --border: #e4e2ea;
+  --input: #d6d4de;
+  --track: #e4e2ea;
+  --muted: #ecebef;
+  --disabled-foreground: #a3a2ad;
+
+  --primary-subtle: #e9e8eb;
+  --success-subtle: #e3ece4;
+  --warning-subtle: #f9f1df;
+  --danger-subtle: #f3e4e3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #131318;
+    --surface: #1d1d24;
+    --foreground: #ecebf1;
+    --muted-foreground: #a1a0ae;
+    --border: #2e2e38;
+    --input: #3a3a46;
+    --track: #131318;
+    --muted: #26262e;
+    --disabled-foreground: #6e6d7a;
+
+    --primary-subtle: #2e2f41;
+    --success-subtle: #223830;
+    --warning-subtle: #544325;
+    --danger-subtle: #46262e;
+  }
+}
+
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-primary: #5b5f8d;
+  --color-success: #2e7d4f;
+  --color-warning: #e0a526;
+  --color-warning-foreground: #1b1b22;
+  --color-danger: #ae3d46;
+  --color-on-brand: #f7f6f2;
+
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: 0.875rem;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  --tracking-display: -0.02em;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-track: var(--track);
+  --color-muted: var(--muted);
+  --color-disabled-foreground: var(--disabled-foreground);
+
+  --color-primary-subtle: var(--primary-subtle);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-danger-subtle: var(--danger-subtle);
+
+  /* alias yang dipakai komponen shadcn */
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--foreground);
+  --color-primary-foreground: #f7f6f2;
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: #ae3d46;
+  --color-ring: #5b5f8d;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans font-medium antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+}
