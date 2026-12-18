@@ -1,0 +1,10 @@
+{
+  "sourceApp": "mybca",
+  "kind": "expense",
+  "amount": 38400,
+  "merchant": "Happynest Laundry",
+  "occurredAt": "2026-12-15T09:03:05+07:00",
+  "ref": "197830791",
+  "appCategory": null,
+  "parseStatus": "ok"
+}

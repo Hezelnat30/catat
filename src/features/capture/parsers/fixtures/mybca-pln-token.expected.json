@@ -1,0 +1,10 @@
+{
+  "sourceApp": "mybca",
+  "kind": "expense",
+  "amount": 103000,
+  "merchant": "PLN Prabayar",
+  "occurredAt": "2026-11-25T18:20:55+07:00",
+  "ref": "952712026112500000001",
+  "appCategory": null,
+  "parseStatus": "ok"
+}
