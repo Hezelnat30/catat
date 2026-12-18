@@ -4,6 +4,7 @@ import {
   IconAlertTriangle,
   IconArrowRight,
   IconBackspace,
+  IconBarrierBlock,
   IconBolt,
   IconBrandGoogle,
   IconBuildingStore,
@@ -45,4 +46,5 @@ export const icons = {
   warning: IconAlertTriangle,
   info: IconInfoCircle,
   google: IconBrandGoogle,
+  underConstruction: IconBarrierBlock,
 } as const
