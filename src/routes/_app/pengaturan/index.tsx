@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { icons } from '@/constants/icons'
-import { SignOutButton } from '@/features/auth'
+import { ProfileCard, SignOutButton } from '@/features/auth'
 
 const ShortcutIcon = icons.shortcut
 const NextIcon = icons.next
@@ -9,9 +9,12 @@ const NextIcon = icons.next
 export const Route = createFileRoute('/_app/pengaturan/')({ component: SettingsPage })
 
 function SettingsPage() {
+  const { user } = Route.useRouteContext()
+
   return (
     <div className="flex flex-col gap-4 py-8">
       <h1 className="text-2xl font-extrabold tracking-[-0.02em]">Pengaturan</h1>
+      <ProfileCard user={user} />
       <section aria-label="Catat otomatis" className="rounded-lg border border-border bg-surface p-1">
         {/* preload mati: loader halaman Shortcut bisa membuat kode, jangan dipicu hover/tap. */}
         <Link

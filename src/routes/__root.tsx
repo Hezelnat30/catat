@@ -30,8 +30,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-      { name: 'theme-color', content: '#f5f4f0', media: '(prefers-color-scheme: light)' },
-      { name: 'theme-color', content: '#131318', media: '(prefers-color-scheme: dark)' },
+      // Satu tema terang, termasuk di perangkat dark mode (PRD bagian 9.1).
+      { name: 'theme-color', content: '#f5f4f0' },
+      { name: 'color-scheme', content: 'light' },
       { title: 'Catat' },
     ],
     links: [
