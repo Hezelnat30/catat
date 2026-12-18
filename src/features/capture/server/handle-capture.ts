@@ -5,8 +5,12 @@ import {
   CAPTURE_TEXT_MAX_LENGTH,
 } from '@/constants/app'
 import { getSupabaseAdminClient } from '@/integrations/supabase/admin'
+import type { Json } from '@/integrations/supabase/database.types'
 import { sha256Hex } from '@/lib/hash'
-import type { CaptureRequest, CaptureResponseBody } from '../types'
+import { formatRupiah } from '@/lib/money'
+import { getParseStatus, parseReceipt, toMerchantKey } from '../parsers'
+import type { CaptureRequest, CaptureResponseBody, ParseStatus, ParsedReceipt } from '../types'
+import { type Suggestion, suggestForReceipt } from './suggest'
 
 const UNIQUE_VIOLATION = '23505'
 
@@ -31,14 +35,55 @@ const responses = {
     }),
   serverError: () =>
     reply(500, { status: 'error', title: 'Catat gagal kirim · Coba Back Tap lagi', body: '' }),
-  duplicate: () =>
-    reply(200, { status: 'duplicate', title: 'Udah tercatat', body: 'Struk ini udah ada. Nggak dicatat dobel.' }),
+  duplicate: (receipt: ParsedReceipt) =>
+    reply(200, {
+      status: 'duplicate',
+      title: 'Udah tercatat',
+      body: receipt.ref
+        ? `${receipt.sourceApp === 'blu' ? 'No. Ref' : 'Ref'} ${receipt.ref} udah ada. Nggak dicatat dobel.`
+        : 'Struk ini udah ada. Nggak dicatat dobel.',
+    }),
+  draft: (suggestion: Suggestion, parseStatus: ParseStatus) => reply(200, draftNotification(suggestion, parseStatus)),
   needsReview: () =>
     reply(200, {
       status: 'needs_review',
       title: 'Perlu dicek: nominal nggak kebaca',
       body: 'Draft tetap disimpan. Tap buat isi sendiri.',
     }),
+}
+
+const APP_LABELS: Record<ParsedReceipt['sourceApp'], string> = { mybca: 'BCA', blu: 'blu', unknown: '' }
+
+/** Contoh: "−Rp38.400 · Happynest Laundry" / "Masuk draft · BCA · saran pos Laundry". */
+function draftNotification({ receipt, categoryName }: Suggestion, parseStatus: ParseStatus): CaptureResponseBody {
+  const amount = formatRupiah(receipt.amount ?? 0)
+  const title =
+    receipt.kind === 'transfer'
+      ? ['Transfer ' + amount, receipt.merchant].filter(Boolean).join(' · ')
+      : ['\u2212' + amount, receipt.merchant].filter(Boolean).join(' · ')
+  const body = [
+    'Masuk draft',
+    APP_LABELS[receipt.sourceApp],
+    categoryName ? `saran pos ${categoryName}` : null,
+    parseStatus === 'partial' ? 'perlu dicek' : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  return { status: 'draft', title, body }
+}
+
+/**
+ * Kunci anti dobel (PRD bagian 3.6): ref kalau ada, kalau nggak hash nominal|waktu struk|merchant.
+ * Kalau nominal/waktu nggak kebaca, terpaksa hash teks mentah (nggak tahan beda jam status bar).
+ */
+async function buildDedupeKey(receipt: ParsedReceipt, text: string): Promise<string> {
+  const app = receipt.sourceApp
+  if (receipt.ref) return `${app}:${receipt.ref}`
+  if (receipt.amount !== null && receipt.occurredAt) {
+    const merchantKey = receipt.merchant ? toMerchantKey(receipt.merchant) : ''
+    return `${app}:${await sha256Hex(`${receipt.amount}|${receipt.occurredAt}|${merchantKey}`)}`
+  }
+  return `${app}:${await sha256Hex(text.trim())}`
 }
 
 function readBearerToken(request: Request): string | null {
@@ -65,8 +110,7 @@ async function readCaptureRequest(request: Request): Promise<CaptureRequest | nu
 }
 
 /**
- * POST /api/capture (PRD bagian 7.1). F2: **tanpa parser**. Semua capture jadi draft
- * `parse_status = 'failed'` + teks mentah; `dedupe_key` dari hash teks. Parser masuk di F3.
+ * POST /api/capture (PRD bagian 7.1): token → rate limit → parser → anti dobel → saran → draft.
  *
  * `user_id` selalu dari lookup token, nggak pernah dari body. Isi teks & token nggak di-log.
  */
@@ -124,9 +168,10 @@ export async function handleCapture(request: Request): Promise<Response> {
       .eq('id', connectToken.id)
     if (touchError) throw touchError
 
-    // 4. Tanpa parser: semua dianggap app nggak dikenal, kunci dari hash teks.
-    const sourceApp = 'unknown'
-    const dedupeKey = `${sourceApp}:${await sha256Hex(capture.text.trim())}`
+    // 4. Parser (fungsi murni) + kunci anti dobel dari waktu struk, bukan waktu terima.
+    const parsed = parseReceipt(capture.text)
+    const parseStatus = getParseStatus(parsed)
+    const dedupeKey = await buildDedupeKey(parsed, capture.text)
 
     // 5. Sudah ada di draft aktif atau transaksi?
     const [draftMatch, transactionMatch] = await Promise.all([
@@ -146,27 +191,37 @@ export async function handleCapture(request: Request): Promise<Response> {
     if (transactionMatch.error) throw transactionMatch.error
     if ((draftMatch.count ?? 0) > 0 || (transactionMatch.count ?? 0) > 0) {
       log(userId, 'duplicate')
-      return responses.duplicate()
+      return responses.duplicate(parsed)
     }
 
-    // 6. Saran pos & rekening butuh parser → mulai F3.
+    // 6. Saran pos & rekening. Waktu struk nggak kebaca → pakai capturedAt / waktu terima.
+    const suggestion = await suggestForReceipt(supabase, userId, parsed)
+    const receipt: ParsedReceipt = parsed.occurredAt
+      ? suggestion.receipt
+      : { ...suggestion.receipt, occurredAt: capture.capturedAt ?? new Date().toISOString(), confidence: 'low' }
+
     // 7. Insert draft. Unique violation = request kembar yang balapan → duplicate.
     const { error: insertError } = await supabase.from('drafts').insert({
       user_id: userId,
       connect_token_id: connectToken.id,
       raw_text: capture.text,
-      source_app: sourceApp,
-      parse_status: 'failed',
+      source_app: receipt.sourceApp,
+      parse_status: parseStatus,
+      parsed: receipt as unknown as Json, // ParsedReceipt = plain object JSON
+      suggested_category_id: suggestion.categoryId,
+      suggested_wallet_id: suggestion.walletId,
+      ref: receipt.ref,
       dedupe_key: dedupeKey,
     })
     if (insertError?.code === UNIQUE_VIOLATION) {
       log(userId, 'duplicate')
-      return responses.duplicate()
+      return responses.duplicate(parsed)
     }
     if (insertError) throw insertError
 
-    log(userId, 'needs_review')
-    return responses.needsReview()
+    log(userId, parseStatus)
+    if (parseStatus === 'failed') return responses.needsReview()
+    return responses.draft({ ...suggestion, receipt }, parseStatus)
   } catch (error) {
     console.error(
       JSON.stringify({

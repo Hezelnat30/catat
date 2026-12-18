@@ -1,0 +1,45 @@
+import type { ParsedReceipt } from '../types'
+import { cleanMerchant } from './merchant'
+import { findAmount, findEnglishDateTime, multilineValueAfter, normalizeRef, toLines, valueAfter } from './text'
+
+const END_OF_DETAILS = /^(View Details|Done|Source of Fund)$/i
+
+/**
+ * Struk myBCA. Varian yang dikenal (fixtures):
+ * - QRIS: `Payment to` + `RRN`
+ * - Transfer antar rekening: `Beneficiary Name` + `Beneficiary Account No.`
+ * - Virtual Account (top up e-wallet): `Product Name`, tanpa ref per transaksi
+ * - PLN prabayar: `PLN Product Type` + `Reference No.`
+ */
+export function parseMyBca(text: string): ParsedReceipt {
+  const lines = toLines(text)
+  const amount = findAmount(lines)?.amount ?? null
+  const occurredAt = findEnglishDateTime(text)
+
+  const isTransfer = lines.some((line) => /^Beneficiary Name/i.test(line))
+  const merchant = cleanMerchant(
+    valueAfter(lines, /^Payment to/i) ??
+      (isTransfer ? valueAfter(lines, /^Beneficiary Name/i) : null) ??
+      multilineValueAfter(lines, /^Product Name/i, END_OF_DETAILS) ??
+      valueAfter(lines, /^PLN Product Type/i),
+  )
+
+  // Nomor VA itu tetap per pelanggan, jadi bukan ref transaksi.
+  const ref = normalizeRef(valueAfter(lines, /^RRN/) ?? valueAfter(lines, /^Reference No\.?/i))
+
+  const accountNo = isTransfer ? valueAfter(lines, /^Beneficiary Account No\.?/i) : null
+  const toLast4 = accountNo?.replace(/\D/g, '').slice(-4) || null
+
+  return {
+    sourceApp: 'mybca',
+    kind: isTransfer ? 'transfer' : 'expense',
+    amount,
+    merchant,
+    occurredAt,
+    ref,
+    appCategory: null,
+    // Biaya admin myBCA datang sebagai struk terpisah, jadi fee transfer selalu 0 di sini.
+    ...(isTransfer ? { transfer: { toLast4, fee: 0 } } : {}),
+    confidence: occurredAt ? 'high' : 'low',
+  }
+}

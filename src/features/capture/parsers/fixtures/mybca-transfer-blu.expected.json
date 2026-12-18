@@ -1,0 +1,14 @@
+{
+  "sourceApp": "mybca",
+  "kind": "transfer",
+  "amount": 4300000,
+  "merchant": "Nama Pemilik",
+  "occurredAt": "2026-11-25T06:37:43+07:00",
+  "ref": null,
+  "appCategory": null,
+  "transfer": {
+    "toLast4": "6957",
+    "fee": 0
+  },
+  "parseStatus": "ok"
+}

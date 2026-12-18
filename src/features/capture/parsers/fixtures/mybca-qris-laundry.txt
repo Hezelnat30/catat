@@ -1,0 +1,14 @@
+23.23
+三7E8
+) BCA
+QRIS Payment Successful
+15 Dec 2026 09:03:05
+IDR 38,400.00
+Payment to
+HAPPYNEST LAUNDRY
+Acquirer
+BANK DANAMON
+RRN
+197830791
+View Details
+Done

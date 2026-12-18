@@ -1,0 +1,10 @@
+{
+  "sourceApp": "blu",
+  "kind": "expense",
+  "amount": 65000,
+  "merchant": "Yoshinoya-sc",
+  "occurredAt": "2026-12-13T16:05:55+07:00",
+  "ref": "152754986916",
+  "appCategory": "Makanan & Minuman",
+  "parseStatus": "ok"
+}

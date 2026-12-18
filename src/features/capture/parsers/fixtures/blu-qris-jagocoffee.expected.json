@@ -1,0 +1,10 @@
+{
+  "sourceApp": "blu",
+  "kind": "expense",
+  "amount": 12000,
+  "merchant": "Jagocoffee.com",
+  "occurredAt": "2026-12-14T11:58:18+07:00",
+  "ref": "AAAAAAIHSWZK",
+  "appCategory": "Makanan & Minuman",
+  "parseStatus": "ok"
+}

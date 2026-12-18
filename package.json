@@ -6,7 +6,8 @@
     "dev": "vite dev --port 3000",
     "generate-routes": "vite build",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:parsers": "tsx scripts/check-parsers.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -41,6 +42,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "supabase": "^3.6.0",
     "tailwindcss": "^4.1.18",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.2",
     "vite": "^8.0.0"
   },
