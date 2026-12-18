@@ -1,4 +1,4 @@
 export const queryKeys = {
   session: ['session'],
-  connectTokens: ['connect-tokens'],
+  shortcutConnection: ['shortcut-connection'],
 } as const

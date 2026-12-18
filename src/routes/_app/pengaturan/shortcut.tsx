@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { icons } from '@/constants/icons'
-import { connectTokensQueryOptions, ShortcutTokensPanel } from '@/features/tokens'
+import { ShortcutConnectionCard, shortcutConnectionQueryOptions } from '@/features/tokens'
 
 const BackIcon = icons.back
 
 export const Route = createFileRoute('/_app/pengaturan/shortcut')({
-  loader: ({ context }) => context.queryClient.ensureQueryData(connectTokensQueryOptions()),
+  loader: ({ context }) => context.queryClient.ensureQueryData(shortcutConnectionQueryOptions()),
   component: ShortcutSettingsPage,
 })
 
@@ -21,10 +21,10 @@ function ShortcutSettingsPage() {
       </Link>
       <h1 className="text-2xl font-extrabold tracking-[-0.02em]">Shortcut</h1>
       <p className="text-sm text-muted-foreground">
-        Kode koneksi dipakai Shortcut “Catat” buat kirim struk. Satu kode per perangkat. Kalau HP
-        hilang, cabut kodenya di sini.
+        Shortcut “Catat” pakai kode ini buat kirim struk. Kalau HP hilang atau ganti HP, ganti
+        kodenya di sini.
       </p>
-      <ShortcutTokensPanel />
+      <ShortcutConnectionCard />
     </div>
   )
 }

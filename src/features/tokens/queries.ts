@@ -1,10 +1,10 @@
 import { queryOptions } from '@tanstack/react-query'
 import { queryKeys } from '@/constants/query-keys'
-import { listTokens } from './server/list-tokens'
+import { getConnection } from './server/get-connection'
 
-export function connectTokensQueryOptions() {
+export function shortcutConnectionQueryOptions() {
   return queryOptions({
-    queryKey: queryKeys.connectTokens,
-    queryFn: () => listTokens(),
+    queryKey: queryKeys.shortcutConnection,
+    queryFn: () => getConnection(),
   })
 }
