@@ -1,3 +1,3 @@
-export { ShortcutTokensPanel } from './components/shortcut-tokens-panel'
-export { connectTokensQueryOptions } from './queries'
-export type { ConnectToken } from './types'
+export { ShortcutConnectionCard } from './components/shortcut-connection-card'
+export { shortcutConnectionQueryOptions } from './queries'
+export type { ShortcutConnection } from './types'

@@ -152,6 +152,7 @@ export type Database = {
           last_used_at: string | null
           revoked_at: string | null
           token_hash: string
+          token_hint: string | null
           user_id: string
         }
         ComputedFields: never
@@ -162,6 +163,7 @@ export type Database = {
           last_used_at?: string | null
           revoked_at?: string | null
           token_hash: string
+          token_hint?: string | null
           user_id: string
         }
         Update: {
@@ -171,6 +173,7 @@ export type Database = {
           last_used_at?: string | null
           revoked_at?: string | null
           token_hash?: string
+          token_hint?: string | null
           user_id?: string
         }
         Relationships: []
@@ -643,6 +646,7 @@ export type Database = {
           label: string | null
           last_used_at: string | null
           revoked_at: string | null
+          token_hint: string | null
         }
         ComputedFields: never
         Insert: {
@@ -651,6 +655,7 @@ export type Database = {
           label?: string | null
           last_used_at?: string | null
           revoked_at?: string | null
+          token_hint?: string | null
         }
         Update: {
           created_at?: string | null
@@ -658,6 +663,7 @@ export type Database = {
           label?: string | null
           last_used_at?: string | null
           revoked_at?: string | null
+          token_hint?: string | null
         }
         Relationships: []
       }
@@ -692,6 +698,10 @@ export type Database = {
     }
     Functions: {
       jkt_date: { Args: { ts: string }; Returns: string }
+      rotate_connect_token: {
+        Args: { p_token_hash: string; p_token_hint: string; p_user_id: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
