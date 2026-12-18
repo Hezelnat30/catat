@@ -2,6 +2,7 @@ import appCss from '@/styles.css?url'
 import type { QueryClient } from '@tanstack/react-query'
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
+import { staleChunkListenerScript } from '@/lib/stale-chunk'
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (
@@ -44,6 +45,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       // Manifest minimal (standalone) dimajukan dari F8 untuk tes login Home Screen.
       { rel: 'manifest', href: '/manifest.webmanifest' },
     ],
+    // Reload otomatis kalau chunk lama hilang setelah deploy.
+    scripts: [{ children: staleChunkListenerScript }],
   }),
   component: RootComponent,
 })
