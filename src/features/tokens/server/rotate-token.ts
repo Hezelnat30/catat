@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getSupabaseAdminClient } from '@/integrations/supabase/admin'
 import { sha256Hex } from '@/lib/hash'
-import type { IssuedConnectToken } from '../types'
+import type { ShortcutConnection } from '../types'
 import { requireUserId } from './require-user-id'
 
 /** 128-bit acak → `ct_xxxxxxxx-xxxxxxxx-xxxxxxxx-xxxxxxxx` (32 hex, dikelompokkan biar gampang dicek). */
@@ -17,23 +17,24 @@ function toHint(token: string): string {
 }
 
 /**
- * Buat atau ganti kode koneksi Shortcut (PRD bagian 7.3). RPC `rotate_connect_token` mencabut
- * kode lama dan membuat yang baru dalam satu transaksi. `user_id` dari sesi; yang disimpan cuma
- * hash + petunjuk. Token asli dikembalikan sekali dan nggak di-log.
+ * Cabut kode lama (kalau ada) + buat kode baru lewat RPC `rotate_connect_token`, satu transaksi.
+ * Yang disimpan cuma hash + petunjuk. Token asli dikembalikan sekali dan nggak di-log.
  */
+export async function issueToken(userId: string): Promise<ShortcutConnection> {
+  const token = generateToken()
+  const hint = toHint(token)
+
+  const { error } = await getSupabaseAdminClient().rpc('rotate_connect_token', {
+    p_user_id: userId,
+    p_token_hash: await sha256Hex(token),
+    p_token_hint: hint,
+  })
+  if (error) throw new Error('Gagal bikin kode koneksi')
+
+  return { hint, connected: false, token }
+}
+
+/** Tombol "Buat kode baru". `user_id` dari sesi, bukan dari client. */
 export const rotateToken = createServerFn({ method: 'POST' }).handler(
-  async (): Promise<IssuedConnectToken> => {
-    const userId = await requireUserId()
-    const token = generateToken()
-    const hint = toHint(token)
-
-    const { error } = await getSupabaseAdminClient().rpc('rotate_connect_token', {
-      p_user_id: userId,
-      p_token_hash: await sha256Hex(token),
-      p_token_hint: hint,
-    })
-    if (error) throw new Error('Gagal bikin kode koneksi')
-
-    return { token, hint }
-  },
+  async (): Promise<ShortcutConnection> => issueToken(await requireUserId()),
 )

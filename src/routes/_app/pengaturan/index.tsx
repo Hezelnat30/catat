@@ -13,8 +13,10 @@ function SettingsPage() {
     <div className="flex flex-col gap-4 py-8">
       <h1 className="text-2xl font-extrabold tracking-[-0.02em]">Pengaturan</h1>
       <section aria-label="Catat otomatis" className="rounded-lg border border-border bg-surface p-1">
+        {/* preload mati: loader halaman Shortcut bisa membuat kode, jangan dipicu hover/tap. */}
         <Link
           to="/pengaturan/shortcut"
+          preload={false}
           className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-bold"
         >
           <ShortcutIcon size={20} aria-hidden />
