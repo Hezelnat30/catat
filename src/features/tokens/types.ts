@@ -1,12 +1,9 @@
-/** Koneksi Shortcut yang aktif. Satu per user (PRD bagian 7.3). */
+/**
+ * Koneksi Shortcut, satu per user (PRD bagian 7.3). `token` cuma terisi sekali, tepat setelah
+ * kode dibuat/diganti; selebihnya `null` dan UI cuma menampilkan `hint` (kode di-mask).
+ */
 export type ShortcutConnection = {
-  hint: string | null
-  lastUsedAt: string | null
-  createdAt: string
-}
-
-/** Hasil buat/ganti kode: token asli cuma dikirim sekali ini, nggak pernah disimpan. */
-export type IssuedConnectToken = {
-  token: string
   hint: string
+  connected: boolean
+  token: string | null
 }
