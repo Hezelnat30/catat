@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
+import { Select } from '@/components/ui/select'
 import { cn } from '@/lib/cn'
 import { getUpcomingPaydays, type WeekendRule } from '@/lib/cycle'
 import { formatDayMonth, formatWeekdayDate } from '@/lib/date'
@@ -14,10 +15,9 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1)
 /** Langkah 2: tanggal gajian, aturan weekend, rekening gaji, preview 2 gajian berikutnya. */
 export function PaydayStep({ state }: { state: SetupState }) {
   const navigate = useNavigate()
-  const defaultWallet = state.wallets.find((w) => w.name === 'BCA') ?? state.wallets[0]
   const [day, setDay] = useState(state.payday.day ?? 25)
   const [rule, setRule] = useState<WeekendRule>(state.payday.rule)
-  const [walletId, setWalletId] = useState(state.payday.salaryWalletId ?? defaultWallet?.id ?? '')
+  const [walletId, setWalletId] = useState(state.payday.salaryWalletId ?? state.wallets[0]?.id ?? '')
 
   const mutation = useMutation({
     mutationFn: () => saveSetupPayday({ data: { day, rule, salaryWalletId: walletId } }),
@@ -74,23 +74,21 @@ export function PaydayStep({ state }: { state: SetupState }) {
       </fieldset>
 
       <div className="flex items-center justify-between gap-3">
-        <span className="text-sm text-muted-foreground">Gaji masuk ke</span>
-        <div role="group" aria-label="Rekening gaji" className="flex gap-2">
+        <label htmlFor="salary-wallet" className="text-sm text-muted-foreground">
+          Gaji masuk ke
+        </label>
+        <Select
+          id="salary-wallet"
+          value={walletId}
+          onChange={(event) => setWalletId(event.currentTarget.value)}
+          className="h-11 min-w-36 text-sm"
+        >
           {state.wallets.map((wallet) => (
-            <button
-              key={wallet.id}
-              type="button"
-              aria-pressed={wallet.id === walletId}
-              onClick={() => setWalletId(wallet.id)}
-              className={cn(
-                'h-11 cursor-pointer rounded-md px-4 text-sm',
-                wallet.id === walletId ? 'bg-primary font-bold text-primary-foreground' : 'border border-input bg-surface font-medium',
-              )}
-            >
+            <option key={wallet.id} value={wallet.id}>
               {wallet.name}
-            </button>
+            </option>
           ))}
-        </div>
+        </Select>
       </div>
 
       <section className="flex flex-col gap-1.5 rounded-lg bg-primary-subtle px-4 py-3.5 text-sm">
