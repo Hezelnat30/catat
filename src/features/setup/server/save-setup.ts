@@ -108,6 +108,7 @@ export const completeSetup = createServerFn({ method: 'POST' })
     typeof testSince === 'string' && !Number.isNaN(Date.parse(testSince)) ? testSince : null,
   )
   .handler(async ({ data }) => {
-    const { error } = await getSupabaseServerClient().rpc('complete_setup', { p_test_since: data })
+    // Generator types selalu menganggap argumen RPC non-null; fungsi SQL-nya memang menangani null.
+    const { error } = await getSupabaseServerClient().rpc('complete_setup', { p_test_since: data as string })
     if (error) throw new Error(error.message)
   })
