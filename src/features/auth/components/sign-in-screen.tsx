@@ -20,7 +20,10 @@ export function SignInScreen({ callbackFailed }: SignInScreenProps) {
     setError(null)
     const { error: signInError } = await getSupabaseBrowserClient().auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+        options: {
+            redirectTo: `${window.location.origin}/auth/callback`,
+            queryParams: { prompt : 'select_account' }
+        },
     })
     // Kalau sukses, browser langsung pindah ke Google; state di bawah cuma kepakai kalau gagal.
     if (signInError) {
