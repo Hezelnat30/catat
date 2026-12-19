@@ -1,0 +1,161 @@
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
+import { CategoryField, DateTimeField, WalletField } from '@/components/forms'
+import { Button } from '@/components/ui/button'
+import { showToast } from '@/components/ui/toast'
+import { icons } from '@/constants/icons'
+import { moneySummaryQueryOptions } from '@/features/cycle/queries'
+import { formatJakartaShort } from '@/lib/date'
+import { formatSignedRupiah } from '@/lib/money'
+import { invalidateMoneyQueries } from '@/lib/query'
+import { transactionQueryOptions } from '../queries'
+import { deleteTransaction, updateTransaction } from '../server/mutations'
+import type { MoneySummary, TransactionDetail } from '../types'
+
+const BackIcon = icons.back
+const MemoryIcon = icons.merchantMemory
+
+const TYPE_LABEL = { expense: 'Pengeluaran', income: 'Pemasukan', transfer: 'Transfer' } as const
+const SOURCE_APP_LABEL: Record<string, string> = { mybca: 'myBCA', blu: 'blu' }
+
+export function TransactionDetailScreen({ transactionId, cycleId }: { transactionId: string; cycleId: string }) {
+  const { data: tx } = useSuspenseQuery(transactionQueryOptions(transactionId))
+  const { data: summary } = useSuspenseQuery(moneySummaryQueryOptions(cycleId))
+  return <DetailForm key={tx.id} tx={tx} summary={summary} />
+}
+
+function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySummary }) {
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const [categoryId, setCategoryId] = useState(tx.categoryId)
+  const [walletId, setWalletId] = useState(tx.walletId ?? '')
+  const [occurredAt, setOccurredAt] = useState(tx.occurredAt)
+
+  const walletName = (id: string | null) => summary.wallets.find((w) => w.id === id)?.name ?? '?'
+  const editable = tx.type !== 'transfer'
+  const dirty = categoryId !== tx.categoryId || walletId !== (tx.walletId ?? '') || occurredAt !== tx.occurredAt
+
+  const update = useMutation({
+    mutationFn: () => updateTransaction({ data: { id: tx.id, categoryId, walletId, occurredAt } }),
+    onSuccess: async () => {
+      await invalidateMoneyQueries(queryClient)
+      showToast({ title: 'Perubahan tersimpan' })
+    },
+  })
+
+  const remove = useMutation({
+    mutationFn: () => deleteTransaction({ data: tx.id }),
+    onSuccess: async () => {
+      await navigate({ to: '/transaksi' })
+      await invalidateMoneyQueries(queryClient)
+      showToast({ title: 'Transaksi dihapus' })
+    },
+  })
+
+  function handleDelete() {
+    if (window.confirm('Hapus transaksi ini? Saldo dan sisa pos balik seperti sebelumnya.')) remove.mutate()
+  }
+
+  return (
+    <div className="flex flex-col gap-4 py-6">
+      <Link to="/transaksi" className="-ml-1 flex min-h-11 w-fit items-center gap-1 text-base font-semibold text-primary">
+        <BackIcon size={20} aria-hidden />
+        Transaksi
+      </Link>
+
+      <header className="flex flex-col gap-1">
+        <h1 className="text-xl font-bold">{tx.merchant ?? tx.note ?? TYPE_LABEL[tx.type]}</h1>
+        <p className="text-4xl font-extrabold tracking-display tabular-nums">{formatSignedRupiah(tx.amount, tx.type)}</p>
+        <p className="text-sm text-muted-foreground">{TYPE_LABEL[tx.type]}</p>
+      </header>
+
+      <div className="flex flex-col divide-y divide-border rounded-[14px] border border-border bg-surface">
+        {tx.type === 'transfer' ? (
+          <>
+            <Row label="Dari" value={walletName(tx.fromWalletId)} />
+            <Row label="Ke" value={walletName(tx.toWalletId)} />
+            <Row label="Waktu" value={formatJakartaShort(tx.occurredAt)} />
+          </>
+        ) : editable ? (
+          <>
+            {tx.type === 'expense' && (
+              <CategoryField label="Pos" options={summary.spend} value={categoryId} onChange={setCategoryId} />
+            )}
+            <WalletField
+              id="detail-wallet"
+              label={tx.type === 'income' ? 'Ke' : 'Dari'}
+              wallets={summary.wallets}
+              value={walletId}
+              onChange={setWalletId}
+            />
+            <DateTimeField id="detail-time" label="Waktu" value={occurredAt} onChange={setOccurredAt} />
+          </>
+        ) : (
+          <>
+            <Row label="Pos" value={summary.spend.find((c) => c.categoryId === tx.categoryId)?.name ?? '?'} />
+            <Row label="Dari" value={walletName(tx.walletId)} />
+            <Row label="Waktu" value={formatJakartaShort(tx.occurredAt)} />
+          </>
+        )}
+      </div>
+
+      <section aria-label="Sumber" className="flex flex-col gap-1 rounded-[14px] border border-border bg-surface px-4 py-3">
+        <p className="text-sm">
+          {tx.source === 'shortcut'
+            ? `Dicatat lewat Back Tap${tx.capturedAt ? ` · ${formatJakartaShort(tx.capturedAt)}` : ''}`
+            : 'Dicatat manual'}
+          {tx.sourceApp && SOURCE_APP_LABEL[tx.sourceApp] ? ` · struk ${SOURCE_APP_LABEL[tx.sourceApp]}` : ''}
+        </p>
+        {tx.ref && <p className="text-sm text-muted-foreground">No. referensi {tx.ref}</p>}
+      </section>
+
+      {tx.merchantRule && (
+        <section aria-label="Ingatan merchant" className="flex items-start gap-3 rounded-[14px] bg-primary-subtle px-4 py-3">
+          <MemoryIcon size={20} aria-hidden className="mt-0.5 shrink-0" />
+          <p className="text-sm">
+            <strong>{tx.merchant}</strong> selalu diisi {tx.merchantRule.categoryName} · {tx.merchantRule.walletName}. Udah
+            dikonfirmasi {tx.merchantRule.confirmCount}×.
+          </p>
+        </section>
+      )}
+
+      {(update.error || remove.error) && (
+        <p role="alert" className="text-sm font-bold text-danger">
+          {(update.error ?? remove.error)?.message}
+        </p>
+      )}
+
+      <div className="flex gap-2.5">
+        <Button
+          variant="outline"
+          size="lg"
+          disabled={remove.isPending}
+          onClick={handleDelete}
+          className="h-12 flex-1 border-danger text-base font-bold text-danger"
+        >
+          {remove.isPending ? 'Menghapus…' : 'Hapus'}
+        </Button>
+        {editable && (
+          <Button
+            size="lg"
+            disabled={!dirty || update.isPending}
+            onClick={() => update.mutate()}
+            className="h-12 flex-[2] text-base font-bold"
+          >
+            {update.isPending ? 'Menyimpan…' : 'Simpan perubahan'}
+          </Button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex min-h-14 items-center justify-between gap-3 px-4">
+      <span className="text-sm text-muted-foreground">{label}</span>
+      <span className="text-base font-bold">{value}</span>
+    </div>
+  )
+}

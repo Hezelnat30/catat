@@ -768,6 +768,21 @@ export type Database = {
         Returns: string
       }
       create_first_cycle: { Args: { p_budgets: Json }; Returns: string }
+      create_transfer: {
+        Args: {
+          p_amount: number
+          p_from_wallet_id: string
+          p_note: string
+          p_occurred_at: string
+          p_to_wallet_id: string
+        }
+        Returns: string
+      }
+      delete_transaction: {
+        Args: { p_transaction_id: string }
+        Returns: undefined
+      }
+      discard_draft: { Args: { p_draft_id: string }; Returns: undefined }
       effective_payday: {
         Args: { p_month: string; p_user_id: string }
         Returns: string
@@ -817,11 +832,35 @@ export type Database = {
         Args: { p_token_hash: string; p_token_hint: string; p_user_id: string }
         Returns: string
       }
+      save_draft: {
+        Args: {
+          p_amount: number
+          p_category_id: string
+          p_draft_id: string
+          p_merchant: string
+          p_merchant_key: string
+          p_occurred_at: string
+          p_remember: boolean
+          p_wallet_id: string
+        }
+        Returns: string
+      }
+      save_transfer_draft: {
+        Args: {
+          p_amount: number
+          p_draft_id: string
+          p_from_wallet_id: string
+          p_occurred_at: string
+          p_to_wallet_id: string
+        }
+        Returns: string
+      }
       setup_save_payday: {
         Args: { p_day: number; p_rule: string; p_salary_wallet_id: string }
         Returns: undefined
       }
       setup_save_wallets: { Args: { p_wallets: Json }; Returns: undefined }
+      undo_save_draft: { Args: { p_draft_id: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
