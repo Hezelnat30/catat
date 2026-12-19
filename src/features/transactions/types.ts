@@ -25,6 +25,8 @@ export type MoneySummary = {
   categoryWallet: Record<string, string>
   wallets: WalletBalance[]
   drafts: DraftSummary[]
+  /** Total pengeluaran per tanggal Jakarta, tiap hari siklus (`startsOn` s.d. sehari sebelum `endsOn`). */
+  dailySpend: { date: string; amount: number }[]
 }
 
 export type TransactionType = 'expense' | 'income' | 'transfer'

@@ -2,11 +2,26 @@ import { createServerFn } from '@tanstack/react-start'
 import type { ParsedReceipt } from '@/features/capture/types'
 import { getSupabaseServerClient } from '@/integrations/supabase/server'
 import { getCycleForDate, type WeekendRule } from '@/lib/cycle'
-import { toJakartaDate } from '@/lib/date'
+import { addDays, daysBetween, toJakartaDate } from '@/lib/date'
 import type { DraftSummary, MoneySummary } from '@/features/transactions/types'
 
 function toParsed(value: unknown): ParsedReceipt | null {
   return value && typeof value === 'object' ? (value as ParsedReceipt) : null
+}
+
+/** Satu baris per hari siklus (hari tanpa pengeluaran = 0), dijumlah per tanggal Jakarta. */
+function toDailySpend(startsOn: string, endsOn: string, rows: { amount: number; occurred_at: string }[]) {
+  const totals = new Map<string, number>()
+  for (const row of rows) {
+    const date = toJakartaDate(new Date(row.occurred_at))
+    totals.set(date, (totals.get(date) ?? 0) + row.amount)
+  }
+  const days: { date: string; amount: number }[] = []
+  for (let i = 0; i < daysBetween(startsOn, endsOn); i++) {
+    const date = addDays(startsOn, i)
+    days.push({ date, amount: totals.get(date) ?? 0 })
+  }
+  return days
 }
 
 /** Siklus berjalan + saldo + sisa pos + draft pending. Lewat sesi user (kena RLS). */
@@ -17,8 +32,14 @@ export const getMoneySummary = createServerFn({ method: 'GET' })
   })
   .handler(async ({ data: cycleId }): Promise<MoneySummary> => {
     const supabase = getSupabaseServerClient()
-    const [cycle, spend, balances, wallets, drafts, profile, categories] = await Promise.all([
-      supabase.from('cycles').select('id, starts_on, ends_on').eq('id', cycleId).single(),
+    const { data: cycleRow, error: cycleError } = await supabase
+      .from('cycles')
+      .select('id, starts_on, ends_on')
+      .eq('id', cycleId)
+      .single()
+    if (cycleError) throw new Error(cycleError.message)
+
+    const [spend, balances, wallets, drafts, profile, categories, expenses] = await Promise.all([
       supabase
         .from('cycle_category_spend')
         .select('category_id, category_name, kind, budget, spent, remaining, sort')
@@ -33,8 +54,15 @@ export const getMoneySummary = createServerFn({ method: 'GET' })
         .order('received_at'),
       supabase.from('profiles').select('payday_day, payday_weekend_rule').maybeSingle(),
       supabase.from('categories').select('id, default_wallet_id').not('default_wallet_id', 'is', null),
+      // Batas siklus = tengah malam Jakarta (PRD bagian 3.2).
+      supabase
+        .from('transactions')
+        .select('amount, occurred_at')
+        .eq('type', 'expense')
+        .gte('occurred_at', `${cycleRow.starts_on}T00:00:00+07:00`)
+        .lt('occurred_at', `${cycleRow.ends_on}T00:00:00+07:00`),
     ])
-    for (const result of [cycle, spend, balances, wallets, drafts, profile, categories]) {
+    for (const result of [spend, balances, wallets, drafts, profile, categories, expenses]) {
       if (result.error) throw new Error(result.error.message)
     }
 
@@ -78,7 +106,7 @@ export const getMoneySummary = createServerFn({ method: 'GET' })
 
     return {
       today,
-      cycle: { id: cycle.data!.id, startsOn: cycle.data!.starts_on, endsOn: cycle.data!.ends_on },
+      cycle: { id: cycleRow.id, startsOn: cycleRow.starts_on, endsOn: cycleRow.ends_on },
       nextNominalPayday,
       spend: spendList,
       categoryWallet: Object.fromEntries(
@@ -86,5 +114,6 @@ export const getMoneySummary = createServerFn({ method: 'GET' })
       ),
       wallets: walletList,
       drafts: draftList,
+      dailySpend: toDailySpend(cycleRow.starts_on, cycleRow.ends_on, expenses.data ?? []),
     }
   })

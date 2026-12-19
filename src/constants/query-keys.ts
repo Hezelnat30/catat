@@ -4,7 +4,7 @@ export const queryKeys = {
   masterData: (type: string) => ['master-data', type] as const,
   home: (cycleId: string) => ['home', cycleId] as const,
   review: (draftId: string) => ['review', draftId] as const,
-  transactions: (walletId: string | null) => ['transactions', walletId] as const,
+  transactions: (walletId: string | null, type: string | null) => ['transactions', walletId, type] as const,
   transaction: (id: string) => ['transaction', id] as const,
 } as const
 

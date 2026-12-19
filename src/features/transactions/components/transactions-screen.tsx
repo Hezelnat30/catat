@@ -24,24 +24,42 @@ function groupByJakartaDay(items: TransactionListItem[]): DayGroup[] {
 }
 
 /** Daftar transaksi per hari Jakarta + draft pending di atas (belum dihitung). */
-export function TransactionsScreen({ cycleId, walletId }: { cycleId: string; walletId: string | null }) {
+type TypeFilter = 'expense' | 'income' | null
+
+export function TransactionsScreen({ cycleId, walletId, type }: { cycleId: string; walletId: string | null; type: TypeFilter }) {
   const { data: summary } = useSuspenseQuery(moneySummaryQueryOptions(cycleId))
-  const { data: transactions } = useSuspenseQuery(transactionsQueryOptions(walletId))
+  const { data: transactions } = useSuspenseQuery(transactionsQueryOptions({ walletId, type }))
   const groups = groupByJakartaDay(transactions)
   const navigate = useNavigate()
 
   return (
     <div className="flex flex-col gap-4 py-6">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold tracking-display">Transaksi</h1>
+      <h1 className="text-2xl font-extrabold tracking-display">Transaksi</h1>
+      {/* Filter: select native biar rapi berapa pun jumlah rekeningnya. Dua-duanya bisa digabung. */}
+      <div className="flex gap-2">
+        <Select
+          aria-label="Filter jenis"
+          value={type ?? ''}
+          onChange={(event) => {
+            const value = event.currentTarget.value
+            navigate({
+              to: '/transactions',
+              search: (prev) => ({ ...prev, type: value === 'expense' || value === 'income' ? value : undefined }),
+            })
+          }}
+          className="h-10 text-sm"
+        >
+          <option value="">Semua jenis</option>
+          <option value="expense">Pengeluaran</option>
+          <option value="income">Pemasukan</option>
+        </Select>
         {summary.wallets.length > 1 && (
-          // Select native: tetap rapi berapa pun jumlah rekeningnya.
           <Select
             aria-label="Filter rekening"
             value={walletId ?? ''}
             onChange={(event) => {
               const id = event.currentTarget.value
-              navigate({ to: '/transactions', search: id ? { wallet: id } : {} })
+              navigate({ to: '/transactions', search: (prev) => ({ ...prev, wallet: id || undefined }) })
             }}
             className="h-10 text-sm"
           >

@@ -6,15 +6,23 @@ import type { TransactionListItem } from '../types'
 const LIST_LIMIT = 300
 
 /** Daftar transaksi terbaru, opsional difilter satu rekening (asal/tujuan transfer ikut). */
+export type TransactionFilter = { walletId: string | null; type: 'expense' | 'income' | null }
+
 export const getTransactions = createServerFn({ method: 'GET' })
-  .validator((walletId: string | null): string | null => (typeof walletId === 'string' && walletId ? walletId : null))
-  .handler(async ({ data: walletId }): Promise<TransactionListItem[]> => {
+  .validator(
+    (input: TransactionFilter): TransactionFilter => ({
+      walletId: typeof input?.walletId === 'string' && input.walletId ? input.walletId : null,
+      type: input?.type === 'expense' || input?.type === 'income' ? input.type : null,
+    }),
+  )
+  .handler(async ({ data: { walletId, type } }): Promise<TransactionListItem[]> => {
     const supabase = getSupabaseServerClient()
     let query = supabase
       .from('transactions')
       .select('id, type, amount, merchant, note, occurred_at, wallet_id, from_wallet_id, to_wallet_id, category_id')
       .order('occurred_at', { ascending: false })
       .limit(LIST_LIMIT)
+    if (type) query = query.eq('type', type)
     if (walletId) {
       query = query.or(`wallet_id.eq.${walletId},from_wallet_id.eq.${walletId},to_wallet_id.eq.${walletId}`)
     }
