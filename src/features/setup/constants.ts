@@ -31,12 +31,11 @@ export type BudgetTemplateItem = {
   kind: 'fixed' | 'flexible'
   amount: number
   wallet: 'BCA' | 'BLU'
-  isSystem?: boolean
 }
 
 /**
- * Template pos awal (PRD bagian 3.3). Nominal kosong, user yang isi. "Lainnya" = pos sistem:
- * fee transfer otomatis masuk ke sini, jadi nggak bisa dihapus (nominalnya tetap bebas).
+ * Template pos awal (PRD bagian 3.3). Nominal kosong, user yang isi. Nggak ada pos yang dikunci:
+ * biaya admin dicatat user sendiri ke pos yang dia mau.
  */
 export const BUDGET_TEMPLATE: BudgetTemplateItem[] = [
   { name: 'Tempat tinggal', kind: 'fixed', amount: 0, wallet: 'BCA' },
@@ -44,5 +43,4 @@ export const BUDGET_TEMPLATE: BudgetTemplateItem[] = [
   { name: 'Transportasi', kind: 'flexible', amount: 0, wallet: 'BCA' },
   { name: 'Kuota & internet', kind: 'flexible', amount: 0, wallet: 'BCA' },
   { name: 'Listrik', kind: 'flexible', amount: 0, wallet: 'BCA' },
-  { name: 'Lainnya', kind: 'flexible', amount: 0, wallet: 'BCA', isSystem: true },
 ]
