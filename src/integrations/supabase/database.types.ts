@@ -697,11 +697,66 @@ export type Database = {
       }
     }
     Functions: {
+      complete_setup: { Args: { p_test_since: string }; Returns: undefined }
+      compute_payday: {
+        Args: { p_day: number; p_month: string; p_rule: string }
+        Returns: string
+      }
+      create_first_cycle: { Args: { p_budgets: Json }; Returns: string }
+      effective_payday: {
+        Args: { p_month: string; p_user_id: string }
+        Returns: string
+      }
+      ensure_current_cycle: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          ends_on: string
+          id: string
+          is_early: boolean
+          nominal_payday: string
+          salary_amount: number | null
+          salary_confirmed_at: string | null
+          starts_on: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "cycles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      ensure_cycle_for: {
+        Args: { p_user_id: string }
+        Returns: {
+          created_at: string
+          ends_on: string
+          id: string
+          is_early: boolean
+          nominal_payday: string
+          salary_amount: number | null
+          salary_confirmed_at: string | null
+          starts_on: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "cycles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       jkt_date: { Args: { ts: string }; Returns: string }
       rotate_connect_token: {
         Args: { p_token_hash: string; p_token_hint: string; p_user_id: string }
         Returns: string
       }
+      setup_save_payday: {
+        Args: { p_day: number; p_rule: string; p_salary_wallet_id: string }
+        Returns: undefined
+      }
+      setup_save_wallets: { Args: { p_wallets: Json }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

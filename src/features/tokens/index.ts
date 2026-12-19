@@ -1,3 +1,5 @@
 export { ShortcutConnectionCard } from './components/shortcut-connection-card'
 export { ensureConnection } from './server/ensure-connection'
+export { getConnectionStatus } from './server/get-connection-status'
+export { rotateToken } from './server/rotate-token'
 export type { ShortcutConnection } from './types'

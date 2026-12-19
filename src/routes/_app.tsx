@@ -1,13 +1,17 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 import { BottomNav } from '@/components/common'
 import { sessionQueryOptions } from '@/features/auth'
+import { currentCycleQueryOptions } from '@/features/cycle'
+import { toJakartaDate } from '@/lib/date'
 
 export const Route = createFileRoute('/_app')({
   beforeLoad: async ({ context }) => {
     const user = await context.queryClient.ensureQueryData(sessionQueryOptions())
     if (!user) throw redirect({ to: '/masuk' })
-    // TODO F4: arahkan ke /setup/* kalau user.setupCompletedAt masih null.
-    return { user }
+    if (!user.setupCompletedAt) throw redirect({ to: '/setup' })
+    // Siklus hari ini dibuat kalau belum ada (PRD bagian 6.3), sekali per tanggal Jakarta.
+    const cycle = await context.queryClient.ensureQueryData(currentCycleQueryOptions(toJakartaDate()))
+    return { user, cycle }
   },
   component: AppLayout,
 })
