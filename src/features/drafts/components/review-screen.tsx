@@ -26,8 +26,7 @@ export function ReviewScreen({ draftId, cycleId }: { draftId: string; cycleId: s
 
   if (review.draft.status !== 'pending') {
     return (
-      <Sheet label="Cek draft" onDismiss={close}>
-        <h2 className="text-xl font-extrabold">Draft ini udah diproses</h2>
+      <Sheet label="Cek draft" onClose={close} header={<h2 className="text-xl font-extrabold">Draft ini udah diproses</h2>}>
         <p className="text-sm text-muted-foreground">Mungkin udah disimpan atau dibuang dari tab lain.</p>
         <Link to="/" className={buttonVariants({ size: 'lg', className: 'h-12 text-base font-bold' })}>
           Ke Beranda
@@ -133,18 +132,30 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
         ]
 
   return (
-    <Sheet label="Cek draft" onDismiss={onClose}>
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-extrabold">Cek draft</h2>
-        <span className="text-sm text-muted-foreground">
-          {position >= 0 ? `${position + 1} dari ${review.pendingIds.length}` : null}
-        </span>
-      </div>
+    <Sheet
+      label="Cek draft"
+      onClose={onClose}
+      header={(close) => (
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-baseline gap-2">
+            <h2 className="text-xl font-extrabold">Cek draft</h2>
+            {position >= 0 && review.pendingIds.length > 1 && (
+              <span className="text-sm text-muted-foreground">
+                {position + 1} dari {review.pendingIds.length}
+              </span>
+            )}
+          </div>
+          <button type="button" onClick={close} className="min-h-11 cursor-pointer text-base font-semibold text-primary">
+            Tutup
+          </button>
+        </div>
+      )}
+    >
 
       {draft.parseStatus !== 'ok' && (
         <p className="rounded-md bg-warning-subtle px-3 py-2 text-sm">
           {draft.parseStatus === 'failed'
-            ? 'Struknya belum kebaca. Isi sendiri dari teks struk di bawah.'
+            ? 'Struknya belum kebaca. Isi sendiri, teks struknya ada di bawah.'
             : 'Sebagian struk belum kebaca. Cek lagi isinya.'}
         </p>
       )}
@@ -246,10 +257,13 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
         </label>
       )}
 
-      <details className="rounded-md border border-border bg-surface px-4 py-3">
-        <summary className="cursor-pointer text-sm font-semibold">Teks struk</summary>
-        <pre className="mt-2 font-sans text-sm whitespace-pre-wrap text-muted-foreground">{draft.rawText}</pre>
-      </details>
+      {/* Teks struk cuma muncul kalau parser gagal total: satu-satunya sumber buat isi manual. */}
+      {draft.parseStatus === 'failed' && (
+        <details className="rounded-md border border-border bg-surface px-4 py-3">
+          <summary className="cursor-pointer text-sm font-semibold">Teks struk</summary>
+          <pre className="mt-2 font-sans text-sm whitespace-pre-wrap text-muted-foreground">{draft.rawText}</pre>
+        </details>
+      )}
 
       {amount > 0 && preview.some(Boolean) && (
         <p className="px-1 text-sm text-muted-foreground">Setelah disimpan: {preview.filter(Boolean).join(' · ')}</p>
