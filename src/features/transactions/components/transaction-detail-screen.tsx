@@ -47,7 +47,7 @@ function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySumm
   const remove = useMutation({
     mutationFn: () => deleteTransaction({ data: tx.id }),
     onSuccess: async () => {
-      await navigate({ to: '/transaksi' })
+      await navigate({ to: '/transactions' })
       await invalidateMoneyQueries(queryClient)
       showToast({ title: 'Transaksi dihapus' })
     },
@@ -59,7 +59,7 @@ function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySumm
 
   return (
     <div className="flex flex-col gap-4 py-6">
-      <Link to="/transaksi" className="-ml-1 flex min-h-11 w-fit items-center gap-1 text-base font-semibold text-primary">
+      <Link to="/transactions" className="-ml-1 flex min-h-11 w-fit items-center gap-1 text-base font-semibold text-primary">
         <BackIcon size={20} aria-hidden />
         Transaksi
       </Link>

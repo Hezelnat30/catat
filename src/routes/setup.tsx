@@ -5,7 +5,7 @@ import { sessionQueryOptions } from '@/features/auth'
 export const Route = createFileRoute('/setup')({
   beforeLoad: async ({ context }) => {
     const user = await context.queryClient.ensureQueryData(sessionQueryOptions())
-    if (!user) throw redirect({ to: '/masuk' })
+    if (!user) throw redirect({ to: '/sign-in' })
     if (user.setupCompletedAt) throw redirect({ to: '/' })
     return { user }
   },

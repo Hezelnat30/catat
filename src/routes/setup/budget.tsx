@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { BudgetStep, getSetupState, SETUP_PATHS } from '@/features/setup'
 
-export const Route = createFileRoute('/setup/anggaran')({
+export const Route = createFileRoute('/setup/budget')({
   loader: async () => {
     const state = await getSetupState()
     if (state.wallets.length === 0) throw redirect({ to: SETUP_PATHS.rekening })

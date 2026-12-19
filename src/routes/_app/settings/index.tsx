@@ -6,7 +6,7 @@ const ShortcutIcon = icons.shortcut
 const NextIcon = icons.next
 
 // Versi minimal (Keluar + Shortcut). Halaman lengkap dibangun di F7.
-export const Route = createFileRoute('/_app/pengaturan/')({ component: SettingsPage })
+export const Route = createFileRoute('/_app/settings/')({ component: SettingsPage })
 
 function SettingsPage() {
   const { user } = Route.useRouteContext()
@@ -18,7 +18,7 @@ function SettingsPage() {
       <section aria-label="Catat otomatis" className="rounded-lg border border-border bg-surface p-1">
         {/* preload mati: loader halaman Shortcut bisa membuat kode, jangan dipicu hover/tap. */}
         <Link
-          to="/pengaturan/shortcut"
+          to="/settings/shortcut"
           preload={false}
           className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-bold"
         >

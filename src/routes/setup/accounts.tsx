@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { masterDataQueryOptions } from '@/features/master-data'
 import { getSetupState, WalletsStep } from '@/features/setup'
 
-export const Route = createFileRoute('/setup/rekening')({
+export const Route = createFileRoute('/setup/accounts')({
   loader: async ({ context }) => {
     const [state] = await Promise.all([
       getSetupState(),
