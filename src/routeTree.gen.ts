@@ -26,8 +26,8 @@ import { Route as SetupPaydayRouteImport } from './routes/setup/payday'
 import { Route as SetupShortcutRouteImport } from './routes/setup/shortcut'
 import { Route as SetupTestRouteImport } from './routes/setup/test'
 import { Route as AppBudgetIndexRouteImport } from './routes/_app/budget/index'
+import { Route as AppBudgetCategoryIdRouteImport } from './routes/_app/budget/$categoryId'
 import { Route as AppBudgetPaydayRouteImport } from './routes/_app/budget/payday'
-import { Route as AppBudgetPlanRouteImport } from './routes/_app/budget/plan'
 import { Route as AppBudgetSalaryRouteImport } from './routes/_app/budget/salary'
 import { Route as AppDraftDraftIdRouteImport } from './routes/_app/draft.$draftId'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
@@ -119,14 +119,14 @@ const AppBudgetIndexRoute = AppBudgetIndexRouteImport.update({
   path: '/budget/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppBudgetCategoryIdRoute = AppBudgetCategoryIdRouteImport.update({
+  id: '/budget/$categoryId',
+  path: '/budget/$categoryId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppBudgetPaydayRoute = AppBudgetPaydayRouteImport.update({
   id: '/budget/payday',
   path: '/budget/payday',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppBudgetPlanRoute = AppBudgetPlanRouteImport.update({
-  id: '/budget/plan',
-  path: '/budget/plan',
   getParentRoute: () => AppRoute,
 } as any)
 const AppBudgetSalaryRoute = AppBudgetSalaryRouteImport.update({
@@ -177,8 +177,8 @@ export interface FileRoutesByFullPath {
   '/setup/shortcut': typeof SetupShortcutRoute
   '/setup/test': typeof SetupTestRoute
   '/setup/': typeof SetupIndexRoute
+  '/budget/$categoryId': typeof AppBudgetCategoryIdRoute
   '/budget/payday': typeof AppBudgetPaydayRoute
-  '/budget/plan': typeof AppBudgetPlanRoute
   '/budget/salary': typeof AppBudgetSalaryRoute
   '/draft/$draftId': typeof AppDraftDraftIdRoute
   '/settings/shortcut': typeof AppSettingsShortcutRoute
@@ -202,8 +202,8 @@ export interface FileRoutesByTo {
   '/setup/test': typeof SetupTestRoute
   '/': typeof AppIndexRoute
   '/setup': typeof SetupIndexRoute
+  '/budget/$categoryId': typeof AppBudgetCategoryIdRoute
   '/budget/payday': typeof AppBudgetPaydayRoute
-  '/budget/plan': typeof AppBudgetPlanRoute
   '/budget/salary': typeof AppBudgetSalaryRoute
   '/draft/$draftId': typeof AppDraftDraftIdRoute
   '/settings/shortcut': typeof AppSettingsShortcutRoute
@@ -230,8 +230,8 @@ export interface FileRoutesById {
   '/setup/test': typeof SetupTestRoute
   '/_app/': typeof AppIndexRoute
   '/setup/': typeof SetupIndexRoute
+  '/_app/budget/$categoryId': typeof AppBudgetCategoryIdRoute
   '/_app/budget/payday': typeof AppBudgetPaydayRoute
-  '/_app/budget/plan': typeof AppBudgetPlanRoute
   '/_app/budget/salary': typeof AppBudgetSalaryRoute
   '/_app/draft/$draftId': typeof AppDraftDraftIdRoute
   '/_app/settings/shortcut': typeof AppSettingsShortcutRoute
@@ -258,8 +258,8 @@ export interface FileRouteTypes {
     | '/setup/shortcut'
     | '/setup/test'
     | '/setup/'
+    | '/budget/$categoryId'
     | '/budget/payday'
-    | '/budget/plan'
     | '/budget/salary'
     | '/draft/$draftId'
     | '/settings/shortcut'
@@ -283,8 +283,8 @@ export interface FileRouteTypes {
     | '/setup/test'
     | '/'
     | '/setup'
+    | '/budget/$categoryId'
     | '/budget/payday'
-    | '/budget/plan'
     | '/budget/salary'
     | '/draft/$draftId'
     | '/settings/shortcut'
@@ -310,8 +310,8 @@ export interface FileRouteTypes {
     | '/setup/test'
     | '/_app/'
     | '/setup/'
+    | '/_app/budget/$categoryId'
     | '/_app/budget/payday'
-    | '/_app/budget/plan'
     | '/_app/budget/salary'
     | '/_app/draft/$draftId'
     | '/_app/settings/shortcut'
@@ -451,18 +451,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBudgetIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/budget/$categoryId': {
+      id: '/_app/budget/$categoryId'
+      path: '/budget/$categoryId'
+      fullPath: '/budget/$categoryId'
+      preLoaderRoute: typeof AppBudgetCategoryIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/budget/payday': {
       id: '/_app/budget/payday'
       path: '/budget/payday'
       fullPath: '/budget/payday'
       preLoaderRoute: typeof AppBudgetPaydayRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/budget/plan': {
-      id: '/_app/budget/plan'
-      path: '/budget/plan'
-      fullPath: '/budget/plan'
-      preLoaderRoute: typeof AppBudgetPlanRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/budget/salary': {
@@ -513,8 +513,8 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAddRoute: typeof AppAddRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppBudgetCategoryIdRoute: typeof AppBudgetCategoryIdRoute
   AppBudgetPaydayRoute: typeof AppBudgetPaydayRoute
-  AppBudgetPlanRoute: typeof AppBudgetPlanRoute
   AppBudgetSalaryRoute: typeof AppBudgetSalaryRoute
   AppDraftDraftIdRoute: typeof AppDraftDraftIdRoute
   AppSettingsShortcutRoute: typeof AppSettingsShortcutRoute
@@ -527,8 +527,8 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAddRoute: AppAddRoute,
   AppIndexRoute: AppIndexRoute,
+  AppBudgetCategoryIdRoute: AppBudgetCategoryIdRoute,
   AppBudgetPaydayRoute: AppBudgetPaydayRoute,
-  AppBudgetPlanRoute: AppBudgetPlanRoute,
   AppBudgetSalaryRoute: AppBudgetSalaryRoute,
   AppDraftDraftIdRoute: AppDraftDraftIdRoute,
   AppSettingsShortcutRoute: AppSettingsShortcutRoute,

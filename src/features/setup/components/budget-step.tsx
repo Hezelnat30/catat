@@ -184,8 +184,8 @@ export function BudgetStep({ state }: { state: SetupState }) {
                       className="h-9 min-w-0 rounded-md border border-input bg-background px-2 text-sm font-semibold outline-none focus-visible:border-primary"
                     />
                     <Select name={`kind:${row.key}`} defaultValue={row.kind} aria-label="Jenis pos">
-                      <option value="flexible">Fleksibel</option>
-                      <option value="fixed">Tetap</option>
+                      <option value="fixed">Utama</option>
+                      <option value="flexible">Sekunder</option>
                     </Select>
                   </div>
                 ) : (
@@ -193,7 +193,7 @@ export function BudgetStep({ state }: { state: SetupState }) {
                     <span className="truncate">{row.name}</span>
                     {row.kind === 'fixed' && (
                       <span className="shrink-0 rounded-full bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-primary">
-                        Tetap
+                        Utama
                       </span>
                     )}
                   </span>

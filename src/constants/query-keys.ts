@@ -7,6 +7,7 @@ export const queryKeys = {
   transactions: (walletId: string | null, type: string | null) => ['transactions', walletId, type] as const,
   transaction: (id: string) => ['transaction', id] as const,
   budget: (cycleId: string) => ['budget', cycleId] as const,
+  budgetCategory: (cycleId: string, categoryId: string) => ['budget', cycleId, categoryId] as const,
 } as const
 
 /** Key yang berubah tiap ada transaksi/draft. Di-invalidate setelah simpan, urungkan, hapus. */

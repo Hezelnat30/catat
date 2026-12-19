@@ -1,37 +1,60 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getSupabaseServerClient } from '@/integrations/supabase/server'
-import { assertAmount, assertId } from '@/lib/validate'
+import { assertAmount, assertId, cleanText } from '@/lib/validate'
 
-type BudgetItem = { categoryId: string; amount: number }
+export type SetCategoryBudgetInput = { cycleId: string; categoryId: string; amount: number; forward: boolean }
 
-function toItems(items: unknown): BudgetItem[] {
-  if (!Array.isArray(items) || items.length === 0 || items.length > 100) throw new Error('Daftar pos nggak valid')
-  return items.map((item: BudgetItem) => {
-    if (!Number.isSafeInteger(item?.amount) || item.amount < 0) throw new Error('Nominal anggaran nggak valid')
-    return { categoryId: assertId(item.categoryId, 'Pos'), amount: item.amount }
+/**
+ * Ubah anggaran satu pos (`set_category_budget`). `forward` = bulan ini dan seterusnya; false =
+ * cuma siklus ini, siklus depan balik ke angka sebelumnya.
+ */
+export const setCategoryBudget = createServerFn({ method: 'POST' })
+  .validator((input: SetCategoryBudgetInput): SetCategoryBudgetInput => {
+    if (!Number.isSafeInteger(input?.amount) || input.amount < 0) throw new Error('Nominal anggaran nggak valid')
+    return {
+      cycleId: assertId(input.cycleId, 'Siklus'),
+      categoryId: assertId(input.categoryId, 'Pos'),
+      amount: input.amount,
+      forward: input.forward === true,
+    }
   })
-}
-
-function toRpcItems(items: BudgetItem[]) {
-  return items.map((item) => ({ category_id: item.categoryId, amount: item.amount }))
-}
-
-export type SaveBudgetsInput = { target: 'current' | 'next'; cycleId: string; items: BudgetItem[] }
-
-/** Anggaran siklus berjalan (`save_budgets`) atau rencana siklus depan (`save_next_budgets`). */
-export const saveBudgets = createServerFn({ method: 'POST' })
-  .validator((input: SaveBudgetsInput): SaveBudgetsInput => ({
-    target: input.target === 'next' ? 'next' : 'current',
-    cycleId: assertId(input.cycleId, 'Siklus'),
-    items: toItems(input.items),
-  }))
   .handler(async ({ data }) => {
-    const supabase = getSupabaseServerClient()
-    const { error } =
-      data.target === 'next'
-        ? await supabase.rpc('save_next_budgets', { p_items: toRpcItems(data.items) })
-        : await supabase.rpc('save_budgets', { p_cycle_id: data.cycleId, p_items: toRpcItems(data.items) })
+    const { error } = await getSupabaseServerClient().rpc('set_category_budget', {
+      p_cycle_id: data.cycleId,
+      p_category_id: data.categoryId,
+      p_amount: data.amount,
+      p_forward: data.forward,
+    })
     if (error) throw new Error(error.message)
+  })
+
+/** Hapus pos dari anggaran (`archive_category`). Transaksinya tetap ada. */
+export const archiveCategory = createServerFn({ method: 'POST' })
+  .validator((categoryId: string): string => assertId(categoryId, 'Pos'))
+  .handler(async ({ data }) => {
+    const { error } = await getSupabaseServerClient().rpc('archive_category', { p_category_id: data })
+    if (error) throw new Error(error.message)
+  })
+
+export type AddCategoryInput = { cycleId: string; name: string; kind: 'fixed' | 'flexible'; amount: number }
+
+/** Pos baru + anggarannya di siklus ini (`add_category`). */
+export const addCategory = createServerFn({ method: 'POST' })
+  .validator((input: AddCategoryInput): AddCategoryInput => {
+    const name = cleanText(input?.name, 40)
+    if (!name) throw new Error('Nama pos kosong')
+    if (!Number.isSafeInteger(input.amount) || input.amount < 0) throw new Error('Nominal anggaran nggak valid')
+    return { cycleId: assertId(input.cycleId, 'Siklus'), name, kind: input.kind === 'fixed' ? 'fixed' : 'flexible', amount: input.amount }
+  })
+  .handler(async ({ data }): Promise<string> => {
+    const { data: id, error } = await getSupabaseServerClient().rpc('add_category', {
+      p_cycle_id: data.cycleId,
+      p_name: data.name,
+      p_kind: data.kind,
+      p_amount: data.amount,
+    })
+    if (error) throw new Error(error.message)
+    return id
   })
 
 /** Gajian berikutnya maju/mundur manual. `null` = balik ke aturan biasa. */

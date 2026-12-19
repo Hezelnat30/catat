@@ -32,3 +32,14 @@ export type BudgetData = {
   /** Rencana siklus depan yang sudah disimpan (categoryId → nominal). Kosong = belum diatur. */
   plan: Record<string, number>
 }
+
+export type CategoryDetail = {
+  categoryId: string
+  name: string
+  kind: 'fixed' | 'flexible'
+  budget: number
+  spent: number
+  remaining: number
+  cycle: { id: string; startsOn: string; endsOn: string }
+  transactions: { id: string; title: string; walletName: string; amount: number; occurredAt: string }[]
+}
