@@ -27,3 +27,21 @@ export function getSafeToSpendToday(flexibleRemaining: number, daysUntilPayday: 
 export function isCategoryInDanger({ budget, remaining }: Pick<CategorySpend, 'budget' | 'remaining'>): boolean {
   return remaining < 0 || (budget > 0 && remaining < budget * 0.1)
 }
+
+export type BudgetTotals = { budget: number; spent: number; remaining: number }
+
+/** Total semua pos (tetap + fleksibel): gaji habis dibagi ke pos, jadi ini "anggaran bulan ini". */
+export function getBudgetTotals(spend: CategorySpend[]): BudgetTotals {
+  const budget = spend.reduce((sum, c) => sum + c.budget, 0)
+  const spentTotal = spend.reduce((sum, c) => sum + c.spent, 0)
+  return { budget, spent: spentTotal, remaining: budget - spentTotal }
+}
+
+export type BudgetStatus = 'safe' | 'tight' | 'over'
+
+/** Mepet = sisa total < 20% anggaran. Lewat = sisa total minus. */
+export function getBudgetStatus({ budget, remaining }: BudgetTotals): BudgetStatus {
+  if (remaining < 0) return 'over'
+  if (budget > 0 && remaining < budget * 0.2) return 'tight'
+  return 'safe'
+}

@@ -17,12 +17,20 @@ const SOURCE_APP_LABEL: Record<string, string> = { mybca: 'myBCA', blu: 'blu' }
 
 type Mode = 'expense' | 'transfer'
 
-/** Review draft (PRD bagian 3.4–3.6): koreksi, simpan & lanjut ke draft berikutnya, atau buang. */
+/**
+ * Review draft (PRD bagian 3.4–3.6). Simpan/Buang = drawer turun ke Beranda; draft berikutnya
+ * dibuka user sendiri dari banner. Angka diambil ulang setelah drawer tertutup, supaya isi drawer
+ * nggak berganti jadi "udah diproses" di tengah animasi.
+ */
 export function ReviewScreen({ draftId, cycleId }: { draftId: string; cycleId: string }) {
   const { data: review } = useSuspenseQuery(reviewQueryOptions(draftId))
   const { data: summary } = useSuspenseQuery(moneySummaryQueryOptions(cycleId))
   const navigate = useNavigate()
-  const close = () => navigate({ to: '/' })
+  const queryClient = useQueryClient()
+  async function close() {
+    await navigate({ to: '/' })
+    await invalidateMoneyQueries(queryClient)
+  }
 
   if (review.draft.status !== 'pending') {
     return (
@@ -55,14 +63,12 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
   const [remember, setRemember] = useState(true)
 
   const position = review.pendingIds.indexOf(draft.id)
-  const nextId = review.pendingIds.find((id) => id !== draft.id)
   const sourceLabel = parsed ? SOURCE_APP_LABEL[parsed.sourceApp] : undefined
   const wallet = summary.wallets.find((w) => w.id === walletId)
   const toWallet = summary.wallets.find((w) => w.id === toWalletId)
   const category = summary.spend.find((c) => c.categoryId === categoryId)
 
-  async function afterSave(title: string, description: string) {
-    await invalidateMoneyQueries(queryClient)
+  function showSavedToast(title: string, description: string) {
     showToast({
       title,
       description,
@@ -79,8 +85,6 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
         },
       },
     })
-    if (nextId) navigate({ to: '/draft/$draftId', params: { draftId: nextId } })
-    else navigate({ to: '/' })
   }
 
   const save = useMutation({
@@ -98,8 +102,8 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
     },
     onSuccess: () =>
       mode === 'transfer'
-        ? afterSave(`Tersimpan · ${formatRupiah(amount)}`, `Transfer · ${wallet?.name} → ${toWallet?.name}`)
-        : afterSave(
+        ? showSavedToast(`Tersimpan · ${formatRupiah(amount)}`, `Transfer · ${wallet?.name} → ${toWallet?.name}`)
+        : showSavedToast(
             `Tersimpan · −${formatRupiah(amount)}`,
             [category?.name, wallet?.name, remember && merchant.trim() ? 'merchant diingat' : null].filter(Boolean).join(' · '),
           ),
@@ -107,12 +111,7 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
 
   const discard = useMutation({
     mutationFn: () => discardDraft({ data: draft.id }),
-    onSuccess: async () => {
-      await invalidateMoneyQueries(queryClient)
-      showToast({ title: 'Draft dibuang' })
-      if (nextId) navigate({ to: '/draft/$draftId', params: { draftId: nextId } })
-      else navigate({ to: '/' })
-    },
+    onSuccess: () => showToast({ title: 'Draft dibuang' }),
   })
 
   const canSave =
@@ -135,165 +134,163 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
     <Sheet
       label="Cek draft"
       onClose={onClose}
-      header={(close) => (
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-baseline gap-2">
-            <h2 className="text-xl font-extrabold">Cek draft</h2>
-            {position >= 0 && review.pendingIds.length > 1 && (
-              <span className="text-sm text-muted-foreground">
-                {position + 1} dari {review.pendingIds.length}
-              </span>
-            )}
-          </div>
-          <button type="button" onClick={close} className="min-h-11 cursor-pointer text-base font-semibold text-primary">
-            Tutup
-          </button>
+      header={
+        <div className="flex items-baseline gap-2">
+          <h2 className="text-xl font-extrabold">Cek draft</h2>
+          {position >= 0 && review.pendingIds.length > 1 && (
+            <span className="text-sm text-muted-foreground">
+              {position + 1} dari {review.pendingIds.length}
+            </span>
+          )}
         </div>
-      )}
+      }
     >
+      {(close) => (
+        <>
+          {draft.parseStatus !== 'ok' && (
+            <p className="rounded-md bg-warning-subtle px-3 py-2 text-sm">
+              {draft.parseStatus === 'failed'
+                ? 'Struknya belum kebaca. Isi sendiri, teks struknya ada di bawah.'
+                : 'Sebagian struk belum kebaca. Cek lagi isinya.'}
+            </p>
+          )}
 
-      {draft.parseStatus !== 'ok' && (
-        <p className="rounded-md bg-warning-subtle px-3 py-2 text-sm">
-          {draft.parseStatus === 'failed'
-            ? 'Struknya belum kebaca. Isi sendiri, teks struknya ada di bawah.'
-            : 'Sebagian struk belum kebaca. Cek lagi isinya.'}
-        </p>
-      )}
-
-      <Segmented
-        label="Jenis"
-        value={mode}
-        onChange={setMode}
-        options={[
-          { value: 'expense', label: 'Pengeluaran' },
-          { value: 'transfer', label: 'Transfer' },
-        ]}
-      />
-
-      <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-semibold text-muted-foreground">Nominal</span>
-        <span className="flex h-16 items-center gap-2 rounded-md border-[1.5px] border-primary bg-surface px-4">
-          <span className="text-lg font-bold text-muted-foreground">Rp</span>
-          <input
-            inputMode="numeric"
-            autoComplete="off"
-            value={formatRupiahInput(amount)}
-            onChange={(event) => setAmount(parseRupiahInput(event.currentTarget.value))}
-            className="min-w-0 flex-1 bg-transparent text-3xl font-extrabold tabular-nums outline-none"
+          <Segmented
+            label="Jenis"
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: 'expense', label: 'Pengeluaran' },
+              { value: 'transfer', label: 'Transfer' },
+            ]}
           />
-        </span>
-      </label>
 
-      <div className="flex flex-col divide-y divide-border rounded-[14px] border border-border bg-surface">
-        {mode === 'expense' ? (
-          <>
-            <label className="flex min-h-14 items-center justify-between gap-3 px-4">
-              <span className="text-sm text-muted-foreground">Merchant</span>
+          <label className="flex flex-col gap-1.5">
+            <span className="text-sm font-semibold text-muted-foreground">Nominal</span>
+            <span className="flex h-16 items-center gap-2 rounded-md border-[1.5px] border-primary bg-surface px-4">
+              <span className="text-lg font-bold text-muted-foreground">Rp</span>
               <input
-                value={merchant}
-                onChange={(event) => setMerchant(event.currentTarget.value)}
-                placeholder="Nama tempat"
-                maxLength={120}
-                className="min-w-0 flex-1 bg-transparent text-right text-base font-bold outline-none"
+                inputMode="numeric"
+                autoComplete="off"
+                value={formatRupiahInput(amount)}
+                onChange={(event) => setAmount(parseRupiahInput(event.currentTarget.value))}
+                className="min-w-0 flex-1 bg-transparent text-3xl font-extrabold tabular-nums outline-none"
               />
+            </span>
+          </label>
+
+          <div className="flex flex-col divide-y divide-border rounded-[14px] border border-border bg-surface">
+            {mode === 'expense' ? (
+              <>
+                <label className="flex min-h-14 items-center justify-between gap-3 px-4">
+                  <span className="text-sm text-muted-foreground">Merchant</span>
+                  <input
+                    value={merchant}
+                    onChange={(event) => setMerchant(event.currentTarget.value)}
+                    placeholder="Nama tempat"
+                    maxLength={120}
+                    className="min-w-0 flex-1 bg-transparent text-right text-base font-bold outline-none"
+                  />
+                </label>
+                <CategoryField
+                  label="Pos"
+                  hint={draft.suggestedCategoryId && categoryId === draft.suggestedCategoryId ? 'saran dari nama merchant' : undefined}
+                  options={summary.spend}
+                  value={categoryId}
+                  onChange={setCategoryId}
+                />
+                <WalletField
+                  id="review-wallet"
+                  label="Dari"
+                  hint={sourceLabel && walletId === draft.suggestedWalletId ? `kebaca dari struk ${sourceLabel}` : undefined}
+                  wallets={summary.wallets}
+                  value={walletId}
+                  onChange={setWalletId}
+                />
+              </>
+            ) : (
+              <>
+                <WalletField
+                  id="review-from"
+                  label="Dari"
+                  hint={sourceLabel && walletId === draft.suggestedWalletId ? `kebaca dari struk ${sourceLabel}` : undefined}
+                  wallets={summary.wallets}
+                  value={walletId}
+                  onChange={setWalletId}
+                />
+                <WalletField
+                  id="review-to"
+                  label="Ke"
+                  wallets={summary.wallets.filter((w) => w.id !== walletId)}
+                  value={toWalletId === walletId ? '' : toWalletId}
+                  onChange={setToWalletId}
+                />
+              </>
+            )}
+            <DateTimeField
+              id="review-time"
+              label="Waktu"
+              hint={parsed?.occurredAt ? 'dari struk' : 'waktu struk masuk'}
+              value={occurredAt}
+              onChange={setOccurredAt}
+            />
+          </div>
+
+          {mode === 'expense' && merchant.trim() && (
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 px-1">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(event) => setRemember(event.currentTarget.checked)}
+                className="size-5 accent-primary"
+              />
+              <span className="text-sm">
+                Ingat: <strong>{merchant.trim()}</strong>
+                {category && ` → ${category.name}`}
+                {wallet && ` · ${wallet.name}`}
+              </span>
             </label>
-            <CategoryField
-              label="Pos"
-              hint={draft.suggestedCategoryId && categoryId === draft.suggestedCategoryId ? 'saran dari nama merchant' : undefined}
-              options={summary.spend}
-              value={categoryId}
-              onChange={setCategoryId}
-            />
-            <WalletField
-              id="review-wallet"
-              label="Dari"
-              hint={sourceLabel && walletId === draft.suggestedWalletId ? `kebaca dari struk ${sourceLabel}` : undefined}
-              wallets={summary.wallets}
-              value={walletId}
-              onChange={setWalletId}
-            />
-          </>
-        ) : (
-          <>
-            <WalletField
-              id="review-from"
-              label="Dari"
-              hint={sourceLabel && walletId === draft.suggestedWalletId ? `kebaca dari struk ${sourceLabel}` : undefined}
-              wallets={summary.wallets}
-              value={walletId}
-              onChange={setWalletId}
-            />
-            <WalletField
-              id="review-to"
-              label="Ke"
-              wallets={summary.wallets.filter((w) => w.id !== walletId)}
-              value={toWalletId === walletId ? '' : toWalletId}
-              onChange={setToWalletId}
-            />
-          </>
-        )}
-        <DateTimeField
-          id="review-time"
-          label="Waktu"
-          hint={parsed?.occurredAt ? 'dari struk' : 'waktu struk masuk'}
-          value={occurredAt}
-          onChange={setOccurredAt}
-        />
-      </div>
+          )}
 
-      {mode === 'expense' && merchant.trim() && (
-        <label className="flex min-h-11 cursor-pointer items-center gap-3 px-1">
-          <input
-            type="checkbox"
-            checked={remember}
-            onChange={(event) => setRemember(event.currentTarget.checked)}
-            className="size-5 accent-primary"
-          />
-          <span className="text-sm">
-            Ingat: <strong>{merchant.trim()}</strong>
-            {category && ` → ${category.name}`}
-            {wallet && ` · ${wallet.name}`}
-          </span>
-        </label>
+          {/* Teks struk cuma muncul kalau parser gagal total: satu-satunya sumber buat isi manual. */}
+          {draft.parseStatus === 'failed' && (
+            <details className="rounded-md border border-border bg-surface px-4 py-3">
+              <summary className="cursor-pointer text-sm font-semibold">Teks struk</summary>
+              <pre className="mt-2 font-sans text-sm whitespace-pre-wrap text-muted-foreground">{draft.rawText}</pre>
+            </details>
+          )}
+
+          {amount > 0 && preview.some(Boolean) && (
+            <p className="px-1 text-sm text-muted-foreground">Setelah disimpan: {preview.filter(Boolean).join(' · ')}</p>
+          )}
+
+          {(save.error || discard.error) && (
+            <p role="alert" className="text-sm font-bold text-danger">
+              {(save.error ?? discard.error)?.message}
+            </p>
+          )}
+
+          <div className="mt-auto flex gap-2.5">
+            <Button
+              variant="outline"
+              size="lg"
+              disabled={discard.isPending || save.isPending}
+              onClick={() => discard.mutate(undefined, { onSuccess: close })}
+              className="h-12 flex-1 border-danger text-base font-bold text-danger"
+            >
+              Buang
+            </Button>
+            <Button
+              size="lg"
+              disabled={!canSave || save.isPending || discard.isPending}
+              onClick={() => save.mutate(undefined, { onSuccess: close })}
+              className="h-12 flex-[2] text-base font-bold"
+            >
+              {save.isPending ? 'Menyimpan…' : 'Simpan'}
+            </Button>
+          </div>
+        </>
       )}
-
-      {/* Teks struk cuma muncul kalau parser gagal total: satu-satunya sumber buat isi manual. */}
-      {draft.parseStatus === 'failed' && (
-        <details className="rounded-md border border-border bg-surface px-4 py-3">
-          <summary className="cursor-pointer text-sm font-semibold">Teks struk</summary>
-          <pre className="mt-2 font-sans text-sm whitespace-pre-wrap text-muted-foreground">{draft.rawText}</pre>
-        </details>
-      )}
-
-      {amount > 0 && preview.some(Boolean) && (
-        <p className="px-1 text-sm text-muted-foreground">Setelah disimpan: {preview.filter(Boolean).join(' · ')}</p>
-      )}
-
-      {(save.error || discard.error) && (
-        <p role="alert" className="text-sm font-bold text-danger">
-          {(save.error ?? discard.error)?.message}
-        </p>
-      )}
-
-      <div className="mt-auto flex gap-2.5">
-        <Button
-          variant="outline"
-          size="lg"
-          disabled={discard.isPending || save.isPending}
-          onClick={() => discard.mutate()}
-          className="h-12 flex-1 border-danger text-base font-bold text-danger"
-        >
-          Buang
-        </Button>
-        <Button
-          size="lg"
-          disabled={!canSave || save.isPending || discard.isPending}
-          onClick={() => save.mutate()}
-          className="h-12 flex-[2] text-base font-bold"
-        >
-          {save.isPending ? 'Menyimpan…' : nextId ? 'Simpan & lanjut' : 'Simpan'}
-        </Button>
-      </div>
     </Sheet>
   )
 }

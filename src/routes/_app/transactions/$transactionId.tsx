@@ -3,7 +3,7 @@ import { PageSkeleton } from '@/components/common'
 import { moneySummaryQueryOptions } from '@/features/cycle'
 import { TransactionDetailScreen, transactionQueryOptions } from '@/features/transactions'
 
-export const Route = createFileRoute('/_app/transaksi/$transactionId')({
+export const Route = createFileRoute('/_app/transactions/$transactionId')({
   loader: ({ context, params }) =>
     Promise.all([
       context.queryClient.ensureQueryData(transactionQueryOptions(params.transactionId)),

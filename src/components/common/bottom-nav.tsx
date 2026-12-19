@@ -3,16 +3,16 @@ import type { Icon } from '@tabler/icons-react'
 import { icons } from '@/constants/icons'
 
 type Tab = {
-  to: '/' | '/transaksi' | '/anggaran' | '/pengaturan'
+  to: '/' | '/transactions' | '/budget' | '/settings'
   label: string
   icon: Icon
 }
 
 const tabs: readonly Tab[] = [
   { to: '/', label: 'Beranda', icon: icons.home },
-  { to: '/transaksi', label: 'Transaksi', icon: icons.transactions },
-  { to: '/anggaran', label: 'Anggaran', icon: icons.budget },
-  { to: '/pengaturan', label: 'Pengaturan', icon: icons.settings },
+  { to: '/transactions', label: 'Transaksi', icon: icons.transactions },
+  { to: '/budget', label: 'Anggaran', icon: icons.budget },
+  { to: '/settings', label: 'Pengaturan', icon: icons.settings },
 ]
 
 export function BottomNav() {

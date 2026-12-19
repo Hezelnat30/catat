@@ -29,7 +29,7 @@ export function CategoryField({ label, hint, options, value, onChange }: Categor
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex min-h-16 w-full cursor-pointer items-center justify-between gap-3 px-4 text-left"
+        className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 px-4 text-left"
       >
         <span className="flex flex-col">
           <span className="text-sm text-muted-foreground">{label}</span>

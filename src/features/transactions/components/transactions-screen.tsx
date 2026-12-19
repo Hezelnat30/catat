@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { EmptyState, Fab } from '@/components/common'
+import { Select } from '@/components/ui/select'
 import { moneySummaryQueryOptions } from '@/features/cycle/queries'
 import { cn } from '@/lib/cn'
 import { formatJakartaTime, formatWeekdayDayMonth, toJakartaDate } from '@/lib/date'
@@ -27,32 +28,32 @@ export function TransactionsScreen({ cycleId, walletId }: { cycleId: string; wal
   const { data: summary } = useSuspenseQuery(moneySummaryQueryOptions(cycleId))
   const { data: transactions } = useSuspenseQuery(transactionsQueryOptions(walletId))
   const groups = groupByJakartaDay(transactions)
-  const filters = [{ id: null, name: 'Semua' }, ...summary.wallets]
+  const navigate = useNavigate()
 
   return (
     <div className="flex flex-col gap-4 py-6">
-      <h1 className="text-2xl font-extrabold tracking-display">Transaksi</h1>
-
-      {summary.wallets.length > 1 && (
-        <nav aria-label="Filter rekening" className="-mx-4 flex gap-2 overflow-x-auto px-4">
-          {filters.map((filter) => (
-            <Link
-              key={filter.id ?? 'all'}
-              to="/transaksi"
-              search={filter.id ? { rekening: filter.id } : {}}
-              aria-current={filter.id === walletId ? 'page' : undefined}
-              className={cn(
-                'flex h-9 shrink-0 items-center rounded-full border px-4 text-sm',
-                filter.id === walletId
-                  ? 'border-primary bg-primary font-bold text-on-brand'
-                  : 'border-border bg-surface font-medium text-muted-foreground',
-              )}
-            >
-              {filter.name}
-            </Link>
-          ))}
-        </nav>
-      )}
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-extrabold tracking-display">Transaksi</h1>
+        {summary.wallets.length > 1 && (
+          // Select native: tetap rapi berapa pun jumlah rekeningnya.
+          <Select
+            aria-label="Filter rekening"
+            value={walletId ?? ''}
+            onChange={(event) => {
+              const id = event.currentTarget.value
+              navigate({ to: '/transactions', search: id ? { wallet: id } : {} })
+            }}
+            className="h-10 text-sm"
+          >
+            <option value="">Semua rekening</option>
+            {summary.wallets.map((wallet) => (
+              <option key={wallet.id} value={wallet.id}>
+                {wallet.name}
+              </option>
+            ))}
+          </Select>
+        )}
+      </div>
 
       {summary.drafts.length > 0 && (
         <section aria-labelledby="tx-drafts" className="flex flex-col gap-2">
@@ -101,7 +102,7 @@ export function TransactionsScreen({ cycleId, walletId }: { cycleId: string; wal
               {group.items.map((item) => (
                 <li key={item.id} className="border-b border-border last:border-b-0">
                   <Link
-                    to="/transaksi/$transactionId"
+                    to="/transactions/$transactionId"
                     params={{ transactionId: item.id }}
                     className="flex min-h-16 items-center justify-between gap-3 px-4 py-2.5"
                   >

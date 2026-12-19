@@ -4,7 +4,7 @@ import { ensureConnection, ShortcutConnectionCard } from '@/features/tokens'
 
 const BackIcon = icons.back
 
-export const Route = createFileRoute('/_app/pengaturan/shortcut')({
+export const Route = createFileRoute('/_app/settings/shortcut')({
   // Loader bisa membuat kode (sekali, kalau belum ada). gcTime 0: kode utuh nggak boleh
   // nyangkut di cache router lalu tampil lagi waktu halaman dibuka ulang.
   loader: () => ensureConnection(),
@@ -18,7 +18,7 @@ function ShortcutSettingsPage() {
   return (
     <div className="flex flex-col gap-4 py-8">
       <Link
-        to="/pengaturan"
+        to="/settings"
         className="-ml-1 flex min-h-11 w-fit items-center gap-1 text-sm font-bold text-muted-foreground"
       >
         <BackIcon size={20} aria-hidden />

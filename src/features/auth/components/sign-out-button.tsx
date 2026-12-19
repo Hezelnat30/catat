@@ -15,7 +15,7 @@ export function SignOutButton() {
     setPending(true)
     await getSupabaseBrowserClient().auth.signOut()
     queryClient.clear()
-    await router.navigate({ to: '/masuk' })
+    await router.navigate({ to: '/sign-in' })
   }
 
   return (

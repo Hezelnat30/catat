@@ -3,7 +3,7 @@ import { SignInScreen, sessionQueryOptions } from '@/features/auth'
 
 type MasukSearch = { error?: 'auth' }
 
-export const Route = createFileRoute('/masuk')({
+export const Route = createFileRoute('/sign-in')({
   validateSearch: (search: Record<string, unknown>): MasukSearch =>
     search.error === 'auth' ? { error: 'auth' } : {},
   beforeLoad: async ({ context }) => {

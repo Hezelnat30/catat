@@ -8,7 +8,7 @@ import { toJakartaDate } from '@/lib/date'
 export const Route = createFileRoute('/_app')({
   beforeLoad: async ({ context }) => {
     const user = await context.queryClient.ensureQueryData(sessionQueryOptions())
-    if (!user) throw redirect({ to: '/masuk' })
+    if (!user) throw redirect({ to: '/sign-in' })
     if (!user.setupCompletedAt) throw redirect({ to: '/setup' })
     // Siklus hari ini dibuat kalau belum ada (PRD bagian 6.3), sekali per tanggal Jakarta.
     const cycle = await context.queryClient.ensureQueryData(currentCycleQueryOptions(toJakartaDate()))

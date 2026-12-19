@@ -22,7 +22,7 @@ export function Numpad({ value, onChange }: NumpadProps) {
           key={key}
           type="button"
           onClick={() => press(key)}
-          className="h-12.5 cursor-pointer rounded-md bg-surface text-2xl font-bold active:bg-muted"
+          className="h-11 cursor-pointer rounded-md bg-surface text-2xl font-bold active:bg-muted"
         >
           {key}
         </button>
@@ -31,7 +31,7 @@ export function Numpad({ value, onChange }: NumpadProps) {
         type="button"
         aria-label="Hapus angka"
         onClick={() => onChange(value.slice(0, -1))}
-        className="flex h-12.5 cursor-pointer items-center justify-center rounded-md bg-muted"
+        className="flex h-11 cursor-pointer items-center justify-center rounded-md bg-muted"
       >
         <BackspaceIcon size={22} aria-hidden />
       </button>

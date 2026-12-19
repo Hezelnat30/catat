@@ -12,7 +12,7 @@ type DateTimeFieldProps = {
 /** Waktu transaksi pakai picker native (`datetime-local`), dibaca & ditulis dalam jam Jakarta. */
 export function DateTimeField({ id, label, hint, value, onChange }: DateTimeFieldProps) {
   return (
-    <div className="flex min-h-16 items-center justify-between gap-3 px-4">
+    <div className="flex min-h-14 items-center justify-between gap-3 px-4">
       <label htmlFor={id} className="flex flex-col">
         <span className="text-sm text-muted-foreground">{label}</span>
         {hint && <span className="text-xs text-muted-foreground">{hint}</span>}

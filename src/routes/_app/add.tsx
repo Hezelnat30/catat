@@ -3,7 +3,7 @@ import { PageSkeleton } from '@/components/common'
 import { moneySummaryQueryOptions } from '@/features/cycle'
 import { QuickAddScreen } from '@/features/transactions'
 
-export const Route = createFileRoute('/_app/tambah')({
+export const Route = createFileRoute('/_app/add')({
   loader: ({ context }) => context.queryClient.ensureQueryData(moneySummaryQueryOptions(context.cycle.id)),
   pendingComponent: PageSkeleton,
   component: AddPage,

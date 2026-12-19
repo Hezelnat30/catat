@@ -7,7 +7,7 @@ const AddIcon = icons.add
 export function Fab() {
   return (
     <Link
-      to="/tambah"
+      to="/add"
       aria-label="Tambah transaksi"
       className="fixed right-[max(1rem,calc(50vw-14rem+1rem))] bottom-[calc(env(safe-area-inset-bottom)+76px)] z-30 flex size-14 items-center justify-center rounded-[18px] bg-primary text-on-brand shadow-[0_6px_16px_rgba(91,95,141,0.32)]"
     >

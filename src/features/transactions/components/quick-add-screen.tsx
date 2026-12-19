@@ -1,15 +1,18 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { useCanGoBack, useNavigate, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { CategoryField, DateTimeField, Numpad, WalletField } from '@/components/forms'
 import { Button } from '@/components/ui/button'
 import { Segmented } from '@/components/ui/segmented'
 import { showToast } from '@/components/ui/toast'
 import { moneySummaryQueryOptions } from '@/features/cycle/queries'
+import { icons } from '@/constants/icons'
 import { cn } from '@/lib/cn'
 import { formatRupiah, formatRupiahInput } from '@/lib/money'
 import { invalidateMoneyQueries } from '@/lib/query'
 import { createManualTransaction } from '../server/mutations'
+
+const CloseIcon = icons.close
 
 type Kind = 'expense' | 'income'
 
@@ -18,6 +21,8 @@ export function QuickAddScreen({ cycleId }: { cycleId: string }) {
   const { data: summary } = useSuspenseQuery(moneySummaryQueryOptions(cycleId))
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const router = useRouter()
+  const canGoBack = useCanGoBack()
 
   const [kind, setKind] = useState<Kind>('expense')
   const [digits, setDigits] = useState('')
@@ -57,14 +62,17 @@ export function QuickAddScreen({ cycleId }: { cycleId: string }) {
   const canSave = amount > 0 && !!walletId && (kind === 'income' || !!categoryId)
 
   return (
-    <div className="flex flex-col gap-4 py-4">
+    // Muat satu layar di atas bottom nav (57px + safe area): numpad + Simpan nempel di bawah.
+    // -mb-24 membatalkan pb-24 layout supaya tingginya pas; layar kecil tetap bisa scroll.
+    <div className="-mb-24 flex min-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-57px)] flex-col gap-2.5 pt-2 pb-3">
       <div className="flex items-center justify-between">
         <button
           type="button"
-          onClick={() => window.history.back()}
-          className="min-h-11 cursor-pointer text-base font-semibold text-primary"
+          aria-label="Tutup"
+          onClick={() => (canGoBack ? router.history.back() : navigate({ to: '/' }))}
+          className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-muted text-foreground"
         >
-          Tutup
+          <CloseIcon size={20} aria-hidden />
         </button>
         <Segmented
           label="Jenis"
@@ -76,13 +84,13 @@ export function QuickAddScreen({ cycleId }: { cycleId: string }) {
             { value: 'income', label: 'Masuk' },
           ]}
         />
-        <span className="w-12" aria-hidden />
+        <span className="size-11" aria-hidden />
       </div>
 
       <p
         aria-live="polite"
         aria-label="Nominal"
-        className={cn('py-3 text-center text-5xl font-extrabold tracking-display tabular-nums', !amount && 'text-disabled-foreground')}
+        className={cn('py-1 text-center text-5xl font-extrabold tracking-display tabular-nums', !amount && 'text-disabled-foreground')}
       >
         Rp{formatRupiahInput(amount) || '0'}
       </p>
@@ -117,17 +125,19 @@ export function QuickAddScreen({ cycleId }: { cycleId: string }) {
         </p>
       )}
 
-      <Numpad value={digits} onChange={setDigits} />
+      <div className="mt-auto flex flex-col gap-3">
+        <Numpad value={digits} onChange={setDigits} />
 
-      {save.error && (
-        <p role="alert" className="text-sm font-bold text-danger">
-          {save.error.message}
-        </p>
-      )}
+        {save.error && (
+          <p role="alert" className="text-sm font-bold text-danger">
+            {save.error.message}
+          </p>
+        )}
 
-      <Button size="lg" disabled={!canSave || save.isPending} onClick={() => save.mutate()} className="h-13 text-base font-bold">
-        {save.isPending ? 'Menyimpan…' : 'Simpan'}
-      </Button>
+        <Button size="lg" disabled={!canSave || save.isPending} onClick={() => save.mutate()} className="h-12 text-base font-bold">
+          {save.isPending ? 'Menyimpan…' : 'Simpan'}
+        </Button>
+      </div>
     </div>
   )
 }

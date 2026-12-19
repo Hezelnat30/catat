@@ -3,12 +3,12 @@ import { PageSkeleton } from '@/components/common'
 import { moneySummaryQueryOptions } from '@/features/cycle'
 import { TransactionsScreen, transactionsQueryOptions } from '@/features/transactions'
 
-type Search = { rekening?: string }
+type Search = { wallet?: string }
 
-export const Route = createFileRoute('/_app/transaksi/')({
+export const Route = createFileRoute('/_app/transactions/')({
   validateSearch: (search: Record<string, unknown>): Search =>
-    typeof search.rekening === 'string' && search.rekening ? { rekening: search.rekening } : {},
-  loaderDeps: ({ search }) => ({ walletId: search.rekening ?? null }),
+    typeof search.wallet === 'string' && search.wallet ? { wallet: search.wallet } : {},
+  loaderDeps: ({ search }) => ({ walletId: search.wallet ?? null }),
   loader: ({ context, deps }) =>
     Promise.all([
       context.queryClient.ensureQueryData(moneySummaryQueryOptions(context.cycle.id)),
@@ -20,6 +20,6 @@ export const Route = createFileRoute('/_app/transaksi/')({
 
 function TransactionsPage() {
   const { cycle } = Route.useRouteContext()
-  const { rekening } = Route.useSearch()
-  return <TransactionsScreen cycleId={cycle.id} walletId={rekening ?? null} />
+  const { wallet } = Route.useSearch()
+  return <TransactionsScreen cycleId={cycle.id} walletId={wallet ?? null} />
 }

@@ -8,13 +8,13 @@ export const SETUP_STEPS = ['pasang', 'rekening', 'gajian', 'anggaran', 'shortcu
 
 /** Path route tiap langkah (literal, biar `<Link to>` tetap type-safe). */
 export const SETUP_PATHS = {
-  pasang: '/setup/pasang',
-  rekening: '/setup/rekening',
-  gajian: '/setup/gajian',
-  anggaran: '/setup/anggaran',
+  pasang: '/setup/install',
+  rekening: '/setup/accounts',
+  gajian: '/setup/payday',
+  anggaran: '/setup/budget',
   shortcut: '/setup/shortcut',
   'back-tap': '/setup/back-tap',
-  tes: '/setup/tes',
+  tes: '/setup/test',
 } as const
 
 /** Rekening awal di setup (PRD bagian 3.1): kode bank dari master data `banks`. */

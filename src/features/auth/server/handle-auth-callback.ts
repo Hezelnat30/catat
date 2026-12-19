@@ -13,11 +13,11 @@ function redirectTo(location: string, headers: Headers): Response {
 export async function handleAuthCallback(request: Request): Promise<Response> {
   const headers = new Headers()
   const code = new URL(request.url).searchParams.get('code')
-  if (!code) return redirectTo('/masuk?error=auth', headers)
+  if (!code) return redirectTo('/sign-in?error=auth', headers)
 
   const supabase = getSupabaseServerClient(headers)
   const { error } = await supabase.auth.exchangeCodeForSession(code)
-  if (error) return redirectTo('/masuk?error=auth', headers)
+  if (error) return redirectTo('/sign-in?error=auth', headers)
 
   return redirectTo('/', headers)
 }

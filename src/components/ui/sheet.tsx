@@ -9,7 +9,8 @@ type SheetProps = {
   onClose: () => void
   /** Bagian atas (judul, tombol) yang ikut jadi pegangan tarik. Fungsi = dapat `close` beranimasi. */
   header?: ReactNode | ((close: () => void) => ReactNode)
-  children: ReactNode
+  /** Fungsi = dapat `close` beranimasi (mis. tutup setelah simpan). */
+  children: ReactNode | ((close: () => void) => ReactNode)
   className?: string
 }
 
@@ -125,6 +126,10 @@ export function Sheet({ label, onClose, header, children, className }: SheetProp
           className="shrink-0 touch-none px-5 pt-2.5 pb-3 select-none"
         >
           <span aria-hidden className="mx-auto mb-3 block h-1.25 w-10 rounded-full bg-input" />
+          {/* Tutup buat pembaca layar; secara visual cukup tarik turun atau tap area gelap. */}
+          <button type="button" onClick={close} className="sr-only">
+            Tutup
+          </button>
           {typeof header === 'function' ? header(close) : header}
         </div>
         <div
@@ -133,7 +138,7 @@ export function Sheet({ label, onClose, header, children, className }: SheetProp
             className,
           )}
         >
-          {children}
+          {typeof children === 'function' ? children(close) : children}
         </div>
       </div>
     </div>,

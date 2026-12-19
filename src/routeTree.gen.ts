@@ -10,35 +10,30 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
-import { Route as MasukRouteImport } from './routes/masuk'
 import { Route as SetupRouteImport } from './routes/setup'
+import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
-import { Route as AppAnggaranRouteImport } from './routes/_app/anggaran'
-import { Route as AppTambahRouteImport } from './routes/_app/tambah'
+import { Route as AppAddRouteImport } from './routes/_app/add'
+import { Route as AppBudgetRouteImport } from './routes/_app/budget'
 import { Route as ApiCaptureRouteImport } from './routes/api/capture'
 import { Route as ApiConnectRouteImport } from './routes/api/connect'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as SetupIndexRouteImport } from './routes/setup/index'
-import { Route as SetupAnggaranRouteImport } from './routes/setup/anggaran'
+import { Route as SetupAccountsRouteImport } from './routes/setup/accounts'
 import { Route as SetupBackTapRouteImport } from './routes/setup/back-tap'
-import { Route as SetupGajianRouteImport } from './routes/setup/gajian'
-import { Route as SetupPasangRouteImport } from './routes/setup/pasang'
-import { Route as SetupRekeningRouteImport } from './routes/setup/rekening'
+import { Route as SetupBudgetRouteImport } from './routes/setup/budget'
+import { Route as SetupInstallRouteImport } from './routes/setup/install'
+import { Route as SetupPaydayRouteImport } from './routes/setup/payday'
 import { Route as SetupShortcutRouteImport } from './routes/setup/shortcut'
-import { Route as SetupTesRouteImport } from './routes/setup/tes'
+import { Route as SetupTestRouteImport } from './routes/setup/test'
 import { Route as AppDraftDraftIdRouteImport } from './routes/_app/draft.$draftId'
-import { Route as AppPengaturanIndexRouteImport } from './routes/_app/pengaturan/index'
-import { Route as AppPengaturanShortcutRouteImport } from './routes/_app/pengaturan/shortcut'
-import { Route as AppTransaksiIndexRouteImport } from './routes/_app/transaksi/index'
-import { Route as AppTransaksiTransactionIdRouteImport } from './routes/_app/transaksi/$transactionId'
+import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
+import { Route as AppSettingsShortcutRouteImport } from './routes/_app/settings/shortcut'
+import { Route as AppTransactionsIndexRouteImport } from './routes/_app/transactions/index'
+import { Route as AppTransactionsTransactionIdRouteImport } from './routes/_app/transactions/$transactionId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MasukRoute = MasukRouteImport.update({
-  id: '/masuk',
-  path: '/masuk',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SetupRoute = SetupRouteImport.update({
@@ -46,19 +41,24 @@ const SetupRoute = SetupRouteImport.update({
   path: '/setup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAnggaranRoute = AppAnggaranRouteImport.update({
-  id: '/anggaran',
-  path: '/anggaran',
+const AppAddRoute = AppAddRouteImport.update({
+  id: '/add',
+  path: '/add',
   getParentRoute: () => AppRoute,
 } as any)
-const AppTambahRoute = AppTambahRouteImport.update({
-  id: '/tambah',
-  path: '/tambah',
+const AppBudgetRoute = AppBudgetRouteImport.update({
+  id: '/budget',
+  path: '/budget',
   getParentRoute: () => AppRoute,
 } as any)
 const ApiCaptureRoute = ApiCaptureRouteImport.update({
@@ -81,9 +81,9 @@ const SetupIndexRoute = SetupIndexRouteImport.update({
   path: '/',
   getParentRoute: () => SetupRoute,
 } as any)
-const SetupAnggaranRoute = SetupAnggaranRouteImport.update({
-  id: '/anggaran',
-  path: '/anggaran',
+const SetupAccountsRoute = SetupAccountsRouteImport.update({
+  id: '/accounts',
+  path: '/accounts',
   getParentRoute: () => SetupRoute,
 } as any)
 const SetupBackTapRoute = SetupBackTapRouteImport.update({
@@ -91,19 +91,19 @@ const SetupBackTapRoute = SetupBackTapRouteImport.update({
   path: '/back-tap',
   getParentRoute: () => SetupRoute,
 } as any)
-const SetupGajianRoute = SetupGajianRouteImport.update({
-  id: '/gajian',
-  path: '/gajian',
+const SetupBudgetRoute = SetupBudgetRouteImport.update({
+  id: '/budget',
+  path: '/budget',
   getParentRoute: () => SetupRoute,
 } as any)
-const SetupPasangRoute = SetupPasangRouteImport.update({
-  id: '/pasang',
-  path: '/pasang',
+const SetupInstallRoute = SetupInstallRouteImport.update({
+  id: '/install',
+  path: '/install',
   getParentRoute: () => SetupRoute,
 } as any)
-const SetupRekeningRoute = SetupRekeningRouteImport.update({
-  id: '/rekening',
-  path: '/rekening',
+const SetupPaydayRoute = SetupPaydayRouteImport.update({
+  id: '/payday',
+  path: '/payday',
   getParentRoute: () => SetupRoute,
 } as any)
 const SetupShortcutRoute = SetupShortcutRouteImport.update({
@@ -111,9 +111,9 @@ const SetupShortcutRoute = SetupShortcutRouteImport.update({
   path: '/shortcut',
   getParentRoute: () => SetupRoute,
 } as any)
-const SetupTesRoute = SetupTesRouteImport.update({
-  id: '/tes',
-  path: '/tes',
+const SetupTestRoute = SetupTestRouteImport.update({
+  id: '/test',
+  path: '/test',
   getParentRoute: () => SetupRoute,
 } as any)
 const AppDraftDraftIdRoute = AppDraftDraftIdRouteImport.update({
@@ -121,174 +121,174 @@ const AppDraftDraftIdRoute = AppDraftDraftIdRouteImport.update({
   path: '/draft/$draftId',
   getParentRoute: () => AppRoute,
 } as any)
-const AppPengaturanIndexRoute = AppPengaturanIndexRouteImport.update({
-  id: '/pengaturan/',
-  path: '/pengaturan/',
+const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
+  id: '/settings/',
+  path: '/settings/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppPengaturanShortcutRoute = AppPengaturanShortcutRouteImport.update({
-  id: '/pengaturan/shortcut',
-  path: '/pengaturan/shortcut',
+const AppSettingsShortcutRoute = AppSettingsShortcutRouteImport.update({
+  id: '/settings/shortcut',
+  path: '/settings/shortcut',
   getParentRoute: () => AppRoute,
 } as any)
-const AppTransaksiIndexRoute = AppTransaksiIndexRouteImport.update({
-  id: '/transaksi/',
-  path: '/transaksi/',
+const AppTransactionsIndexRoute = AppTransactionsIndexRouteImport.update({
+  id: '/transactions/',
+  path: '/transactions/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppTransaksiTransactionIdRoute =
-  AppTransaksiTransactionIdRouteImport.update({
-    id: '/transaksi/$transactionId',
-    path: '/transaksi/$transactionId',
+const AppTransactionsTransactionIdRoute =
+  AppTransactionsTransactionIdRouteImport.update({
+    id: '/transactions/$transactionId',
+    path: '/transactions/$transactionId',
     getParentRoute: () => AppRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
-  '/masuk': typeof MasukRoute
   '/setup': typeof SetupRouteWithChildren
-  '/anggaran': typeof AppAnggaranRoute
-  '/tambah': typeof AppTambahRoute
+  '/sign-in': typeof SignInRoute
+  '/add': typeof AppAddRoute
+  '/budget': typeof AppBudgetRoute
   '/api/capture': typeof ApiCaptureRoute
   '/api/connect': typeof ApiConnectRoute
   '/auth/callback': typeof AuthCallbackRoute
-  '/setup/anggaran': typeof SetupAnggaranRoute
+  '/setup/accounts': typeof SetupAccountsRoute
   '/setup/back-tap': typeof SetupBackTapRoute
-  '/setup/gajian': typeof SetupGajianRoute
-  '/setup/pasang': typeof SetupPasangRoute
-  '/setup/rekening': typeof SetupRekeningRoute
+  '/setup/budget': typeof SetupBudgetRoute
+  '/setup/install': typeof SetupInstallRoute
+  '/setup/payday': typeof SetupPaydayRoute
   '/setup/shortcut': typeof SetupShortcutRoute
-  '/setup/tes': typeof SetupTesRoute
+  '/setup/test': typeof SetupTestRoute
   '/setup/': typeof SetupIndexRoute
   '/draft/$draftId': typeof AppDraftDraftIdRoute
-  '/pengaturan/shortcut': typeof AppPengaturanShortcutRoute
-  '/transaksi/$transactionId': typeof AppTransaksiTransactionIdRoute
-  '/pengaturan/': typeof AppPengaturanIndexRoute
-  '/transaksi/': typeof AppTransaksiIndexRoute
+  '/settings/shortcut': typeof AppSettingsShortcutRoute
+  '/transactions/$transactionId': typeof AppTransactionsTransactionIdRoute
+  '/settings/': typeof AppSettingsIndexRoute
+  '/transactions/': typeof AppTransactionsIndexRoute
 }
 export interface FileRoutesByTo {
-  '/masuk': typeof MasukRoute
-  '/anggaran': typeof AppAnggaranRoute
-  '/tambah': typeof AppTambahRoute
+  '/sign-in': typeof SignInRoute
+  '/add': typeof AppAddRoute
+  '/budget': typeof AppBudgetRoute
   '/api/capture': typeof ApiCaptureRoute
   '/api/connect': typeof ApiConnectRoute
   '/auth/callback': typeof AuthCallbackRoute
-  '/setup/anggaran': typeof SetupAnggaranRoute
+  '/setup/accounts': typeof SetupAccountsRoute
   '/setup/back-tap': typeof SetupBackTapRoute
-  '/setup/gajian': typeof SetupGajianRoute
-  '/setup/pasang': typeof SetupPasangRoute
-  '/setup/rekening': typeof SetupRekeningRoute
+  '/setup/budget': typeof SetupBudgetRoute
+  '/setup/install': typeof SetupInstallRoute
+  '/setup/payday': typeof SetupPaydayRoute
   '/setup/shortcut': typeof SetupShortcutRoute
-  '/setup/tes': typeof SetupTesRoute
+  '/setup/test': typeof SetupTestRoute
   '/': typeof AppIndexRoute
   '/setup': typeof SetupIndexRoute
   '/draft/$draftId': typeof AppDraftDraftIdRoute
-  '/pengaturan/shortcut': typeof AppPengaturanShortcutRoute
-  '/transaksi/$transactionId': typeof AppTransaksiTransactionIdRoute
-  '/pengaturan': typeof AppPengaturanIndexRoute
-  '/transaksi': typeof AppTransaksiIndexRoute
+  '/settings/shortcut': typeof AppSettingsShortcutRoute
+  '/transactions/$transactionId': typeof AppTransactionsTransactionIdRoute
+  '/settings': typeof AppSettingsIndexRoute
+  '/transactions': typeof AppTransactionsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
-  '/masuk': typeof MasukRoute
   '/setup': typeof SetupRouteWithChildren
-  '/_app/anggaran': typeof AppAnggaranRoute
-  '/_app/tambah': typeof AppTambahRoute
+  '/sign-in': typeof SignInRoute
+  '/_app/add': typeof AppAddRoute
+  '/_app/budget': typeof AppBudgetRoute
   '/api/capture': typeof ApiCaptureRoute
   '/api/connect': typeof ApiConnectRoute
   '/auth/callback': typeof AuthCallbackRoute
-  '/setup/anggaran': typeof SetupAnggaranRoute
+  '/setup/accounts': typeof SetupAccountsRoute
   '/setup/back-tap': typeof SetupBackTapRoute
-  '/setup/gajian': typeof SetupGajianRoute
-  '/setup/pasang': typeof SetupPasangRoute
-  '/setup/rekening': typeof SetupRekeningRoute
+  '/setup/budget': typeof SetupBudgetRoute
+  '/setup/install': typeof SetupInstallRoute
+  '/setup/payday': typeof SetupPaydayRoute
   '/setup/shortcut': typeof SetupShortcutRoute
-  '/setup/tes': typeof SetupTesRoute
+  '/setup/test': typeof SetupTestRoute
   '/_app/': typeof AppIndexRoute
   '/setup/': typeof SetupIndexRoute
   '/_app/draft/$draftId': typeof AppDraftDraftIdRoute
-  '/_app/pengaturan/shortcut': typeof AppPengaturanShortcutRoute
-  '/_app/transaksi/$transactionId': typeof AppTransaksiTransactionIdRoute
-  '/_app/pengaturan/': typeof AppPengaturanIndexRoute
-  '/_app/transaksi/': typeof AppTransaksiIndexRoute
+  '/_app/settings/shortcut': typeof AppSettingsShortcutRoute
+  '/_app/transactions/$transactionId': typeof AppTransactionsTransactionIdRoute
+  '/_app/settings/': typeof AppSettingsIndexRoute
+  '/_app/transactions/': typeof AppTransactionsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/masuk'
     | '/setup'
-    | '/anggaran'
-    | '/tambah'
+    | '/sign-in'
+    | '/add'
+    | '/budget'
     | '/api/capture'
     | '/api/connect'
     | '/auth/callback'
-    | '/setup/anggaran'
+    | '/setup/accounts'
     | '/setup/back-tap'
-    | '/setup/gajian'
-    | '/setup/pasang'
-    | '/setup/rekening'
+    | '/setup/budget'
+    | '/setup/install'
+    | '/setup/payday'
     | '/setup/shortcut'
-    | '/setup/tes'
+    | '/setup/test'
     | '/setup/'
     | '/draft/$draftId'
-    | '/pengaturan/shortcut'
-    | '/transaksi/$transactionId'
-    | '/pengaturan/'
-    | '/transaksi/'
+    | '/settings/shortcut'
+    | '/transactions/$transactionId'
+    | '/settings/'
+    | '/transactions/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/masuk'
-    | '/anggaran'
-    | '/tambah'
+    | '/sign-in'
+    | '/add'
+    | '/budget'
     | '/api/capture'
     | '/api/connect'
     | '/auth/callback'
-    | '/setup/anggaran'
+    | '/setup/accounts'
     | '/setup/back-tap'
-    | '/setup/gajian'
-    | '/setup/pasang'
-    | '/setup/rekening'
+    | '/setup/budget'
+    | '/setup/install'
+    | '/setup/payday'
     | '/setup/shortcut'
-    | '/setup/tes'
+    | '/setup/test'
     | '/'
     | '/setup'
     | '/draft/$draftId'
-    | '/pengaturan/shortcut'
-    | '/transaksi/$transactionId'
-    | '/pengaturan'
-    | '/transaksi'
+    | '/settings/shortcut'
+    | '/transactions/$transactionId'
+    | '/settings'
+    | '/transactions'
   id:
     | '__root__'
     | '/_app'
-    | '/masuk'
     | '/setup'
-    | '/_app/anggaran'
-    | '/_app/tambah'
+    | '/sign-in'
+    | '/_app/add'
+    | '/_app/budget'
     | '/api/capture'
     | '/api/connect'
     | '/auth/callback'
-    | '/setup/anggaran'
+    | '/setup/accounts'
     | '/setup/back-tap'
-    | '/setup/gajian'
-    | '/setup/pasang'
-    | '/setup/rekening'
+    | '/setup/budget'
+    | '/setup/install'
+    | '/setup/payday'
     | '/setup/shortcut'
-    | '/setup/tes'
+    | '/setup/test'
     | '/_app/'
     | '/setup/'
     | '/_app/draft/$draftId'
-    | '/_app/pengaturan/shortcut'
-    | '/_app/transaksi/$transactionId'
-    | '/_app/pengaturan/'
-    | '/_app/transaksi/'
+    | '/_app/settings/shortcut'
+    | '/_app/transactions/$transactionId'
+    | '/_app/settings/'
+    | '/_app/transactions/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
-  MasukRoute: typeof MasukRoute
   SetupRoute: typeof SetupRouteWithChildren
+  SignInRoute: typeof SignInRoute
   ApiCaptureRoute: typeof ApiCaptureRoute
   ApiConnectRoute: typeof ApiConnectRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
@@ -303,18 +303,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/masuk': {
-      id: '/masuk'
-      path: '/masuk'
-      fullPath: '/masuk'
-      preLoaderRoute: typeof MasukRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/setup': {
       id: '/setup'
       path: '/setup'
       fullPath: '/setup'
       preLoaderRoute: typeof SetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -324,18 +324,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/anggaran': {
-      id: '/_app/anggaran'
-      path: '/anggaran'
-      fullPath: '/anggaran'
-      preLoaderRoute: typeof AppAnggaranRouteImport
+    '/_app/add': {
+      id: '/_app/add'
+      path: '/add'
+      fullPath: '/add'
+      preLoaderRoute: typeof AppAddRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/tambah': {
-      id: '/_app/tambah'
-      path: '/tambah'
-      fullPath: '/tambah'
-      preLoaderRoute: typeof AppTambahRouteImport
+    '/_app/budget': {
+      id: '/_app/budget'
+      path: '/budget'
+      fullPath: '/budget'
+      preLoaderRoute: typeof AppBudgetRouteImport
       parentRoute: typeof AppRoute
     }
     '/api/capture': {
@@ -366,11 +366,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SetupIndexRouteImport
       parentRoute: typeof SetupRoute
     }
-    '/setup/anggaran': {
-      id: '/setup/anggaran'
-      path: '/anggaran'
-      fullPath: '/setup/anggaran'
-      preLoaderRoute: typeof SetupAnggaranRouteImport
+    '/setup/accounts': {
+      id: '/setup/accounts'
+      path: '/accounts'
+      fullPath: '/setup/accounts'
+      preLoaderRoute: typeof SetupAccountsRouteImport
       parentRoute: typeof SetupRoute
     }
     '/setup/back-tap': {
@@ -380,25 +380,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SetupBackTapRouteImport
       parentRoute: typeof SetupRoute
     }
-    '/setup/gajian': {
-      id: '/setup/gajian'
-      path: '/gajian'
-      fullPath: '/setup/gajian'
-      preLoaderRoute: typeof SetupGajianRouteImport
+    '/setup/budget': {
+      id: '/setup/budget'
+      path: '/budget'
+      fullPath: '/setup/budget'
+      preLoaderRoute: typeof SetupBudgetRouteImport
       parentRoute: typeof SetupRoute
     }
-    '/setup/pasang': {
-      id: '/setup/pasang'
-      path: '/pasang'
-      fullPath: '/setup/pasang'
-      preLoaderRoute: typeof SetupPasangRouteImport
+    '/setup/install': {
+      id: '/setup/install'
+      path: '/install'
+      fullPath: '/setup/install'
+      preLoaderRoute: typeof SetupInstallRouteImport
       parentRoute: typeof SetupRoute
     }
-    '/setup/rekening': {
-      id: '/setup/rekening'
-      path: '/rekening'
-      fullPath: '/setup/rekening'
-      preLoaderRoute: typeof SetupRekeningRouteImport
+    '/setup/payday': {
+      id: '/setup/payday'
+      path: '/payday'
+      fullPath: '/setup/payday'
+      preLoaderRoute: typeof SetupPaydayRouteImport
       parentRoute: typeof SetupRoute
     }
     '/setup/shortcut': {
@@ -408,11 +408,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SetupShortcutRouteImport
       parentRoute: typeof SetupRoute
     }
-    '/setup/tes': {
-      id: '/setup/tes'
-      path: '/tes'
-      fullPath: '/setup/tes'
-      preLoaderRoute: typeof SetupTesRouteImport
+    '/setup/test': {
+      id: '/setup/test'
+      path: '/test'
+      fullPath: '/setup/test'
+      preLoaderRoute: typeof SetupTestRouteImport
       parentRoute: typeof SetupRoute
     }
     '/_app/draft/$draftId': {
@@ -422,80 +422,80 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDraftDraftIdRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/pengaturan/': {
-      id: '/_app/pengaturan/'
-      path: '/pengaturan'
-      fullPath: '/pengaturan/'
-      preLoaderRoute: typeof AppPengaturanIndexRouteImport
+    '/_app/settings/': {
+      id: '/_app/settings/'
+      path: '/settings'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof AppSettingsIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/pengaturan/shortcut': {
-      id: '/_app/pengaturan/shortcut'
-      path: '/pengaturan/shortcut'
-      fullPath: '/pengaturan/shortcut'
-      preLoaderRoute: typeof AppPengaturanShortcutRouteImport
+    '/_app/settings/shortcut': {
+      id: '/_app/settings/shortcut'
+      path: '/settings/shortcut'
+      fullPath: '/settings/shortcut'
+      preLoaderRoute: typeof AppSettingsShortcutRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/transaksi/': {
-      id: '/_app/transaksi/'
-      path: '/transaksi'
-      fullPath: '/transaksi/'
-      preLoaderRoute: typeof AppTransaksiIndexRouteImport
+    '/_app/transactions/': {
+      id: '/_app/transactions/'
+      path: '/transactions'
+      fullPath: '/transactions/'
+      preLoaderRoute: typeof AppTransactionsIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/transaksi/$transactionId': {
-      id: '/_app/transaksi/$transactionId'
-      path: '/transaksi/$transactionId'
-      fullPath: '/transaksi/$transactionId'
-      preLoaderRoute: typeof AppTransaksiTransactionIdRouteImport
+    '/_app/transactions/$transactionId': {
+      id: '/_app/transactions/$transactionId'
+      path: '/transactions/$transactionId'
+      fullPath: '/transactions/$transactionId'
+      preLoaderRoute: typeof AppTransactionsTransactionIdRouteImport
       parentRoute: typeof AppRoute
     }
   }
 }
 
 interface AppRouteChildren {
-  AppAnggaranRoute: typeof AppAnggaranRoute
-  AppTambahRoute: typeof AppTambahRoute
+  AppAddRoute: typeof AppAddRoute
+  AppBudgetRoute: typeof AppBudgetRoute
   AppIndexRoute: typeof AppIndexRoute
   AppDraftDraftIdRoute: typeof AppDraftDraftIdRoute
-  AppPengaturanShortcutRoute: typeof AppPengaturanShortcutRoute
-  AppTransaksiTransactionIdRoute: typeof AppTransaksiTransactionIdRoute
-  AppPengaturanIndexRoute: typeof AppPengaturanIndexRoute
-  AppTransaksiIndexRoute: typeof AppTransaksiIndexRoute
+  AppSettingsShortcutRoute: typeof AppSettingsShortcutRoute
+  AppTransactionsTransactionIdRoute: typeof AppTransactionsTransactionIdRoute
+  AppSettingsIndexRoute: typeof AppSettingsIndexRoute
+  AppTransactionsIndexRoute: typeof AppTransactionsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppAnggaranRoute: AppAnggaranRoute,
-  AppTambahRoute: AppTambahRoute,
+  AppAddRoute: AppAddRoute,
+  AppBudgetRoute: AppBudgetRoute,
   AppIndexRoute: AppIndexRoute,
   AppDraftDraftIdRoute: AppDraftDraftIdRoute,
-  AppPengaturanShortcutRoute: AppPengaturanShortcutRoute,
-  AppTransaksiTransactionIdRoute: AppTransaksiTransactionIdRoute,
-  AppPengaturanIndexRoute: AppPengaturanIndexRoute,
-  AppTransaksiIndexRoute: AppTransaksiIndexRoute,
+  AppSettingsShortcutRoute: AppSettingsShortcutRoute,
+  AppTransactionsTransactionIdRoute: AppTransactionsTransactionIdRoute,
+  AppSettingsIndexRoute: AppSettingsIndexRoute,
+  AppTransactionsIndexRoute: AppTransactionsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface SetupRouteChildren {
-  SetupAnggaranRoute: typeof SetupAnggaranRoute
+  SetupAccountsRoute: typeof SetupAccountsRoute
   SetupBackTapRoute: typeof SetupBackTapRoute
-  SetupGajianRoute: typeof SetupGajianRoute
-  SetupPasangRoute: typeof SetupPasangRoute
-  SetupRekeningRoute: typeof SetupRekeningRoute
+  SetupBudgetRoute: typeof SetupBudgetRoute
+  SetupInstallRoute: typeof SetupInstallRoute
+  SetupPaydayRoute: typeof SetupPaydayRoute
   SetupShortcutRoute: typeof SetupShortcutRoute
-  SetupTesRoute: typeof SetupTesRoute
+  SetupTestRoute: typeof SetupTestRoute
   SetupIndexRoute: typeof SetupIndexRoute
 }
 
 const SetupRouteChildren: SetupRouteChildren = {
-  SetupAnggaranRoute: SetupAnggaranRoute,
+  SetupAccountsRoute: SetupAccountsRoute,
   SetupBackTapRoute: SetupBackTapRoute,
-  SetupGajianRoute: SetupGajianRoute,
-  SetupPasangRoute: SetupPasangRoute,
-  SetupRekeningRoute: SetupRekeningRoute,
+  SetupBudgetRoute: SetupBudgetRoute,
+  SetupInstallRoute: SetupInstallRoute,
+  SetupPaydayRoute: SetupPaydayRoute,
   SetupShortcutRoute: SetupShortcutRoute,
-  SetupTesRoute: SetupTesRoute,
+  SetupTestRoute: SetupTestRoute,
   SetupIndexRoute: SetupIndexRoute,
 }
 
@@ -503,8 +503,8 @@ const SetupRouteWithChildren = SetupRoute._addFileChildren(SetupRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
-  MasukRoute: MasukRoute,
   SetupRoute: SetupRouteWithChildren,
+  SignInRoute: SignInRoute,
   ApiCaptureRoute: ApiCaptureRoute,
   ApiConnectRoute: ApiConnectRoute,
   AuthCallbackRoute: AuthCallbackRoute,

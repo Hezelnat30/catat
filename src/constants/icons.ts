@@ -15,7 +15,10 @@ import {
   IconChevronLeft,
   IconChevronRight,
   IconDownload,
+  IconFlame,
   IconHome,
+  IconMoodSmile,
+  IconReceipt,
   IconInfoCircle,
   IconList,
   IconLogout,
@@ -49,4 +52,6 @@ export const icons = {
   info: IconInfoCircle,
   google: IconBrandGoogle,
   underConstruction: IconBarrierBlock,
+  /** Slot pesan Beranda. */
+  homeStatus: { safe: IconMoodSmile, receipt: IconReceipt, over: IconFlame },
 } as const
