@@ -1,5 +1,3 @@
-import { Link } from '@tanstack/react-router'
-import { useIosSafariTab } from '@/hooks/use-ios-safari-tab'
 import { icons } from '@/constants/icons'
 import { getSupabaseBrowserClient } from '@/integrations/supabase/browser'
 import { useState } from 'react'
@@ -34,7 +32,6 @@ export function SignInScreen({ callbackFailed }: SignInScreenProps) {
     }
   }
 
-  const inSafariTab = useIosSafariTab()
   const message = error ?? (callbackFailed ? 'Login gagal atau dibatalkan. Coba lagi.' : null)
 
   return (
@@ -53,14 +50,6 @@ export function SignInScreen({ callbackFailed }: SignInScreenProps) {
         </p>
 
         <div className="mt-auto flex flex-col gap-2.5">
-          {inSafariTab && (
-            <Link
-              to="/pasang"
-              className="flex min-h-11 items-center justify-center rounded-md border border-on-brand/40 px-4 text-sm font-bold"
-            >
-              Pasang ke Home Screen dulu biar login nempel →
-            </Link>
-          )}
           {message && (
             <p
               role="alert"
