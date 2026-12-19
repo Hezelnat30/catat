@@ -2,15 +2,21 @@ import appCss from '@/styles.css?url'
 import type { QueryClient } from '@tanstack/react-query'
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
+import { SplashScreen } from '@/components/common'
 import { staleChunkListenerScript } from '@/lib/stale-chunk'
+
+// Splash cuma sekali per sesi; dijalankan sebelum paint supaya nggak kedip.
+const splashOncePerSessionScript = `try{var k='catat:splash';if(sessionStorage.getItem(k))document.documentElement.setAttribute('data-splash-seen','');else sessionStorage.setItem(k,'1')}catch(e){}`
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (
-    <html lang="id">
+    // suppressHydrationWarning: script splash menambah atribut ke <html> sebelum hydrate.
+    <html lang="id" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body>
+        <SplashScreen />
         {children}
         <Scripts />
       </body>
@@ -46,7 +52,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: 'manifest', href: '/manifest.webmanifest' },
     ],
     // Reload otomatis kalau chunk lama hilang setelah deploy.
-    scripts: [{ children: staleChunkListenerScript }],
+    scripts: [{ children: staleChunkListenerScript }, { children: splashOncePerSessionScript }],
   }),
   component: RootComponent,
 })
