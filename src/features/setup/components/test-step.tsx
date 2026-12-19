@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { icons } from '@/constants/icons'
-import { queryKeys } from '@/constants/query-keys'
+import { sessionQueryOptions } from '@/features/auth'
 import { cn } from '@/lib/cn'
 import { completeSetup } from '../server/save-setup'
 import { getSetupTestStatus } from '../server/get-test-status'
@@ -49,7 +49,9 @@ export function TestStep() {
   const finish = useMutation({
     mutationFn: () => completeSetup({ data: since }),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.session })
+      // Ambil sesi baru dulu. invalidate saja nggak cukup: query sesi lagi nggak dipakai komponen,
+      // jadi nggak di-refetch, dan guard `/_app` membaca `setupCompletedAt` lama → balik ke /setup.
+      await queryClient.fetchQuery({ ...sessionQueryOptions(), staleTime: 0 })
       await navigate({ to: '/' })
     },
   })
