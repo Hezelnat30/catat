@@ -24,7 +24,9 @@ function newKey() {
 }
 
 function templateRows(state: SetupState): Row[] {
-  const walletId = (name: string) => state.wallets.find((w) => w.name === name)?.id ?? null
+  // Rekening default pos dari template; kalau user nggak punya rekening itu, pakai rekening pertama.
+  const walletId = (name: string) =>
+    (state.wallets.find((w) => w.name.toLowerCase() === name.toLowerCase()) ?? state.wallets[0])?.id ?? null
   return BUDGET_TEMPLATE.map((item) => ({
     key: newKey(),
     isNew: false,
@@ -68,7 +70,7 @@ export function BudgetStep({ state }: { state: SetupState }) {
   })
 
   const cycle = state.payday.day ? getCycleForDate({ day: state.payday.day, rule: state.payday.rule }, state.today) : null
-  const fallbackWalletId = state.wallets.find((w) => w.name === 'BCA')?.id ?? null
+  const fallbackWalletId = state.wallets[0]?.id ?? null
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

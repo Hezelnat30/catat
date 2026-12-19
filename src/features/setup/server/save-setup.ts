@@ -11,9 +11,12 @@ export type WalletInput = { name: string; openingBalance: number }
 
 // Tipe parameter = bentuk yang dikirim client; isinya tetap dicek ulang karena datang dari jaringan.
 function assertWallets(input: WalletInput[]): WalletInput[] {
-  if (!Array.isArray(input) || input.length === 0) throw new Error('Data rekening nggak valid')
+  if (!Array.isArray(input) || input.length === 0) throw new Error('Pilih minimal satu rekening')
+  const names = new Set<string>()
   return input.map((item: Partial<WalletInput>) => {
     if (typeof item.name !== 'string' || !item.name.trim()) throw new Error('Nama rekening kosong')
+    if (names.has(item.name.trim().toLowerCase())) throw new Error(`Rekening ${item.name} dobel`)
+    names.add(item.name.trim().toLowerCase())
     if (!Number.isSafeInteger(item.openingBalance) || (item.openingBalance ?? 0) < 0)
       throw new Error('Saldo nggak valid')
     return { name: item.name.trim(), openingBalance: item.openingBalance ?? 0 }

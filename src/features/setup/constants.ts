@@ -17,8 +17,17 @@ export const SETUP_PATHS = {
   tes: '/setup/tes',
 } as const
 
-/** Rekening MVP (PRD bagian 3.1). Nama dipakai buat mencocokkan baris yang sudah ada. */
-export const DEFAULT_WALLETS = [{ name: 'BCA' }, { name: 'BLU' }] as const
+/** Rekening awal di setup (PRD bagian 3.1). Nama dipakai buat mencocokkan baris yang sudah ada. */
+export const DEFAULT_WALLET_NAMES = ['BCA', 'BLU']
+
+/** Pilihan rekening di setup. Sengaja tanpa "lainnya" dan tanpa e-money (top up = pengeluaran). */
+export const BANK_OPTIONS = [
+  { group: 'Bank', names: ['BCA', 'Mandiri', 'BRI', 'BNI', 'BSI', 'CIMB Niaga', 'Permata', 'Danamon', 'BTN'] },
+  { group: 'Bank digital', names: ['BLU', 'Jago', 'SeaBank', 'Jenius', 'Bank Neo', 'Allo Bank', 'Superbank', 'Krom'] },
+]
+
+/** Bank yang struknya sudah dibaca parser (PRD bagian 8). */
+export const PARSED_BANKS = 'BCA dan blu'
 
 export const WEEKEND_RULES: { value: WeekendRule; label: string }[] = [
   { value: 'maju', label: 'Maju ke hari kerja sebelumnya' },
