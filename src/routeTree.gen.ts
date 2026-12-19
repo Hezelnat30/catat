@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as MasukRouteImport } from './routes/masuk'
-import { Route as PasangRouteImport } from './routes/pasang'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAnggaranRouteImport } from './routes/_app/anggaran'
@@ -36,11 +35,6 @@ const AppRoute = AppRouteImport.update({
 const MasukRoute = MasukRouteImport.update({
   id: '/masuk',
   path: '/masuk',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PasangRoute = PasangRouteImport.update({
-  id: '/pasang',
-  path: '/pasang',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SetupRoute = SetupRouteImport.update({
@@ -127,7 +121,6 @@ const AppPengaturanShortcutRoute = AppPengaturanShortcutRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/masuk': typeof MasukRoute
-  '/pasang': typeof PasangRoute
   '/setup': typeof SetupRouteWithChildren
   '/anggaran': typeof AppAnggaranRoute
   '/transaksi': typeof AppTransaksiRoute
@@ -146,7 +139,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/masuk': typeof MasukRoute
-  '/pasang': typeof PasangRoute
   '/anggaran': typeof AppAnggaranRoute
   '/transaksi': typeof AppTransaksiRoute
   '/api/capture': typeof ApiCaptureRoute
@@ -167,7 +159,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/masuk': typeof MasukRoute
-  '/pasang': typeof PasangRoute
   '/setup': typeof SetupRouteWithChildren
   '/_app/anggaran': typeof AppAnggaranRoute
   '/_app/transaksi': typeof AppTransaksiRoute
@@ -190,7 +181,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/masuk'
-    | '/pasang'
     | '/setup'
     | '/anggaran'
     | '/transaksi'
@@ -209,7 +199,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/masuk'
-    | '/pasang'
     | '/anggaran'
     | '/transaksi'
     | '/api/capture'
@@ -229,7 +218,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/masuk'
-    | '/pasang'
     | '/setup'
     | '/_app/anggaran'
     | '/_app/transaksi'
@@ -251,7 +239,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   MasukRoute: typeof MasukRoute
-  PasangRoute: typeof PasangRoute
   SetupRoute: typeof SetupRouteWithChildren
   ApiCaptureRoute: typeof ApiCaptureRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
@@ -271,13 +258,6 @@ declare module '@tanstack/react-router' {
       path: '/masuk'
       fullPath: '/masuk'
       preLoaderRoute: typeof MasukRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pasang': {
-      id: '/pasang'
-      path: '/pasang'
-      fullPath: '/pasang'
-      preLoaderRoute: typeof PasangRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/setup': {
@@ -440,7 +420,6 @@ const SetupRouteWithChildren = SetupRoute._addFileChildren(SetupRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   MasukRoute: MasukRoute,
-  PasangRoute: PasangRoute,
   SetupRoute: SetupRouteWithChildren,
   ApiCaptureRoute: ApiCaptureRoute,
   AuthCallbackRoute: AuthCallbackRoute,
