@@ -22,6 +22,7 @@ import { Route as SetupIndexRouteImport } from './routes/setup/index'
 import { Route as SetupAnggaranRouteImport } from './routes/setup/anggaran'
 import { Route as SetupBackTapRouteImport } from './routes/setup/back-tap'
 import { Route as SetupGajianRouteImport } from './routes/setup/gajian'
+import { Route as SetupPasangRouteImport } from './routes/setup/pasang'
 import { Route as SetupRekeningRouteImport } from './routes/setup/rekening'
 import { Route as SetupShortcutRouteImport } from './routes/setup/shortcut'
 import { Route as SetupTesRouteImport } from './routes/setup/tes'
@@ -92,6 +93,11 @@ const SetupGajianRoute = SetupGajianRouteImport.update({
   path: '/gajian',
   getParentRoute: () => SetupRoute,
 } as any)
+const SetupPasangRoute = SetupPasangRouteImport.update({
+  id: '/pasang',
+  path: '/pasang',
+  getParentRoute: () => SetupRoute,
+} as any)
 const SetupRekeningRoute = SetupRekeningRouteImport.update({
   id: '/rekening',
   path: '/rekening',
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/setup/anggaran': typeof SetupAnggaranRoute
   '/setup/back-tap': typeof SetupBackTapRoute
   '/setup/gajian': typeof SetupGajianRoute
+  '/setup/pasang': typeof SetupPasangRoute
   '/setup/rekening': typeof SetupRekeningRoute
   '/setup/shortcut': typeof SetupShortcutRoute
   '/setup/tes': typeof SetupTesRoute
@@ -147,6 +154,7 @@ export interface FileRoutesByTo {
   '/setup/anggaran': typeof SetupAnggaranRoute
   '/setup/back-tap': typeof SetupBackTapRoute
   '/setup/gajian': typeof SetupGajianRoute
+  '/setup/pasang': typeof SetupPasangRoute
   '/setup/rekening': typeof SetupRekeningRoute
   '/setup/shortcut': typeof SetupShortcutRoute
   '/setup/tes': typeof SetupTesRoute
@@ -168,6 +176,7 @@ export interface FileRoutesById {
   '/setup/anggaran': typeof SetupAnggaranRoute
   '/setup/back-tap': typeof SetupBackTapRoute
   '/setup/gajian': typeof SetupGajianRoute
+  '/setup/pasang': typeof SetupPasangRoute
   '/setup/rekening': typeof SetupRekeningRoute
   '/setup/shortcut': typeof SetupShortcutRoute
   '/setup/tes': typeof SetupTesRoute
@@ -190,6 +199,7 @@ export interface FileRouteTypes {
     | '/setup/anggaran'
     | '/setup/back-tap'
     | '/setup/gajian'
+    | '/setup/pasang'
     | '/setup/rekening'
     | '/setup/shortcut'
     | '/setup/tes'
@@ -207,6 +217,7 @@ export interface FileRouteTypes {
     | '/setup/anggaran'
     | '/setup/back-tap'
     | '/setup/gajian'
+    | '/setup/pasang'
     | '/setup/rekening'
     | '/setup/shortcut'
     | '/setup/tes'
@@ -227,6 +238,7 @@ export interface FileRouteTypes {
     | '/setup/anggaran'
     | '/setup/back-tap'
     | '/setup/gajian'
+    | '/setup/pasang'
     | '/setup/rekening'
     | '/setup/shortcut'
     | '/setup/tes'
@@ -338,6 +350,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SetupGajianRouteImport
       parentRoute: typeof SetupRoute
     }
+    '/setup/pasang': {
+      id: '/setup/pasang'
+      path: '/pasang'
+      fullPath: '/setup/pasang'
+      preLoaderRoute: typeof SetupPasangRouteImport
+      parentRoute: typeof SetupRoute
+    }
     '/setup/rekening': {
       id: '/setup/rekening'
       path: '/rekening'
@@ -398,6 +417,7 @@ interface SetupRouteChildren {
   SetupAnggaranRoute: typeof SetupAnggaranRoute
   SetupBackTapRoute: typeof SetupBackTapRoute
   SetupGajianRoute: typeof SetupGajianRoute
+  SetupPasangRoute: typeof SetupPasangRoute
   SetupRekeningRoute: typeof SetupRekeningRoute
   SetupShortcutRoute: typeof SetupShortcutRoute
   SetupTesRoute: typeof SetupTesRoute
@@ -408,6 +428,7 @@ const SetupRouteChildren: SetupRouteChildren = {
   SetupAnggaranRoute: SetupAnggaranRoute,
   SetupBackTapRoute: SetupBackTapRoute,
   SetupGajianRoute: SetupGajianRoute,
+  SetupPasangRoute: SetupPasangRoute,
   SetupRekeningRoute: SetupRekeningRoute,
   SetupShortcutRoute: SetupShortcutRoute,
   SetupTesRoute: SetupTesRoute,

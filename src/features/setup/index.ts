@@ -1,5 +1,6 @@
 export { BackTapStep } from './components/back-tap-step'
 export { BudgetStep } from './components/budget-step'
+export { InstallStep } from './components/install-step'
 export { PaydayStep } from './components/payday-step'
 export { ShortcutStep } from './components/shortcut-step'
 export { TestStep } from './components/test-step'

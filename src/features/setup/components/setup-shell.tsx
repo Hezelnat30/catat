@@ -16,7 +16,7 @@ type SetupShellProps = {
   footer: ReactNode
 }
 
-/** Kerangka tiap langkah setup: progres 6 langkah, judul, isi, tombol di bawah. */
+/** Kerangka tiap langkah setup: progres semua langkah, judul, isi, tombol di bawah. */
 export function SetupShell({ step, title, description, children, footer }: SetupShellProps) {
   const index = SETUP_STEPS.indexOf(step)
   const previous = index > 0 ? SETUP_STEPS[index - 1] : null

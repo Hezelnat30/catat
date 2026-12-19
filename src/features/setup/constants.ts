@@ -1,10 +1,14 @@
 import type { WeekendRule } from '@/lib/cycle'
 
-/** Urutan langkah setup = nilai `profiles.setup_step` = segmen URL `/setup/<step>`. */
-export const SETUP_STEPS = ['rekening', 'gajian', 'anggaran', 'shortcut', 'back-tap', 'tes'] as const
+/**
+ * Urutan langkah setup = segmen URL `/setup/<step>`. `pasang` cuma panduan (nggak disimpan),
+ * jadi `profiles.setup_step` kosong = mulai dari `pasang`.
+ */
+export const SETUP_STEPS = ['pasang', 'rekening', 'gajian', 'anggaran', 'shortcut', 'back-tap', 'tes'] as const
 
 /** Path route tiap langkah (literal, biar `<Link to>` tetap type-safe). */
 export const SETUP_PATHS = {
+  pasang: '/setup/pasang',
   rekening: '/setup/rekening',
   gajian: '/setup/gajian',
   anggaran: '/setup/anggaran',
