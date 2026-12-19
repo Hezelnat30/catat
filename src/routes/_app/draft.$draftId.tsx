@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { PageSkeleton } from '@/components/common'
-import { moneySummaryQueryOptions } from '@/features/cycle'
+import { HomeScreen, moneySummaryQueryOptions } from '@/features/cycle'
 import { ReviewScreen, reviewQueryOptions } from '@/features/drafts'
 
 export const Route = createFileRoute('/_app/draft/$draftId')({
@@ -13,8 +13,14 @@ export const Route = createFileRoute('/_app/draft/$draftId')({
   component: DraftPage,
 })
 
+/** Beranda tetap dirender di belakang drawer, jadi tutup drawer = langsung balik ke Beranda. */
 function DraftPage() {
   const { draftId } = Route.useParams()
   const { cycle } = Route.useRouteContext()
-  return <ReviewScreen draftId={draftId} cycleId={cycle.id} />
+  return (
+    <>
+      <HomeScreen cycleId={cycle.id} />
+      <ReviewScreen draftId={draftId} cycleId={cycle.id} />
+    </>
+  )
 }

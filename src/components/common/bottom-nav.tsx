@@ -19,7 +19,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="fixed inset-x-0 bottom-0 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]"
+      className="bottom-nav fixed inset-x-0 bottom-0 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="mx-auto grid max-w-md grid-cols-4">
         {tabs.map(({ to, label, icon: TabIcon }) => (
@@ -27,6 +27,7 @@ export function BottomNav() {
             <Link
               to={to}
               activeOptions={{ exact: to === '/' }}
+              viewTransition
               className="group flex min-h-14 flex-col items-center justify-center gap-1 text-2xs font-bold text-muted-foreground data-[status=active]:text-foreground"
             >
               {/* Penanda tab aktif: garis primary 20×3 di atas ikon (PRD §9.2). */}
@@ -34,7 +35,7 @@ export function BottomNav() {
                 aria-hidden
                 className="h-[3px] w-5 rounded-full bg-transparent group-data-[status=active]:bg-primary"
               />
-              <TabIcon size={20} aria-hidden />
+              <TabIcon size={20} aria-hidden className="transition-transform duration-150 group-active:scale-90" />
               {label}
             </Link>
           </li>

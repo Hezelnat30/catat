@@ -86,13 +86,18 @@ function CategoryPickerSheet({
   }
 
   return (
-    <Sheet label="Pilih pos" onDismiss={onClose} className="z-[60]">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-extrabold">Pilih pos</h2>
-        <button type="button" onClick={onClose} className="min-h-11 cursor-pointer text-base font-semibold">
-          Batal
-        </button>
-      </div>
+    <Sheet
+      label="Pilih pos"
+      onClose={onClose}
+      header={(close) => (
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-extrabold">Pilih pos</h2>
+          <button type="button" onClick={close} className="min-h-11 cursor-pointer text-base font-semibold">
+            Batal
+          </button>
+        </div>
+      )}
+    >
       <label className="flex h-11.5 items-center gap-2.5 rounded-md border border-input bg-surface px-3.5">
         <SearchIcon size={18} aria-hidden className="text-muted-foreground" />
         <input
