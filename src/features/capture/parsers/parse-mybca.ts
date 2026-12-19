@@ -1,6 +1,13 @@
+import { BI_FAST_FEE } from '@/constants/app'
 import type { ParsedReceipt } from '../types'
 import { cleanMerchant } from './merchant'
 import { findAmount, findEnglishDateTime, multilineValueAfter, normalizeRef, toLines, valueAfter } from './text'
+
+/** Sesama BCA gratis. Nama persis, karena `BLU BY BCA DIGITAL` itu bank lain. */
+function guessTransferFee(bank: string | null): number {
+  if (!bank) return 0
+  return /^(BCA|BANK CENTRAL ASIA)$/i.test(bank.trim()) ? 0 : BI_FAST_FEE
+}
 
 const END_OF_DETAILS = /^(View Details|Done|Source of Fund)$/i
 
@@ -29,6 +36,7 @@ export function parseMyBca(text: string): ParsedReceipt {
 
   const accountNo = isTransfer ? valueAfter(lines, /^Beneficiary Account No\.?/i) : null
   const toLast4 = accountNo?.replace(/\D/g, '').slice(-4) || null
+  const fee = isTransfer ? guessTransferFee(valueAfter(lines, /^Beneficiary Bank/i)) : 0
 
   return {
     sourceApp: 'mybca',
@@ -38,8 +46,8 @@ export function parseMyBca(text: string): ParsedReceipt {
     occurredAt,
     ref,
     appCategory: null,
-    // Biaya admin myBCA datang sebagai struk terpisah, jadi fee transfer selalu 0 di sini.
-    ...(isTransfer ? { transfer: { toLast4, fee: 0 } } : {}),
+    // Fee nggak ada di struk (cuma di mutasi), jadi ditebak dari bank tujuan.
+    ...(isTransfer ? { transfer: { toLast4, fee } } : {}),
     confidence: occurredAt ? 'high' : 'low',
   }
 }

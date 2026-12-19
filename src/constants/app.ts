@@ -4,3 +4,9 @@ export const APP_NAME = 'Catat'
 export const CAPTURE_RATE_LIMIT = 30
 export const CAPTURE_RATE_WINDOW_SECONDS = 60
 export const CAPTURE_TEXT_MAX_LENGTH = 8000
+
+/**
+ * Tebakan biaya admin transfer myBCA ke bank lain (BI-FAST). Struk nggak menyebut fee,
+ * jadi ini cuma saran yang tetap bisa diedit di Review (PRD bagian 8.3).
+ */
+export const BI_FAST_FEE = 2500
