@@ -12,18 +12,20 @@ function toWeekendRule(value: string): WeekendRule {
 export const getSetupState = createServerFn({ method: 'GET' }).handler(async (): Promise<SetupState> => {
   const supabase = getSupabaseServerClient()
 
-  const [wallets, profile, cycle] = await Promise.all([
+  const [wallets, profile, cycle, receiptBanks] = await Promise.all([
     supabase
       .from('wallets')
-      .select('id, name, role, last4, opening_balance')
+      .select('id, name, bank_code, role, last4, opening_balance')
       .is('archived_at', null)
       .order('sort'),
     supabase.from('profiles').select('payday_day, payday_weekend_rule, salary_wallet_id').maybeSingle(),
     supabase.from('cycles').select('id').order('starts_on', { ascending: false }).limit(1).maybeSingle(),
+    supabase.from('banks').select('name').eq('receipt_supported', true).eq('is_active', true).order('sort'),
   ])
   if (wallets.error) throw new Error(wallets.error.message)
   if (profile.error) throw new Error(profile.error.message)
   if (cycle.error) throw new Error(cycle.error.message)
+  if (receiptBanks.error) throw new Error(receiptBanks.error.message)
 
   let budgets: SetupState['budgets'] = []
   if (cycle.data) {
@@ -49,6 +51,7 @@ export const getSetupState = createServerFn({ method: 'GET' }).handler(async ():
     wallets: wallets.data.map((w) => ({
       id: w.id,
       name: w.name,
+      bankCode: w.bank_code,
       role: w.role,
       last4: w.last4,
       openingBalance: w.opening_balance,
@@ -58,6 +61,7 @@ export const getSetupState = createServerFn({ method: 'GET' }).handler(async ():
       rule: toWeekendRule(profile.data?.payday_weekend_rule ?? 'maju'),
       salaryWalletId: profile.data?.salary_wallet_id ?? null,
     },
+    receiptBanks: receiptBanks.data.map((b) => b.name),
     budgets,
   }
 })

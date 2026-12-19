@@ -4,42 +4,48 @@ import { type ChangeEvent, type FormEvent, useState } from 'react'
 import { RupiahInput } from '@/components/forms'
 import { Select } from '@/components/ui/select'
 import { icons } from '@/constants/icons'
+import { useMasterData } from '@/features/master-data'
 import { parseRupiahInput } from '@/lib/money'
-import { BANK_OPTIONS, DEFAULT_WALLET_NAMES, PARSED_BANKS, SETUP_PATHS } from '../constants'
+import { DEFAULT_BANK_CODES, SETUP_PATHS } from '../constants'
 import { saveSetupWallets, type WalletInput } from '../server/save-setup'
 import type { SetupWallet } from '../types'
 import { FormError, SetupPrimaryButton, SetupShell } from './setup-shell'
 
 const RemoveIcon = icons.close
 
-/** Langkah 1: rekening yang dipakai + saldo sekarang. Nomor rekening sengaja nggak ditanya. */
-export function WalletsStep({ wallets }: { wallets: SetupWallet[] }) {
+const listFormat = new Intl.ListFormat('id-ID', { type: 'conjunction' })
+
+type WalletsStepProps = { wallets: SetupWallet[]; receiptBanks: string[] }
+
+/** Langkah 1: rekening (dari master data bank) + saldo sekarang. Nomor rekening nggak ditanya. */
+export function WalletsStep({ wallets, receiptBanks }: WalletsStepProps) {
   const navigate = useNavigate()
-  const [names, setNames] = useState(() => (wallets.length ? wallets.map((w) => w.name) : DEFAULT_WALLET_NAMES))
+  const banks = useMasterData('bank')
+  const [codes, setCodes] = useState(() => {
+    const saved = wallets.flatMap((w) => (w.bankCode ? [w.bankCode] : []))
+    return saved.length ? saved : DEFAULT_BANK_CODES
+  })
   const mutation = useMutation({
     mutationFn: (data: WalletInput[]) => saveSetupWallets({ data }),
     onSuccess: () => navigate({ to: SETUP_PATHS.gajian }),
   })
 
-  const taken = new Set(names.map((name) => name.toLowerCase()))
-  const available = BANK_OPTIONS.map((option) => ({
-    ...option,
-    names: option.names.filter((name) => !taken.has(name.toLowerCase())),
-  })).filter((option) => option.names.length > 0)
+  const bankName = (code: string) => banks.find((b) => b.code === code)?.name ?? code
+  const available = banks.filter((b) => !codes.includes(b.code))
 
   function handleAdd(event: ChangeEvent<HTMLSelectElement>) {
-    const name = event.currentTarget.value
+    const code = event.currentTarget.value
     event.currentTarget.value = ''
-    if (name) setNames((current) => [...current, name])
+    if (code) setCodes((current) => [...current, code])
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     mutation.mutate(
-      names.map((name) => ({
-        name,
-        openingBalance: parseRupiahInput(String(form.get(`${name}:balance`) ?? '')),
+      codes.map((bankCode) => ({
+        bankCode,
+        openingBalance: parseRupiahInput(String(form.get(`${bankCode}:balance`) ?? '')),
       })),
     )
   }
@@ -60,26 +66,27 @@ export function WalletsStep({ wallets }: { wallets: SetupWallet[] }) {
         }
       >
         <ul className="m-0 flex list-none flex-col rounded-xl border border-border bg-surface p-0">
-          {names.map((name) => {
-            const saved = wallets.find((w) => w.name.toLowerCase() === name.toLowerCase())
+          {codes.map((code) => {
+            const name = bankName(code)
+            const saved = wallets.find((w) => w.bankCode === code)
             return (
-              <li key={name} className="flex min-h-15 items-center gap-2 border-b border-border pl-4 last:border-b-0">
-                <label htmlFor={`balance-${name}`} className="min-w-0 flex-1 truncate text-base font-extrabold">
+              <li key={code} className="flex min-h-15 items-center gap-2 border-b border-border pl-4 last:border-b-0">
+                <label htmlFor={`balance-${code}`} className="min-w-0 flex-1 truncate text-base font-extrabold">
                   {name}
                 </label>
                 <RupiahInput
-                  id={`balance-${name}`}
-                  name={`${name}:balance`}
+                  id={`balance-${code}`}
+                  name={`${code}:balance`}
                   defaultValue={saved?.openingBalance ?? 0}
                   placeholder="0"
                   aria-label={`Saldo ${name} sekarang`}
                   className="w-36"
                 />
-                {names.length > 1 ? (
+                {codes.length > 1 ? (
                   <button
                     type="button"
                     aria-label={`Hapus ${name}`}
-                    onClick={() => setNames((current) => current.filter((n) => n !== name))}
+                    onClick={() => setCodes((current) => current.filter((c) => c !== code))}
                     className="flex size-11 shrink-0 cursor-pointer items-center justify-center text-muted-foreground"
                   >
                     <RemoveIcon size={18} aria-hidden />
@@ -97,22 +104,20 @@ export function WalletsStep({ wallets }: { wallets: SetupWallet[] }) {
             <option value="" disabled>
               + Tambah rekening
             </option>
-            {available.map((option) => (
-              <optgroup key={option.group} label={option.group}>
-                {option.names.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </optgroup>
+            {available.map((bank) => (
+              <option key={bank.code} value={bank.code}>
+                {bank.name}
+              </option>
             ))}
           </Select>
         )}
 
-        <p className="text-xs leading-normal text-muted-foreground">
-          Struk yang langsung kebaca otomatis baru dari {PARSED_BANKS}. Struk bank lain tetap masuk draft, tinggal
-          pilih rekening dan posnya.
-        </p>
+        {receiptBanks.length > 0 && (
+          <p className="text-xs leading-normal text-muted-foreground">
+            Struk yang langsung kebaca otomatis baru dari {listFormat.format(receiptBanks)}. Struk bank lain tetap masuk
+            draft, tinggal pilih rekening dan posnya.
+          </p>
+        )}
       </SetupShell>
     </form>
   )

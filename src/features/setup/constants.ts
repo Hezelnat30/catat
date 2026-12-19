@@ -17,17 +17,8 @@ export const SETUP_PATHS = {
   tes: '/setup/tes',
 } as const
 
-/** Rekening awal di setup (PRD bagian 3.1). Nama dipakai buat mencocokkan baris yang sudah ada. */
-export const DEFAULT_WALLET_NAMES = ['BCA', 'BLU']
-
-/** Pilihan rekening di setup. Sengaja tanpa "lainnya" dan tanpa e-money (top up = pengeluaran). */
-export const BANK_OPTIONS = [
-  { group: 'Bank', names: ['BCA', 'Mandiri', 'BRI', 'BNI', 'BSI', 'CIMB Niaga', 'Permata', 'Danamon', 'BTN'] },
-  { group: 'Bank digital', names: ['BLU', 'Jago', 'SeaBank', 'Jenius', 'Bank Neo', 'Allo Bank', 'Superbank', 'Krom'] },
-]
-
-/** Bank yang struknya sudah dibaca parser (PRD bagian 8). */
-export const PARSED_BANKS = 'BCA dan blu'
+/** Rekening awal di setup (PRD bagian 3.1): kode bank dari master data `banks`. */
+export const DEFAULT_BANK_CODES = ['bca', 'blu']
 
 export const WEEKEND_RULES: { value: WeekendRule; label: string }[] = [
   { value: 'maju', label: 'Maju ke hari kerja sebelumnya' },
@@ -39,7 +30,8 @@ export type BudgetTemplateItem = {
   name: string
   kind: 'fixed' | 'flexible'
   amount: number
-  wallet: 'BCA' | 'BLU'
+  /** Kode bank rekening default; kalau user nggak punya, pakai rekening pertama. */
+  bankCode: string
 }
 
 /**
@@ -47,9 +39,9 @@ export type BudgetTemplateItem = {
  * biaya admin dicatat user sendiri ke pos yang dia mau.
  */
 export const BUDGET_TEMPLATE: BudgetTemplateItem[] = [
-  { name: 'Tempat tinggal', kind: 'fixed', amount: 0, wallet: 'BCA' },
-  { name: 'Makan', kind: 'flexible', amount: 0, wallet: 'BLU' },
-  { name: 'Transportasi', kind: 'flexible', amount: 0, wallet: 'BCA' },
-  { name: 'Kuota & internet', kind: 'flexible', amount: 0, wallet: 'BCA' },
-  { name: 'Listrik', kind: 'flexible', amount: 0, wallet: 'BCA' },
+  { name: 'Tempat tinggal', kind: 'fixed', amount: 0, bankCode: 'bca' },
+  { name: 'Makan', kind: 'flexible', amount: 0, bankCode: 'blu' },
+  { name: 'Transportasi', kind: 'flexible', amount: 0, bankCode: 'bca' },
+  { name: 'Kuota & internet', kind: 'flexible', amount: 0, bankCode: 'bca' },
+  { name: 'Listrik', kind: 'flexible', amount: 0, bankCode: 'bca' },
 ]
