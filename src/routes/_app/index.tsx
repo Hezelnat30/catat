@@ -1,9 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { UnderConstruction } from '@/components/common'
+import { PageSkeleton } from '@/components/common'
+import { HomeScreen, moneySummaryQueryOptions } from '@/features/cycle'
 
-// SEMENTARA: halaman lengkap dibangun di F5.
-export const Route = createFileRoute('/_app/')({ component: Home })
+export const Route = createFileRoute('/_app/')({
+  loader: ({ context }) => context.queryClient.ensureQueryData(moneySummaryQueryOptions(context.cycle.id)),
+  pendingComponent: PageSkeleton,
+  component: Home,
+})
 
 function Home() {
-  return <UnderConstruction title="Beranda" />
+  const { cycle } = Route.useRouteContext()
+  return <HomeScreen cycleId={cycle.id} />
 }

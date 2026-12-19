@@ -42,3 +42,58 @@ export function formatDayMonth(isoDate: string): string {
 export function formatWeekdayDate(isoDate: string): string {
   return weekdayDate.format(new Date(`${isoDate}T00:00:00Z`))
 }
+
+const jakartaParts = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Jakarta',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
+
+/** ISO → nilai `<input type="datetime-local">` dalam jam Jakarta: "2026-12-15T09:03". */
+export function toJakartaInputValue(iso: string): string {
+  const part = (type: string) => jakartaParts.formatToParts(new Date(iso)).find((p) => p.type === type)?.value ?? ''
+  return `${part('year')}-${part('month')}-${part('day')}T${part('hour')}:${part('minute')}`
+}
+
+/** Nilai `datetime-local` (jam Jakarta) → ISO dengan offset +07:00. */
+export function fromJakartaInputValue(value: string): string {
+  return `${value}:00+07:00`
+}
+
+const jakartaTime = new Intl.DateTimeFormat('id-ID', {
+  timeZone: 'Asia/Jakarta',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
+
+/** "09.03" (jam Jakarta). */
+export function formatJakartaTime(iso: string): string {
+  return jakartaTime.format(new Date(iso))
+}
+
+/** "15 Des · 09.03" (jam Jakarta). */
+export function formatJakartaShort(iso: string): string {
+  return `${formatDayMonth(toJakartaDate(new Date(iso)))} · ${formatJakartaTime(iso)}`
+}
+
+const weekdayDayMonth = new Intl.DateTimeFormat('id-ID', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+})
+
+/** `2026-12-15` → "Sel, 15 Des". */
+export function formatWeekdayDayMonth(isoDate: string): string {
+  return weekdayDayMonth.format(new Date(`${isoDate}T00:00:00Z`))
+}
+
+/** Selisih hari kalender antara dua tanggal `YYYY-MM-DD` (b − a). */
+export function daysBetween(a: string, b: string): number {
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000)
+}

@@ -1,0 +1,81 @@
+import { createServerFn } from '@tanstack/react-start'
+import { getSupabaseServerClient } from '@/integrations/supabase/server'
+import { assertAmount, assertId, assertIso, cleanText } from '@/lib/validate'
+
+export type ManualTransactionInput = {
+  type: 'expense' | 'income'
+  amount: number
+  categoryId: string | null
+  walletId: string
+  occurredAt: string
+  note: string
+}
+
+/** Tambah manual pengeluaran/pemasukan: satu baris, langsung lewat sesi user (PRD bagian 6.2). */
+export const createManualTransaction = createServerFn({ method: 'POST' })
+  .validator((input: ManualTransactionInput): ManualTransactionInput => {
+    const type = input.type === 'income' ? 'income' : 'expense'
+    return {
+      type,
+      amount: assertAmount(input.amount),
+      categoryId: type === 'expense' ? assertId(input.categoryId, 'Pos') : null,
+      walletId: assertId(input.walletId, 'Rekening'),
+      occurredAt: assertIso(input.occurredAt),
+      note: cleanText(input.note),
+    }
+  })
+  .handler(async ({ data }) => {
+    const supabase = getSupabaseServerClient()
+    const { data: user } = await supabase.auth.getUser()
+    if (!user.user) throw new Error('Belum login')
+    const { error } = await supabase.from('transactions').insert({
+      user_id: user.user.id,
+      type: data.type,
+      amount: data.amount,
+      category_id: data.categoryId,
+      wallet_id: data.walletId,
+      occurred_at: data.occurredAt,
+      note: data.note || null,
+      source: 'manual',
+    })
+    if (error) throw new Error(error.message)
+  })
+
+export type UpdateTransactionInput = {
+  id: string
+  categoryId: string | null
+  walletId: string
+  occurredAt: string
+}
+
+/** Ubah pos/rekening/waktu pengeluaran atau pemasukan (satu baris). Transfer diubah di F6. */
+export const updateTransaction = createServerFn({ method: 'POST' })
+  .validator((input: UpdateTransactionInput): UpdateTransactionInput => ({
+    id: assertId(input.id, 'Transaksi'),
+    categoryId: input.categoryId === null ? null : assertId(input.categoryId, 'Pos'),
+    walletId: assertId(input.walletId, 'Rekening'),
+    occurredAt: assertIso(input.occurredAt),
+  }))
+  .handler(async ({ data }) => {
+    const supabase = getSupabaseServerClient()
+    const { data: tx, error: readError } = await supabase.from('transactions').select('type').eq('id', data.id).maybeSingle()
+    if (readError) throw new Error(readError.message)
+    if (!tx || tx.type === 'transfer') throw new Error('Transaksi ini nggak bisa diubah di sini')
+    const { error } = await supabase
+      .from('transactions')
+      .update({
+        category_id: tx.type === 'expense' ? data.categoryId : null,
+        wallet_id: data.walletId,
+        occurred_at: data.occurredAt,
+      })
+      .eq('id', data.id)
+    if (error) throw new Error(error.message)
+  })
+
+/** RPC `delete_transaction`: draft asal jadi `discarded` supaya struknya bisa ditangkap ulang. */
+export const deleteTransaction = createServerFn({ method: 'POST' })
+  .validator((id: string) => assertId(id, 'Transaksi'))
+  .handler(async ({ data }) => {
+    const { error } = await getSupabaseServerClient().rpc('delete_transaction', { p_transaction_id: data })
+    if (error) throw new Error(error.message)
+  })

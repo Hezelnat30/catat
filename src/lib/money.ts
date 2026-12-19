@@ -15,3 +15,21 @@ export function parseRupiahInput(value: string): number {
 export function formatRupiahInput(amount: number): string {
   return amount ? rupiahNumber.format(amount) : ''
 }
+
+const compactNumber = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 })
+
+/** Ringkas buat daftar pos: 260000 → "Rp260rb", 19600 → "Rp19,6rb", 1250000 → "Rp1,3jt". */
+export function formatRupiahCompact(amount: number): string {
+  const sign = amount < 0 ? '−' : ''
+  const abs = Math.abs(amount)
+  if (abs >= 1_000_000) return `${sign}Rp${compactNumber.format(abs / 1_000_000)}jt`
+  if (abs >= 1_000) return `${sign}Rp${compactNumber.format(abs / 1_000)}rb`
+  return `${sign}Rp${abs}`
+}
+
+/** Nominal bertanda buat daftar transaksi: pengeluaran "−Rp38.400", pemasukan "+Rp5.000.000". */
+export function formatSignedRupiah(amount: number, type: 'expense' | 'income' | 'transfer'): string {
+  if (type === 'expense') return `−${formatRupiah(amount)}`
+  if (type === 'income') return `+${formatRupiah(amount)}`
+  return formatRupiah(amount)
+}

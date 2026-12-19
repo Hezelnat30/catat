@@ -29,6 +29,11 @@ const BENEFICIARY_BANK_CODES: [RegExp, string][] = [
   [/^(BCA|BANK CENTRAL ASIA)$/i, 'bca'],
 ]
 
+/** Nama bank tujuan di struk → kode bank, atau `undefined` kalau nggak dikenal. */
+export function toBeneficiaryBankCode(toBank: string | null | undefined): string | undefined {
+  return toBank ? BENEFICIARY_BANK_CODES.find(([pattern]) => pattern.test(toBank.trim()))?.[1] : undefined
+}
+
 /** App sumber struk → kode bank rekening sumber. */
 const SOURCE_BANK_CODES: Record<ParsedReceipt['sourceApp'], string | null> = {
   mybca: 'bca',
@@ -66,7 +71,7 @@ export async function suggestForReceipt(
   // Transfer ke rekening sendiri (PRD bagian 8.3): 4 digit cocok (kalau user pernah isi),
   // atau bank tujuan cocok dengan salah satu rekening user, selain rekening sumbernya.
   const { toLast4, toBank } = receipt.transfer ?? { toLast4: null, toBank: null }
-  const toBankCode = toBank ? BENEFICIARY_BANK_CODES.find(([pattern]) => pattern.test(toBank.trim()))?.[1] : undefined
+  const toBankCode = toBeneficiaryBankCode(toBank)
   const sourceBankCode = SOURCE_BANK_CODES[receipt.sourceApp]
   const isOwnTransfer =
     receipt.kind === 'transfer' &&

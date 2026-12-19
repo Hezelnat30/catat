@@ -8,8 +8,7 @@
   "appCategory": null,
   "transfer": {
     "toLast4": "6957",
-    "toBank": "BLU BY BCA DIGITAL",
-    "fee": 2500
+    "toBank": "BLU BY BCA DIGITAL"
   },
   "parseStatus": "ok"
 }
