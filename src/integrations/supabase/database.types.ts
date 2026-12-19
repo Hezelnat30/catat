@@ -386,6 +386,36 @@ export type Database = {
           },
         ]
       }
+      next_budgets: {
+        Row: {
+          amount: number
+          category_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          category_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          category_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "next_budgets_category_id_user_id_fkey"
+            columns: ["category_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       payday_overrides: {
         Row: {
           created_at: string
@@ -767,6 +797,10 @@ export type Database = {
         Args: { p_day: number; p_month: string; p_rule: string }
         Returns: string
       }
+      confirm_salary: {
+        Args: { p_amount: number; p_cycle_id: string; p_wallet_id: string }
+        Returns: string
+      }
       create_first_cycle: { Args: { p_budgets: Json }; Returns: string }
       create_transfer: {
         Args: {
@@ -832,6 +866,10 @@ export type Database = {
         Args: { p_token_hash: string; p_token_hint: string; p_user_id: string }
         Returns: string
       }
+      save_budgets: {
+        Args: { p_cycle_id: string; p_items: Json }
+        Returns: undefined
+      }
       save_draft: {
         Args: {
           p_amount: number
@@ -845,6 +883,7 @@ export type Database = {
         }
         Returns: string
       }
+      save_next_budgets: { Args: { p_items: Json }; Returns: undefined }
       save_transfer_draft: {
         Args: {
           p_amount: number
@@ -855,6 +894,7 @@ export type Database = {
         }
         Returns: string
       }
+      set_next_payday: { Args: { p_pay_date: string }; Returns: undefined }
       setup_save_payday: {
         Args: { p_day: number; p_rule: string; p_salary_wallet_id: string }
         Returns: undefined

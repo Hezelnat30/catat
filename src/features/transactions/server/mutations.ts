@@ -41,6 +41,39 @@ export const createManualTransaction = createServerFn({ method: 'POST' })
     if (error) throw new Error(error.message)
   })
 
+export type ManualTransferInput = {
+  fromWalletId: string
+  toWalletId: string
+  amount: number
+  occurredAt: string
+  note: string
+}
+
+/** Pindah uang antar rekening sendiri (RPC `create_transfer`): satu baris, bukan pengeluaran. */
+export const createManualTransfer = createServerFn({ method: 'POST' })
+  .validator((input: ManualTransferInput): ManualTransferInput => {
+    const fromWalletId = assertId(input.fromWalletId, 'Rekening asal')
+    const toWalletId = assertId(input.toWalletId, 'Rekening tujuan')
+    if (fromWalletId === toWalletId) throw new Error('Rekening asal dan tujuan sama')
+    return {
+      fromWalletId,
+      toWalletId,
+      amount: assertAmount(input.amount),
+      occurredAt: assertIso(input.occurredAt),
+      note: cleanText(input.note),
+    }
+  })
+  .handler(async ({ data }) => {
+    const { error } = await getSupabaseServerClient().rpc('create_transfer', {
+      p_from_wallet_id: data.fromWalletId,
+      p_to_wallet_id: data.toWalletId,
+      p_amount: data.amount,
+      p_occurred_at: data.occurredAt,
+      p_note: data.note,
+    })
+    if (error) throw new Error(error.message)
+  })
+
 export type UpdateTransactionInput = {
   id: string
   categoryId: string | null

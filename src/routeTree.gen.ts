@@ -14,7 +14,6 @@ import { Route as SetupRouteImport } from './routes/setup'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAddRouteImport } from './routes/_app/add'
-import { Route as AppBudgetRouteImport } from './routes/_app/budget'
 import { Route as ApiCaptureRouteImport } from './routes/api/capture'
 import { Route as ApiConnectRouteImport } from './routes/api/connect'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
@@ -26,6 +25,10 @@ import { Route as SetupInstallRouteImport } from './routes/setup/install'
 import { Route as SetupPaydayRouteImport } from './routes/setup/payday'
 import { Route as SetupShortcutRouteImport } from './routes/setup/shortcut'
 import { Route as SetupTestRouteImport } from './routes/setup/test'
+import { Route as AppBudgetIndexRouteImport } from './routes/_app/budget/index'
+import { Route as AppBudgetPaydayRouteImport } from './routes/_app/budget/payday'
+import { Route as AppBudgetPlanRouteImport } from './routes/_app/budget/plan'
+import { Route as AppBudgetSalaryRouteImport } from './routes/_app/budget/salary'
 import { Route as AppDraftDraftIdRouteImport } from './routes/_app/draft.$draftId'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
 import { Route as AppSettingsShortcutRouteImport } from './routes/_app/settings/shortcut'
@@ -54,11 +57,6 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppAddRoute = AppAddRouteImport.update({
   id: '/add',
   path: '/add',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppBudgetRoute = AppBudgetRouteImport.update({
-  id: '/budget',
-  path: '/budget',
   getParentRoute: () => AppRoute,
 } as any)
 const ApiCaptureRoute = ApiCaptureRouteImport.update({
@@ -116,6 +114,26 @@ const SetupTestRoute = SetupTestRouteImport.update({
   path: '/test',
   getParentRoute: () => SetupRoute,
 } as any)
+const AppBudgetIndexRoute = AppBudgetIndexRouteImport.update({
+  id: '/budget/',
+  path: '/budget/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBudgetPaydayRoute = AppBudgetPaydayRouteImport.update({
+  id: '/budget/payday',
+  path: '/budget/payday',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBudgetPlanRoute = AppBudgetPlanRouteImport.update({
+  id: '/budget/plan',
+  path: '/budget/plan',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBudgetSalaryRoute = AppBudgetSalaryRouteImport.update({
+  id: '/budget/salary',
+  path: '/budget/salary',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDraftDraftIdRoute = AppDraftDraftIdRouteImport.update({
   id: '/draft/$draftId',
   path: '/draft/$draftId',
@@ -148,7 +166,6 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/add': typeof AppAddRoute
-  '/budget': typeof AppBudgetRoute
   '/api/capture': typeof ApiCaptureRoute
   '/api/connect': typeof ApiConnectRoute
   '/auth/callback': typeof AuthCallbackRoute
@@ -160,16 +177,19 @@ export interface FileRoutesByFullPath {
   '/setup/shortcut': typeof SetupShortcutRoute
   '/setup/test': typeof SetupTestRoute
   '/setup/': typeof SetupIndexRoute
+  '/budget/payday': typeof AppBudgetPaydayRoute
+  '/budget/plan': typeof AppBudgetPlanRoute
+  '/budget/salary': typeof AppBudgetSalaryRoute
   '/draft/$draftId': typeof AppDraftDraftIdRoute
   '/settings/shortcut': typeof AppSettingsShortcutRoute
   '/transactions/$transactionId': typeof AppTransactionsTransactionIdRoute
+  '/budget/': typeof AppBudgetIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
   '/transactions/': typeof AppTransactionsIndexRoute
 }
 export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/add': typeof AppAddRoute
-  '/budget': typeof AppBudgetRoute
   '/api/capture': typeof ApiCaptureRoute
   '/api/connect': typeof ApiConnectRoute
   '/auth/callback': typeof AuthCallbackRoute
@@ -182,9 +202,13 @@ export interface FileRoutesByTo {
   '/setup/test': typeof SetupTestRoute
   '/': typeof AppIndexRoute
   '/setup': typeof SetupIndexRoute
+  '/budget/payday': typeof AppBudgetPaydayRoute
+  '/budget/plan': typeof AppBudgetPlanRoute
+  '/budget/salary': typeof AppBudgetSalaryRoute
   '/draft/$draftId': typeof AppDraftDraftIdRoute
   '/settings/shortcut': typeof AppSettingsShortcutRoute
   '/transactions/$transactionId': typeof AppTransactionsTransactionIdRoute
+  '/budget': typeof AppBudgetIndexRoute
   '/settings': typeof AppSettingsIndexRoute
   '/transactions': typeof AppTransactionsIndexRoute
 }
@@ -194,7 +218,6 @@ export interface FileRoutesById {
   '/setup': typeof SetupRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/_app/add': typeof AppAddRoute
-  '/_app/budget': typeof AppBudgetRoute
   '/api/capture': typeof ApiCaptureRoute
   '/api/connect': typeof ApiConnectRoute
   '/auth/callback': typeof AuthCallbackRoute
@@ -207,9 +230,13 @@ export interface FileRoutesById {
   '/setup/test': typeof SetupTestRoute
   '/_app/': typeof AppIndexRoute
   '/setup/': typeof SetupIndexRoute
+  '/_app/budget/payday': typeof AppBudgetPaydayRoute
+  '/_app/budget/plan': typeof AppBudgetPlanRoute
+  '/_app/budget/salary': typeof AppBudgetSalaryRoute
   '/_app/draft/$draftId': typeof AppDraftDraftIdRoute
   '/_app/settings/shortcut': typeof AppSettingsShortcutRoute
   '/_app/transactions/$transactionId': typeof AppTransactionsTransactionIdRoute
+  '/_app/budget/': typeof AppBudgetIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/transactions/': typeof AppTransactionsIndexRoute
 }
@@ -220,7 +247,6 @@ export interface FileRouteTypes {
     | '/setup'
     | '/sign-in'
     | '/add'
-    | '/budget'
     | '/api/capture'
     | '/api/connect'
     | '/auth/callback'
@@ -232,16 +258,19 @@ export interface FileRouteTypes {
     | '/setup/shortcut'
     | '/setup/test'
     | '/setup/'
+    | '/budget/payday'
+    | '/budget/plan'
+    | '/budget/salary'
     | '/draft/$draftId'
     | '/settings/shortcut'
     | '/transactions/$transactionId'
+    | '/budget/'
     | '/settings/'
     | '/transactions/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/sign-in'
     | '/add'
-    | '/budget'
     | '/api/capture'
     | '/api/connect'
     | '/auth/callback'
@@ -254,9 +283,13 @@ export interface FileRouteTypes {
     | '/setup/test'
     | '/'
     | '/setup'
+    | '/budget/payday'
+    | '/budget/plan'
+    | '/budget/salary'
     | '/draft/$draftId'
     | '/settings/shortcut'
     | '/transactions/$transactionId'
+    | '/budget'
     | '/settings'
     | '/transactions'
   id:
@@ -265,7 +298,6 @@ export interface FileRouteTypes {
     | '/setup'
     | '/sign-in'
     | '/_app/add'
-    | '/_app/budget'
     | '/api/capture'
     | '/api/connect'
     | '/auth/callback'
@@ -278,9 +310,13 @@ export interface FileRouteTypes {
     | '/setup/test'
     | '/_app/'
     | '/setup/'
+    | '/_app/budget/payday'
+    | '/_app/budget/plan'
+    | '/_app/budget/salary'
     | '/_app/draft/$draftId'
     | '/_app/settings/shortcut'
     | '/_app/transactions/$transactionId'
+    | '/_app/budget/'
     | '/_app/settings/'
     | '/_app/transactions/'
   fileRoutesById: FileRoutesById
@@ -329,13 +365,6 @@ declare module '@tanstack/react-router' {
       path: '/add'
       fullPath: '/add'
       preLoaderRoute: typeof AppAddRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/budget': {
-      id: '/_app/budget'
-      path: '/budget'
-      fullPath: '/budget'
-      preLoaderRoute: typeof AppBudgetRouteImport
       parentRoute: typeof AppRoute
     }
     '/api/capture': {
@@ -415,6 +444,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SetupTestRouteImport
       parentRoute: typeof SetupRoute
     }
+    '/_app/budget/': {
+      id: '/_app/budget/'
+      path: '/budget'
+      fullPath: '/budget/'
+      preLoaderRoute: typeof AppBudgetIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/budget/payday': {
+      id: '/_app/budget/payday'
+      path: '/budget/payday'
+      fullPath: '/budget/payday'
+      preLoaderRoute: typeof AppBudgetPaydayRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/budget/plan': {
+      id: '/_app/budget/plan'
+      path: '/budget/plan'
+      fullPath: '/budget/plan'
+      preLoaderRoute: typeof AppBudgetPlanRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/budget/salary': {
+      id: '/_app/budget/salary'
+      path: '/budget/salary'
+      fullPath: '/budget/salary'
+      preLoaderRoute: typeof AppBudgetSalaryRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/draft/$draftId': {
       id: '/_app/draft/$draftId'
       path: '/draft/$draftId'
@@ -455,22 +512,28 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAddRoute: typeof AppAddRoute
-  AppBudgetRoute: typeof AppBudgetRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppBudgetPaydayRoute: typeof AppBudgetPaydayRoute
+  AppBudgetPlanRoute: typeof AppBudgetPlanRoute
+  AppBudgetSalaryRoute: typeof AppBudgetSalaryRoute
   AppDraftDraftIdRoute: typeof AppDraftDraftIdRoute
   AppSettingsShortcutRoute: typeof AppSettingsShortcutRoute
   AppTransactionsTransactionIdRoute: typeof AppTransactionsTransactionIdRoute
+  AppBudgetIndexRoute: typeof AppBudgetIndexRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
   AppTransactionsIndexRoute: typeof AppTransactionsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAddRoute: AppAddRoute,
-  AppBudgetRoute: AppBudgetRoute,
   AppIndexRoute: AppIndexRoute,
+  AppBudgetPaydayRoute: AppBudgetPaydayRoute,
+  AppBudgetPlanRoute: AppBudgetPlanRoute,
+  AppBudgetSalaryRoute: AppBudgetSalaryRoute,
   AppDraftDraftIdRoute: AppDraftDraftIdRoute,
   AppSettingsShortcutRoute: AppSettingsShortcutRoute,
   AppTransactionsTransactionIdRoute: AppTransactionsTransactionIdRoute,
+  AppBudgetIndexRoute: AppBudgetIndexRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
   AppTransactionsIndexRoute: AppTransactionsIndexRoute,
 }
