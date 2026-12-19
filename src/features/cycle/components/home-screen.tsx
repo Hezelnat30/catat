@@ -82,7 +82,7 @@ function BudgetCard({ totals, status, daysUntilPayday }: { totals: BudgetTotals;
     <section aria-label="Sisa anggaran" className="relative isolate overflow-hidden rounded-xl bg-primary p-5 text-on-brand">
       <span aria-hidden className="absolute -top-14 -right-10 -z-10 size-44 rounded-full border-[18px] border-on-brand/[0.07]" />
       <span aria-hidden className="absolute -top-2 right-12 -z-10 size-16 rounded-full border-[10px] border-on-brand/[0.06]" />
-      <p className="text-sm font-semibold text-on-brand/80">{status === 'over' ? 'Anggaran lewat' : 'Sisa anggaran bulan ini'}</p>
+      <p className="text-sm font-semibold text-on-brand/80">{totals.remaining < 0 ? 'Anggaran lewat' : 'Sisa anggaran bulan ini'}</p>
       <p className="mt-1 text-4xl font-extrabold tracking-display tabular-nums">
         {totals.remaining < 0 ? `−${formatRupiah(-totals.remaining)}` : formatRupiah(totals.remaining)}
       </p>
@@ -107,7 +107,7 @@ function BudgetCard({ totals, status, daysUntilPayday }: { totals: BudgetTotals;
             )}
           >
             <WarningIcon size={14} aria-hidden />
-            {status === 'tight' ? `Tinggal ${percent}%` : `Lewat ${percent}%`} · {payday}
+            {status === 'tight' ? `Tinggal ${percent}%` : totals.remaining === 0 ? 'Habis' : `Lewat ${percent}%`} · {payday}
           </span>
         )}
       </div>
@@ -145,6 +145,14 @@ function StatusSlot({ data, totals, status, daysUntilPayday }: SlotProps) {
     return (
       <Link to="/budget" className="block">
         <SlotBody tone="over" icon={<OverIcon size={20} aria-hidden />} title="Bro kira Elon Musk" text={`${name} udah jebol ${amount}.`} arrow />
+      </Link>
+    )
+  }
+  if (status === 'over') {
+    // Total habis/minus tapi nggak ada satu pos pun yang minus (mis. pas Rp0).
+    return (
+      <Link to="/budget" className="block">
+        <SlotBody tone="over" icon={<OverIcon size={20} aria-hidden />} title="Bro kira Elon Musk" text="Anggaran bulan ini udah habis." arrow />
       </Link>
     )
   }
