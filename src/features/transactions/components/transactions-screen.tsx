@@ -1,5 +1,6 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseInfiniteQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { useEffect, useRef } from 'react'
 import { EmptyState, Fab } from '@/components/common'
 import { Select } from '@/components/ui/select'
 import { moneySummaryQueryOptions } from '@/features/cycle/queries'
@@ -28,7 +29,10 @@ type TypeFilter = 'expense' | 'income' | null
 
 export function TransactionsScreen({ cycleId, walletId, type }: { cycleId: string; walletId: string | null; type: TypeFilter }) {
   const { data: summary } = useSuspenseQuery(moneySummaryQueryOptions(cycleId))
-  const { data: transactions } = useSuspenseQuery(transactionsQueryOptions({ walletId, type }))
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } = useSuspenseInfiniteQuery(
+    transactionsQueryOptions({ walletId, type }),
+  )
+  const transactions = data.pages.flatMap((page) => page.items)
   const groups = groupByJakartaDay(transactions)
   const navigate = useNavigate()
 
@@ -147,7 +151,49 @@ export function TransactionsScreen({ cycleId, walletId, type }: { cycleId: strin
         ))
       )}
 
+      {hasNextPage && (
+        <LoadMore
+          loading={isFetchingNextPage}
+          failed={isFetchNextPageError}
+          onLoad={() => {
+            if (!isFetchingNextPage) void fetchNextPage()
+          }}
+        />
+      )}
+
       <Fab />
     </div>
+  )
+}
+
+/**
+ * Pemicu halaman berikutnya saat mendekati bawah layar (IntersectionObserver). Tombolnya tetap
+ * ada buat fallback dan pembaca layar. useEffect di sini memang sinkronisasi ke API browser.
+ */
+function LoadMore({ loading, failed, onLoad }: { loading: boolean; failed: boolean; onLoad: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null)
+  const onLoadRef = useRef(onLoad)
+  onLoadRef.current = onLoad
+
+  useEffect(() => {
+    const node = ref.current
+    if (!node || failed) return
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) onLoadRef.current()
+    }, { rootMargin: '400px 0px' })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [failed])
+
+  return (
+    <button
+      ref={ref}
+      type="button"
+      onClick={onLoad}
+      disabled={loading}
+      className="mx-auto h-11 cursor-pointer px-4 text-sm font-bold text-primary disabled:text-muted-foreground"
+    >
+      {loading ? 'Memuat…' : failed ? 'Gagal memuat. Coba lagi' : 'Muat lagi'}
+    </button>
   )
 }
