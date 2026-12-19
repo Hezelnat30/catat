@@ -26,8 +26,7 @@ function ShortcutSettingsPage() {
       </Link>
       <h1 className="text-2xl font-extrabold tracking-[-0.02em]">Shortcut</h1>
       <p className="text-sm text-muted-foreground">
-        Shortcut “Catat” pakai kode ini buat kirim struk. Kalau HP hilang atau ganti HP, buat kode
-        baru di sini.
+        Shortcut “Catat” kirim teks struk ke akun ini lewat koneksi rahasia yang tersimpan di iPhone.
       </p>
       <ShortcutConnectionCard initial={connection} />
     </div>

@@ -36,7 +36,8 @@ export function parseMyBca(text: string): ParsedReceipt {
 
   const accountNo = isTransfer ? valueAfter(lines, /^Beneficiary Account No\.?/i) : null
   const toLast4 = accountNo?.replace(/\D/g, '').slice(-4) || null
-  const fee = isTransfer ? guessTransferFee(valueAfter(lines, /^Beneficiary Bank/i)) : 0
+  const toBank = isTransfer ? valueAfter(lines, /^Beneficiary Bank/i) : null
+  const fee = isTransfer ? guessTransferFee(toBank) : 0
 
   return {
     sourceApp: 'mybca',
@@ -47,7 +48,7 @@ export function parseMyBca(text: string): ParsedReceipt {
     ref,
     appCategory: null,
     // Fee nggak ada di struk (cuma di mutasi), jadi ditebak dari bank tujuan.
-    ...(isTransfer ? { transfer: { toLast4, fee } } : {}),
+    ...(isTransfer ? { transfer: { toLast4, toBank, fee } } : {}),
     confidence: occurredAt ? 'high' : 'low',
   }
 }
