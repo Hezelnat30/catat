@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { type FormEvent, useState } from 'react'
 import { RupiahInput } from '@/components/forms'
+import { Select } from '@/components/ui/select'
 import { icons } from '@/constants/icons'
 import { cn } from '@/lib/cn'
 import { getCycleForDate } from '@/lib/cycle'
@@ -31,17 +32,16 @@ function templateRows(state: SetupState): Row[] {
     kind: item.kind,
     amount: item.amount,
     walletId: walletId(item.wallet),
-    isSystem: item.isSystem ?? false,
+    isSystem: false,
   }))
 }
 
 /** "Makan<TAB>900.000" per baris (copy 2 kolom dari Google Sheets/Excel) → baris pos. */
-function parseSheet(text: string, fallbackWalletId: string | null, system: Row | undefined): Row[] {
-  const rows: Row[] = text
+function parseSheet(text: string, fallbackWalletId: string | null): Row[] {
+  return text
     .split(/\r?\n/)
     .map((line) => line.split(/\t|;|\s{2,}/).map((cell) => cell.trim()))
     .filter(([name]) => name)
-    .filter(([name]) => name!.toLowerCase() !== system?.name.toLowerCase())
     .map(([name, amount]) => ({
       key: newKey(),
       isNew: true,
@@ -51,7 +51,6 @@ function parseSheet(text: string, fallbackWalletId: string | null, system: Row |
       walletId: fallbackWalletId,
       isSystem: false,
     }))
-  return system ? [...rows, system] : rows
 }
 
 /** Langkah 3: pos anggaran + nominal siklus pertama. Simpan = buat siklus pertama (RPC). */
@@ -88,8 +87,8 @@ export function BudgetStep({ state }: { state: SetupState }) {
   function handlePaste(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const text = String(new FormData(event.currentTarget).get('sheet') ?? '')
-    const parsed = parseSheet(text, fallbackWalletId, rows.find((r) => r.isSystem))
-    if (parsed.some((r) => !r.isSystem)) {
+    const parsed = parseSheet(text, fallbackWalletId)
+    if (parsed.length) {
       setRows(parsed)
       setPasteOpen(false)
     }
@@ -183,21 +182,19 @@ export function BudgetStep({ state }: { state: SetupState }) {
                       placeholder="Nama pos"
                       className="h-9 min-w-0 rounded-md border border-input bg-background px-2 text-sm font-semibold outline-none focus-visible:border-primary"
                     />
-                    <select
-                      name={`kind:${row.key}`}
-                      defaultValue={row.kind}
-                      aria-label="Jenis pos"
-                      className="h-8 w-fit rounded-md border border-input bg-background px-2 text-xs font-semibold"
-                    >
+                    <Select name={`kind:${row.key}`} defaultValue={row.kind} aria-label="Jenis pos">
                       <option value="flexible">Fleksibel</option>
                       <option value="fixed">Tetap</option>
-                    </select>
+                    </Select>
                   </div>
                 ) : (
                   <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-semibold">
                     <span className="truncate">{row.name}</span>
-                    {row.kind === 'fixed' && <span className="text-xs font-semibold text-muted-foreground">TETAP</span>}
-                    {row.isSystem && <span className="text-xs font-medium text-muted-foreground">· fee transfer masuk sini</span>}
+                    {row.kind === 'fixed' && (
+                      <span className="shrink-0 rounded-full bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-primary">
+                        Tetap
+                      </span>
+                    )}
                   </span>
                 )}
                 <RupiahInput
@@ -207,8 +204,7 @@ export function BudgetStep({ state }: { state: SetupState }) {
                   placeholder="0"
                   className="h-9 w-28 border-0 bg-transparent px-0"
                 />
-                {!row.isSystem && (
-                  <button
+                <button
                     type="button"
                     aria-label={`Hapus ${row.name || 'pos baru'}`}
                     onClick={() => setRows((current) => current.filter((r) => r.key !== row.key))}
@@ -216,7 +212,6 @@ export function BudgetStep({ state }: { state: SetupState }) {
                   >
                     <RemoveIcon size={18} aria-hidden />
                   </button>
-                )}
               </li>
             ))}
           </ul>
@@ -224,19 +219,17 @@ export function BudgetStep({ state }: { state: SetupState }) {
           <button
             type="button"
             onClick={() =>
-              setRows((current) => {
-                const system = current.filter((r) => r.isSystem)
-                const others = current.filter((r) => !r.isSystem)
-                const added: Row = { key: newKey(), isNew: true, name: '', kind: 'flexible', amount: 0, walletId: fallbackWalletId, isSystem: false }
-                return [...others, added, ...system]
-              })
+              setRows((current) => [
+                ...current,
+                { key: newKey(), isNew: true, name: '', kind: 'flexible', amount: 0, walletId: fallbackWalletId, isSystem: false },
+              ])
             }
             className="flex min-h-11 w-fit cursor-pointer items-center text-sm font-bold"
           >
             + Tambah pos
           </button>
           <p className="text-xs leading-normal text-muted-foreground">
-            “Lainnya” nampung fee transfer dan pengeluaran kecil lain, jadi nggak bisa dihapus. Nominal bisa diubah tiap siklus di Anggaran.
+            Biaya admin bank, kalau ada, bisa dibikinin pos sendiri. Nominal bisa diubah tiap siklus di Anggaran.
           </p>
         </SetupShell>
       </form>
