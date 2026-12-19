@@ -35,6 +35,8 @@ export function ShortcutStep({ connection }: { connection: ShortcutConnection })
     queryFn: () => getConnectionStatus(),
     initialData: connection.connected,
     refetchInterval: (query) => (query.state.data ? false : 4000),
+    // Balik dari app Shortcuts = tab fokus lagi → langsung cek ulang.
+    refetchOnWindowFocus: 'always',
   })
   const connected = status.data
 
@@ -104,7 +106,7 @@ export function ShortcutStep({ connection }: { connection: ShortcutConnection })
       >
         <span aria-hidden className={cn('size-2.5 shrink-0 rounded-full', connected ? 'bg-success' : 'bg-warning')} />
         <span className="text-sm font-semibold">
-          {connected ? 'Terhubung' : 'Belum terhubung · dicek lagi di langkah tes'}
+          {connected ? 'Terhubung' : 'Belum terhubung'}
         </span>
       </div>
     </SetupShell>
