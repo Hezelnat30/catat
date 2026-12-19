@@ -6,7 +6,8 @@ export const queryKeys = {
   review: (draftId: string) => ['review', draftId] as const,
   transactions: (walletId: string | null, type: string | null) => ['transactions', walletId, type] as const,
   transaction: (id: string) => ['transaction', id] as const,
+  budget: (cycleId: string) => ['budget', cycleId] as const,
 } as const
 
 /** Key yang berubah tiap ada transaksi/draft. Di-invalidate setelah simpan, urungkan, hapus. */
-export const MONEY_QUERY_ROOTS = ['home', 'review', 'transactions', 'transaction'] as const
+export const MONEY_QUERY_ROOTS = ['home', 'review', 'transactions', 'transaction', 'budget'] as const

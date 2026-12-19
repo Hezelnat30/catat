@@ -10,13 +10,13 @@ import { icons } from '@/constants/icons'
 import { cn } from '@/lib/cn'
 import { formatRupiah, formatRupiahInput } from '@/lib/money'
 import { invalidateMoneyQueries } from '@/lib/query'
-import { createManualTransaction } from '../server/mutations'
+import { createManualTransaction, createManualTransfer } from '../server/mutations'
 
 const CloseIcon = icons.close
 
-type Kind = 'expense' | 'income'
+type Kind = 'expense' | 'income' | 'transfer'
 
-/** Tambah manual (PRD bagian 9.3): langsung jadi transaksi, tanpa draft. Transfer manual di F6. */
+/** Tambah manual (PRD bagian 9.3): langsung jadi transaksi, tanpa draft. Pindah = transfer antar rekening sendiri. */
 export function QuickAddScreen({ cycleId }: { cycleId: string }) {
   const { data: summary } = useSuspenseQuery(moneySummaryQueryOptions(cycleId))
   const queryClient = useQueryClient()
@@ -28,6 +28,7 @@ export function QuickAddScreen({ cycleId }: { cycleId: string }) {
   const [digits, setDigits] = useState('')
   const [categoryId, setCategoryId] = useState<string | null>(null)
   const [walletId, setWalletId] = useState(summary.wallets[0]?.id ?? '')
+  const [toWalletId, setToWalletId] = useState(summary.wallets[1]?.id ?? '')
   const [occurredAt, setOccurredAt] = useState(() => new Date().toISOString())
   const [note, setNote] = useState('')
 
@@ -46,20 +47,29 @@ export function QuickAddScreen({ cycleId }: { cycleId: string }) {
 
   const save = useMutation({
     mutationFn: () =>
-      createManualTransaction({
-        data: { type: kind, amount, categoryId: kind === 'expense' ? categoryId : null, walletId, occurredAt, note },
-      }),
+      kind === 'transfer'
+        ? createManualTransfer({ data: { fromWalletId: walletId, toWalletId, amount, occurredAt, note } })
+        : createManualTransaction({
+            data: { type: kind, amount, categoryId: kind === 'expense' ? categoryId : null, walletId, occurredAt, note },
+          }),
     onSuccess: async () => {
       await invalidateMoneyQueries(queryClient)
+      const toWallet = summary.wallets.find((w) => w.id === toWalletId)
       showToast({
-        title: `Tersimpan · ${kind === 'expense' ? '−' : '+'}${formatRupiah(amount)}`,
-        description: [kind === 'expense' ? category?.name : 'Pemasukan', wallet?.name].filter(Boolean).join(' · '),
+        title: `Tersimpan · ${kind === 'expense' ? '−' : kind === 'income' ? '+' : ''}${formatRupiah(amount)}`,
+        description:
+          kind === 'transfer'
+            ? `${wallet?.name} → ${toWallet?.name}`
+            : [kind === 'expense' ? category?.name : 'Pemasukan', wallet?.name].filter(Boolean).join(' · '),
       })
       navigate({ to: '/' })
     },
   })
 
-  const canSave = amount > 0 && !!walletId && (kind === 'income' || !!categoryId)
+  const canSave =
+    amount > 0 &&
+    !!walletId &&
+    (kind === 'income' || (kind === 'expense' ? !!categoryId : !!toWalletId && toWalletId !== walletId))
 
   return (
     // Muat satu layar di atas bottom nav (57px + safe area): numpad + Simpan nempel di bawah.
@@ -78,10 +88,11 @@ export function QuickAddScreen({ cycleId }: { cycleId: string }) {
           label="Jenis"
           value={kind}
           onChange={setKind}
-          className="w-48"
+          className="w-64"
           options={[
             { value: 'expense', label: 'Keluar' },
             { value: 'income', label: 'Masuk' },
+            ...(summary.wallets.length > 1 ? [{ value: 'transfer' as const, label: 'Pindah' }] : []),
           ]}
         />
         <span className="size-11" aria-hidden />
@@ -101,11 +112,21 @@ export function QuickAddScreen({ cycleId }: { cycleId: string }) {
         )}
         <WalletField
           id="add-wallet"
-          label={kind === 'expense' ? 'Dari' : 'Ke'}
+          label={kind === 'income' ? 'Ke' : 'Dari'}
           wallets={summary.wallets}
           value={walletId}
           onChange={setWalletId}
         />
+        {kind === 'transfer' && (
+          <WalletField
+            id="add-to-wallet"
+            label="Ke"
+            hint={toWalletId === walletId ? 'Pilih rekening lain' : undefined}
+            wallets={summary.wallets}
+            value={toWalletId}
+            onChange={setToWalletId}
+          />
+        )}
         <DateTimeField id="add-time" label="Tanggal" value={occurredAt} onChange={setOccurredAt} />
         <label className="flex min-h-14 items-center justify-between gap-3 px-4">
           <span className="text-sm text-muted-foreground">Catatan</span>
@@ -119,6 +140,9 @@ export function QuickAddScreen({ cycleId }: { cycleId: string }) {
         </label>
       </div>
 
+      {kind === 'transfer' && (
+        <p className="px-1 text-sm text-muted-foreground">Biaya admin (kalau ada) dicatat terpisah lewat Keluar.</p>
+      )}
       {followsDefault && (
         <p className="px-1 text-sm text-muted-foreground">
           Rekening ikut default pos: {category.name} → {wallet.name}.
