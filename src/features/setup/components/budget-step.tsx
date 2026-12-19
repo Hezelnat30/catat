@@ -25,15 +25,14 @@ function newKey() {
 
 function templateRows(state: SetupState): Row[] {
   // Rekening default pos dari template; kalau user nggak punya rekening itu, pakai rekening pertama.
-  const walletId = (name: string) =>
-    (state.wallets.find((w) => w.name.toLowerCase() === name.toLowerCase()) ?? state.wallets[0])?.id ?? null
+  const walletId = (bankCode: string) => (state.wallets.find((w) => w.bankCode === bankCode) ?? state.wallets[0])?.id ?? null
   return BUDGET_TEMPLATE.map((item) => ({
     key: newKey(),
     isNew: false,
     name: item.name,
     kind: item.kind,
     amount: item.amount,
-    walletId: walletId(item.wallet),
+    walletId: walletId(item.bankCode),
     isSystem: false,
   }))
 }

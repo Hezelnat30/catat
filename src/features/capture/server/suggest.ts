@@ -20,16 +20,17 @@ const KEYWORD_CATEGORIES: [RegExp, string][] = [
 ]
 const APP_CATEGORIES: Record<string, string> = { 'makanan & minuman': 'makan' }
 /**
- * Nama bank tujuan di struk → nama rekening user. Dipakai buat menebak transfer ke rekening
- * sendiri tanpa menanyakan nomor rekening. Cuma saran: transfer ke rekening blu orang lain
- * ikut ketebak transfer, dan dikoreksi di Review draft.
+ * Nama bank tujuan di struk → kode bank (`banks.code`). Dipakai buat menebak transfer ke
+ * rekening sendiri tanpa menanyakan nomor rekening. Cuma saran: transfer ke rekening blu orang
+ * lain ikut ketebak transfer, dan dikoreksi di Review draft.
  */
-const BANK_WALLET_NAMES: [RegExp, string][] = [
+const BENEFICIARY_BANK_CODES: [RegExp, string][] = [
   [/\bBLU\b/i, 'blu'],
   [/^(BCA|BANK CENTRAL ASIA)$/i, 'bca'],
 ]
 
-const SOURCE_WALLET_NAMES: Record<ParsedReceipt['sourceApp'], string | null> = {
+/** App sumber struk → kode bank rekening sumber. */
+const SOURCE_BANK_CODES: Record<ParsedReceipt['sourceApp'], string | null> = {
   mybca: 'bca',
   blu: 'blu',
   unknown: null,
@@ -44,7 +45,7 @@ export async function suggestForReceipt(
   const merchantKey = receipt.merchant ? toMerchantKey(receipt.merchant) : null
 
   const [wallets, categories, rule] = await Promise.all([
-    supabase.from('wallets').select('id, name, last4').eq('user_id', userId).is('archived_at', null),
+    supabase.from('wallets').select('id, bank_code, last4').eq('user_id', userId).is('archived_at', null),
     supabase.from('categories').select('id, name').eq('user_id', userId).is('archived_at', null),
     merchantKey
       ? supabase
@@ -63,16 +64,16 @@ export async function suggestForReceipt(
   const categoryByName = (name: string) => categories.data.find((c) => c.name.toLowerCase() === name)
 
   // Transfer ke rekening sendiri (PRD bagian 8.3): 4 digit cocok (kalau user pernah isi),
-  // atau nama bank tujuan cocok dengan salah satu rekening user, selain rekening sumbernya.
+  // atau bank tujuan cocok dengan salah satu rekening user, selain rekening sumbernya.
   const { toLast4, toBank } = receipt.transfer ?? { toLast4: null, toBank: null }
-  const bankWalletName = toBank ? BANK_WALLET_NAMES.find(([pattern]) => pattern.test(toBank.trim()))?.[1] : undefined
-  const sourceName = SOURCE_WALLET_NAMES[receipt.sourceApp]
+  const toBankCode = toBank ? BENEFICIARY_BANK_CODES.find(([pattern]) => pattern.test(toBank.trim()))?.[1] : undefined
+  const sourceBankCode = SOURCE_BANK_CODES[receipt.sourceApp]
   const isOwnTransfer =
     receipt.kind === 'transfer' &&
     wallets.data.some(
       (w) =>
         (toLast4 && w.last4 === toLast4) ||
-        (bankWalletName && bankWalletName !== sourceName && w.name.toLowerCase() === bankWalletName),
+        (toBankCode && toBankCode !== sourceBankCode && w.bank_code === toBankCode),
     )
   const finalReceipt: ParsedReceipt =
     receipt.kind === 'transfer' && !isOwnTransfer ? { ...receipt, kind: 'expense' } : receipt
@@ -86,10 +87,9 @@ export async function suggestForReceipt(
         (keywordName ? categoryByName(keywordName) : undefined) ??
         (appName ? categoryByName(appName) : undefined)
 
-  const sourceWalletName = sourceName
   const walletId =
     rule.data?.wallet_id ??
-    (sourceWalletName ? wallets.data.find((w) => w.name.toLowerCase() === sourceWalletName)?.id : undefined) ??
+    (sourceBankCode ? wallets.data.find((w) => w.bank_code === sourceBankCode)?.id : undefined) ??
     null
 
   return {

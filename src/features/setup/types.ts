@@ -6,6 +6,7 @@ export type SetupStep = (typeof SETUP_STEPS)[number]
 export type SetupWallet = {
   id: string
   name: string
+  bankCode: string | null
   role: string | null
   last4: string | null
   openingBalance: number
@@ -26,4 +27,6 @@ export type SetupState = {
   payday: { day: number | null; rule: WeekendRule; salaryWalletId: string | null }
   /** Pos + budget siklus aktif kalau langkah anggaran pernah disimpan, kalau belum kosong. */
   budgets: SetupBudgetItem[]
+  /** Nama bank yang struknya sudah dibaca parser, buat keterangan di langkah rekening. */
+  receiptBanks: string[]
 }

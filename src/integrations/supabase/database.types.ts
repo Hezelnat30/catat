@@ -39,6 +39,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      banks: {
+        Row: {
+          code: string
+          is_active: boolean
+          name: string
+          receipt_supported: boolean
+          sort: number
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          is_active?: boolean
+          name: string
+          receipt_supported?: boolean
+          sort?: number
+        }
+        Update: {
+          code?: string
+          is_active?: boolean
+          name?: string
+          receipt_supported?: boolean
+          sort?: number
+        }
+        Relationships: []
+      }
       budgets: {
         Row: {
           amount: number
@@ -600,6 +625,7 @@ export type Database = {
       wallets: {
         Row: {
           archived_at: string | null
+          bank_code: string | null
           created_at: string
           id: string
           is_salary_account: boolean
@@ -613,6 +639,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           archived_at?: string | null
+          bank_code?: string | null
           created_at?: string
           id?: string
           is_salary_account?: boolean
@@ -625,6 +652,7 @@ export type Database = {
         }
         Update: {
           archived_at?: string | null
+          bank_code?: string | null
           created_at?: string
           id?: string
           is_salary_account?: boolean
@@ -635,7 +663,22 @@ export type Database = {
           sort?: number
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "wallets_bank_code_fkey"
+            columns: ["bank_code"]
+            isOneToOne: false
+            referencedRelation: "banks"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "wallets_bank_code_fkey"
+            columns: ["bank_code"]
+            isOneToOne: false
+            referencedRelation: "master_options"
+            referencedColumns: ["code"]
+          },
+        ]
       }
     }
     Views: {
@@ -681,6 +724,28 @@ export type Database = {
           user_id: string | null
         }
         ComputedFields: never
+        Relationships: []
+      }
+      master_options: {
+        Row: {
+          code: string | null
+          name: string | null
+          sort: number | null
+          type: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code?: string | null
+          name?: string | null
+          sort?: number | null
+          type?: never
+        }
+        Update: {
+          code?: string | null
+          name?: string | null
+          sort?: number | null
+          type?: never
+        }
         Relationships: []
       }
       wallet_balances: {
