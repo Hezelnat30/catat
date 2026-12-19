@@ -82,3 +82,44 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+/*
+ * Splash screen (desain "Splash C · Wordmark"). Overlay murni CSS: dirender server,
+ * tampil saat app dibuka, lalu memudar sendiri, tanpa state React. Hanya sekali per sesi:
+ * script inline di <head> menambah `data-splash-seen` ke <html> untuk pembukaan berikutnya.
+ */
+@keyframes splash-rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+@keyframes splash-dot-in {
+  from { opacity: 0; transform: translateY(-40px); }
+}
+@keyframes splash-tap {
+  0%, 100% { transform: none; }
+  20% { transform: scale(0.7, 0.8); }
+  40% { transform: scale(1.2); }
+  60% { transform: scale(0.7, 0.8); }
+  80% { transform: scale(1.2); }
+}
+@keyframes splash-out {
+  to { opacity: 0; visibility: hidden; }
+}
+
+.splash {
+  animation: splash-out 0.35s ease-in 1.7s forwards;
+}
+.splash-word { animation: splash-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.splash-dot {
+  display: inline-block;
+  transform-origin: 50% 85%;
+  animation:
+    splash-dot-in 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) 0.35s both,
+    splash-tap 0.7s ease-in-out 0.9s;
+}
+.splash-sub { animation: splash-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both; }
+
+[data-splash-seen] .splash { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .splash { display: none; }
+}
