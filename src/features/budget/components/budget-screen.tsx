@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { icons } from '@/constants/icons'
 import { getBudgetTotals, isCategoryInDanger } from '@/lib/budget'
 import { cn } from '@/lib/cn'
@@ -8,6 +8,7 @@ import { formatDayMonth, formatWeekdayDayMonth } from '@/lib/date'
 import { formatRupiah } from '@/lib/money'
 import { budgetQueryOptions } from '../queries'
 import type { BudgetData, BudgetRow } from '../types'
+import { NewCategorySheet } from './new-category-sheet'
 
 const { back: PrevIcon, next: NextIcon, payday: PaydayIcon } = icons
 
@@ -60,17 +61,17 @@ export function BudgetScreen({ cycleId, currentCycleId }: { cycleId: string; cur
         </p>
       </section>
 
-      {flexible.length > 0 && (
-        <Group title="Fleksibel">
-          {flexible.map((row) => (
-            <FlexibleRow key={row.categoryId} row={row} />
+      {fixed.length > 0 && (
+        <Group title="Pengeluaran utama">
+          {fixed.map((row) => (
+            <CategoryRow key={row.categoryId} row={row} cycleId={cycle.id} />
           ))}
         </Group>
       )}
-      {fixed.length > 0 && (
-        <Group title="Tetap">
-          {fixed.map((row) => (
-            <FixedRow key={row.categoryId} row={row} />
+      {flexible.length > 0 && (
+        <Group title="Pengeluaran sekunder">
+          {flexible.map((row) => (
+            <CategoryRow key={row.categoryId} row={row} cycleId={cycle.id} />
           ))}
         </Group>
       )}
@@ -101,11 +102,17 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-function FlexibleRow({ row }: { row: BudgetRow }) {
+/** Satu baris pos (tetap & fleksibel sama): bar + sisa. Tap → detail pos + transaksinya. */
+function CategoryRow({ row, cycleId }: { row: BudgetRow; cycleId: string }) {
   const danger = isCategoryInDanger(row)
   const ratio = row.budget > 0 ? Math.min(1, row.spent / row.budget) : 1
   return (
-    <div className="flex flex-col gap-2 px-4 py-3">
+    <Link
+      to="/budget/$categoryId"
+      params={{ categoryId: row.categoryId }}
+      search={{ cycle: cycleId }}
+      className="flex flex-col gap-2 px-4 py-3"
+    >
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="font-semibold">{row.name}</span>
         <span className={cn('tabular-nums', danger ? 'font-bold text-danger' : 'text-muted-foreground')}>
@@ -118,63 +125,43 @@ function FlexibleRow({ row }: { row: BudgetRow }) {
       <p className="text-xs text-muted-foreground tabular-nums">
         {formatRupiah(row.spent)} dari {formatRupiah(row.budget)}
       </p>
-    </div>
-  )
-}
-
-/** Pos tetap: Lunas otomatis kalau terpakai ≥ anggaran. */
-function FixedRow({ row }: { row: BudgetRow }) {
-  const paid = row.budget > 0 && row.spent >= row.budget
-  return (
-    <div className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
-      <span className="flex flex-col">
-        <span className="text-sm font-semibold">{row.name}</span>
-        <span className="text-xs text-muted-foreground tabular-nums">{formatRupiah(row.budget)}</span>
-      </span>
-      <span
-        className={cn(
-          'rounded-full px-2.5 py-1 text-xs font-bold',
-          paid ? 'bg-success-subtle text-foreground' : 'bg-muted text-muted-foreground',
-        )}
-      >
-        {paid ? 'Lunas' : row.dueDay ? `Bayar tgl ${row.dueDay}` : row.spent > 0 ? `Kurang ${formatRupiah(row.remaining)}` : 'Belum dibayar'}
-      </span>
-    </div>
+    </Link>
   )
 }
 
 function Actions({ data }: { data: BudgetData }) {
   const { nextPayday, cycle } = data
-  const planned = Object.keys(data.plan).length > 0
+  const [adding, setAdding] = useState(false)
   return (
-    <section className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
-      <ActionLink to="/budget/plan" search={{ target: 'current' }} title="Ubah anggaran siklus ini" />
-      <ActionLink
-        to="/budget/plan"
-        search={{ target: 'next' }}
-        title="Atur anggaran siklus depan"
-        hint={planned ? 'Udah diatur, dipakai pas gajian' : 'Kosong = salin dari siklus ini'}
-      />
-      {nextPayday && (
-        <ActionLink
-          to="/budget/payday"
-          title="Gajian berikutnya"
-          hint={`${formatWeekdayDayMonth(nextPayday.date)}${nextPayday.isOverride ? ' · diubah manual' : ''}`}
-        />
-      )}
-      {cycle.salaryConfirmedAt && cycle.salaryAmount && (
-        <div className="flex min-h-14 items-center justify-between px-4">
-          <span className="text-sm font-semibold">Gaji siklus ini</span>
-          <span className="text-sm font-bold tabular-nums">{formatRupiah(cycle.salaryAmount)}</span>
-        </div>
-      )}
-    </section>
+    <>
+      <button
+        type="button"
+        onClick={() => setAdding(true)}
+        className="h-12 cursor-pointer rounded-lg border border-dashed border-input text-sm font-bold text-primary"
+      >
+        + Tambah pos
+      </button>
+      {adding && <NewCategorySheet cycleId={cycle.id} onClose={() => setAdding(false)} />}
+      <section className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
+        {nextPayday && (
+          <ActionLink
+            to="/budget/payday"
+            title="Gajian berikutnya"
+            hint={`${formatWeekdayDayMonth(nextPayday.date)}${nextPayday.isOverride ? ' · diubah manual' : ''}`}
+          />
+        )}
+        {cycle.salaryConfirmedAt && cycle.salaryAmount && (
+          <div className="flex min-h-14 items-center justify-between px-4">
+            <span className="text-sm font-semibold">Gaji siklus ini</span>
+            <span className="text-sm font-bold tabular-nums">{formatRupiah(cycle.salaryAmount)}</span>
+          </div>
+        )}
+      </section>
+    </>
   )
 }
 
-type ActionLinkProps =
-  | { to: '/budget/plan'; search: { target: 'current' | 'next' }; title: string; hint?: string }
-  | { to: '/budget/payday'; search?: undefined; title: string; hint?: string }
+type ActionLinkProps = { to: '/budget/payday'; title: string; hint?: string }
 
 function ActionLink({ title, hint, ...link }: ActionLinkProps) {
   return (

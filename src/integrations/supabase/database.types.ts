@@ -792,6 +792,16 @@ export type Database = {
       }
     }
     Functions: {
+      add_category: {
+        Args: {
+          p_amount: number
+          p_cycle_id: string
+          p_kind: string
+          p_name: string
+        }
+        Returns: string
+      }
+      archive_category: { Args: { p_category_id: string }; Returns: undefined }
       complete_setup: { Args: { p_test_since: string }; Returns: undefined }
       compute_payday: {
         Args: { p_day: number; p_month: string; p_rule: string }
@@ -893,6 +903,15 @@ export type Database = {
           p_to_wallet_id: string
         }
         Returns: string
+      }
+      set_category_budget: {
+        Args: {
+          p_amount: number
+          p_category_id: string
+          p_cycle_id: string
+          p_forward: boolean
+        }
+        Returns: undefined
       }
       set_next_payday: { Args: { p_pay_date: string }; Returns: undefined }
       setup_save_payday: {

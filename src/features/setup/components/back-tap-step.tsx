@@ -4,7 +4,14 @@ import { SETUP_PATHS } from '../constants'
 import { advanceSetupStep } from '../server/save-setup'
 import { FormError, SetupPrimaryButton, SetupShell } from './setup-shell'
 
-const STEPS = ['Pengaturan', 'Aksesibilitas', 'Sentuh', 'Ketuk Belakang (paling bawah)', 'Ketuk Dua Kali atau Ketuk Tiga Kali']
+const STEPS = [
+  'Pengaturan',
+  'Aksesibilitas',
+  'Sentuh',
+  'Ketuk Belakang (paling bawah)',
+  'Ketuk Dua Kali atau Ketuk Tiga Kali',
+  'Gulir ke bawah sampai bagian Pintasan (Shortcuts)',
+]
 
 /** Langkah 5: panduan statis Back Tap. Web app nggak bisa membuka halaman Pengaturan iPhone. */
 export function BackTapStep() {
@@ -37,7 +44,7 @@ export function BackTapStep() {
         ))}
         <li className="flex min-h-12 items-center gap-3 px-4 text-base font-bold">
           <span className="w-5 text-xs font-bold">{STEPS.length + 1}</span>
-          Pilih “Catat” di bagian Pintasan
+          Ketuk “Catat” sampai ada centang
         </li>
       </ol>
       <p className="text-xs leading-normal text-muted-foreground">
