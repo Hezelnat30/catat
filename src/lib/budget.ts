@@ -41,7 +41,8 @@ export type BudgetStatus = 'safe' | 'tight' | 'over'
 
 /** Mepet = sisa total < 20% anggaran. Lewat = sisa total minus. */
 export function getBudgetStatus({ budget, remaining }: BudgetTotals): BudgetStatus {
-  if (remaining < 0) return 'over'
-  if (budget > 0 && remaining < budget * 0.2) return 'tight'
+  // Merah: sisa 0% sampai minus. Kuning: terpakai ≥ 75% (sisa ≤ 25%).
+  if (budget > 0 ? remaining <= 0 : remaining < 0) return 'over'
+  if (budget > 0 && remaining <= budget * 0.25) return 'tight'
   return 'safe'
 }
