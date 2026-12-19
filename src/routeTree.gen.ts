@@ -16,6 +16,7 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAnggaranRouteImport } from './routes/_app/anggaran'
 import { Route as AppTransaksiRouteImport } from './routes/_app/transaksi'
 import { Route as ApiCaptureRouteImport } from './routes/api/capture'
+import { Route as ApiConnectRouteImport } from './routes/api/connect'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as SetupIndexRouteImport } from './routes/setup/index'
 import { Route as SetupAnggaranRouteImport } from './routes/setup/anggaran'
@@ -60,6 +61,11 @@ const AppTransaksiRoute = AppTransaksiRouteImport.update({
 const ApiCaptureRoute = ApiCaptureRouteImport.update({
   id: '/api/capture',
   path: '/api/capture',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiConnectRoute = ApiConnectRouteImport.update({
+  id: '/api/connect',
+  path: '/api/connect',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/anggaran': typeof AppAnggaranRoute
   '/transaksi': typeof AppTransaksiRoute
   '/api/capture': typeof ApiCaptureRoute
+  '/api/connect': typeof ApiConnectRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/setup/anggaran': typeof SetupAnggaranRoute
   '/setup/back-tap': typeof SetupBackTapRoute
@@ -142,6 +149,7 @@ export interface FileRoutesByTo {
   '/anggaran': typeof AppAnggaranRoute
   '/transaksi': typeof AppTransaksiRoute
   '/api/capture': typeof ApiCaptureRoute
+  '/api/connect': typeof ApiConnectRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/setup/anggaran': typeof SetupAnggaranRoute
   '/setup/back-tap': typeof SetupBackTapRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/_app/anggaran': typeof AppAnggaranRoute
   '/_app/transaksi': typeof AppTransaksiRoute
   '/api/capture': typeof ApiCaptureRoute
+  '/api/connect': typeof ApiConnectRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/setup/anggaran': typeof SetupAnggaranRoute
   '/setup/back-tap': typeof SetupBackTapRoute
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
     | '/anggaran'
     | '/transaksi'
     | '/api/capture'
+    | '/api/connect'
     | '/auth/callback'
     | '/setup/anggaran'
     | '/setup/back-tap'
@@ -202,6 +212,7 @@ export interface FileRouteTypes {
     | '/anggaran'
     | '/transaksi'
     | '/api/capture'
+    | '/api/connect'
     | '/auth/callback'
     | '/setup/anggaran'
     | '/setup/back-tap'
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '/_app/anggaran'
     | '/_app/transaksi'
     | '/api/capture'
+    | '/api/connect'
     | '/auth/callback'
     | '/setup/anggaran'
     | '/setup/back-tap'
@@ -241,6 +253,7 @@ export interface RootRouteChildren {
   MasukRoute: typeof MasukRoute
   SetupRoute: typeof SetupRouteWithChildren
   ApiCaptureRoute: typeof ApiCaptureRoute
+  ApiConnectRoute: typeof ApiConnectRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
 }
 
@@ -293,6 +306,13 @@ declare module '@tanstack/react-router' {
       path: '/api/capture'
       fullPath: '/api/capture'
       preLoaderRoute: typeof ApiCaptureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/connect': {
+      id: '/api/connect'
+      path: '/api/connect'
+      fullPath: '/api/connect'
+      preLoaderRoute: typeof ApiConnectRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/callback': {
@@ -422,6 +442,7 @@ const rootRouteChildren: RootRouteChildren = {
   MasukRoute: MasukRoute,
   SetupRoute: SetupRouteWithChildren,
   ApiCaptureRoute: ApiCaptureRoute,
+  ApiConnectRoute: ApiConnectRoute,
   AuthCallbackRoute: AuthCallbackRoute,
 }
 export const routeTree = rootRouteImport
