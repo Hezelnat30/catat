@@ -42,7 +42,8 @@ export const setNextPayday = createServerFn({ method: 'POST' })
     return payDate
   })
   .handler(async ({ data }) => {
-    const { error } = await getSupabaseServerClient().rpc('set_next_payday', { p_pay_date: data ?? undefined })
+    // Types hasil generate menganggap parameter wajib string, padahal SQL menerima null (= reset).
+    const { error } = await getSupabaseServerClient().rpc('set_next_payday', { p_pay_date: data as string })
     if (error) throw new Error(error.message)
   })
 
