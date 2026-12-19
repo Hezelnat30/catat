@@ -5,7 +5,7 @@ import { icons } from '@/constants/icons'
 import { createCategory } from '@/features/categories/server/create-category'
 import { cn } from '@/lib/cn'
 import { isCategoryInDanger, type CategorySpend } from '@/lib/budget'
-import { formatRupiahCompact } from '@/lib/money'
+import { formatRupiah } from '@/lib/money'
 import { invalidateMoneyQueries } from '@/lib/query'
 
 const NextIcon = icons.next
@@ -122,11 +122,11 @@ function CategoryPickerSheet({
                 <span className="text-base font-semibold">{option.name}</span>
                 {isCategoryInDanger(option) && option.budget > 0 ? (
                   <span className="rounded-full bg-danger px-2 py-0.5 text-xs font-bold text-on-brand">
-                    sisa {formatRupiahCompact(option.remaining)}
+                    {option.remaining < 0 ? `lewat ${formatRupiah(-option.remaining)}` : formatRupiah(option.remaining)}
                   </span>
                 ) : (
                   <span className="text-sm text-muted-foreground">
-                    {option.budget > 0 ? `sisa ${formatRupiahCompact(option.remaining)}` : 'tanpa anggaran'}
+                    {option.budget > 0 ? formatRupiah(option.remaining) : 'tanpa anggaran'}
                   </span>
                 )}
               </button>

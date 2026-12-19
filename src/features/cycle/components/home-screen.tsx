@@ -1,23 +1,21 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { type ReactNode, useState } from 'react'
-import { EmptyState, Fab } from '@/components/common'
+import { Fab } from '@/components/common'
 import { Sheet } from '@/components/ui/sheet'
 import { icons } from '@/constants/icons'
 import type { MoneySummary } from '@/features/transactions/types'
 import {
   type BudgetStatus,
   type BudgetTotals,
-  type CategorySpend,
   getBudgetStatus,
   getBudgetTotals,
-  getSafeToSpendToday,
-  isCategoryInDanger,
 } from '@/lib/budget'
 import { cn } from '@/lib/cn'
 import { daysBetween, formatDayMonth } from '@/lib/date'
 import { formatRupiah, formatRupiahCompact } from '@/lib/money'
 import { moneySummaryQueryOptions } from '../queries'
+import { SpendingChart } from './spending-chart'
 
 const PaydayIcon = icons.payday
 const WarningIcon = icons.warning
@@ -34,7 +32,6 @@ export function HomeScreen({ cycleId }: { cycleId: string }) {
   const status = getBudgetStatus(totals)
   const daysUntilPayday = Math.max(1, daysBetween(today, cycle.endsOn))
   const isEarly = nextNominalPayday !== null && cycle.endsOn < nextNominalPayday
-  const budgeted = spend.filter((c) => c.budget > 0 || c.spent > 0)
 
   return (
     <div className="flex flex-col gap-3.5 py-6">
@@ -56,24 +53,16 @@ export function HomeScreen({ cycleId }: { cycleId: string }) {
       <StatusSlot data={data} totals={totals} status={status} daysUntilPayday={daysUntilPayday} />
       <WalletRow wallets={wallets} />
 
-      <section aria-labelledby="home-budget" className="rounded-lg border border-border bg-surface p-4">
+      <section aria-labelledby="home-spending" className="rounded-lg border border-border bg-surface p-4">
         <div className="mb-3 flex items-center justify-between">
-          <h2 id="home-budget" className="text-base font-extrabold">
-            Anggaran
+          <h2 id="home-spending" className="text-base font-extrabold">
+            Pengeluaran harian
           </h2>
           <Link to="/budget" className="text-sm font-bold text-primary">
-            Lihat semua
+            Lihat anggaran
           </Link>
         </div>
-        {budgeted.length > 0 ? (
-          <ul className="m-0 flex list-none flex-col gap-3.5 p-0">
-            {budgeted.map((category) => (
-              <CategoryRow key={category.categoryId} category={category} />
-            ))}
-          </ul>
-        ) : (
-          <EmptyState title="Belum ada anggaran">Atur nominal tiap pos di halaman Anggaran.</EmptyState>
-        )}
+        <SpendingChart days={data.dailySpend} today={today} />
       </section>
 
       <Fab />
@@ -133,7 +122,7 @@ type SlotProps = { data: MoneySummary; totals: BudgetTotals; status: BudgetStatu
  * Copy sengaja santai pakai "lu" (pengecualian aturan tanpa kata ganti, keputusan owner).
  */
 function StatusSlot({ data, totals, status, daysUntilPayday }: SlotProps) {
-  const daily = formatRupiahCompact(getSafeToSpendToday(totals.remaining, daysUntilPayday))
+  const percentLeft = totals.budget > 0 ? Math.max(0, Math.round((totals.remaining / totals.budget) * 100)) : 0
   const over = data.spend.filter((c) => c.remaining < 0)
 
   if (data.drafts[0]) {
@@ -165,12 +154,12 @@ function StatusSlot({ data, totals, status, daysUntilPayday }: SlotProps) {
         tone="tight"
         icon={<WarningIcon size={20} aria-hidden />}
         title="Lu pikir saldo lu unlimited?"
-        text={`Sisa jatah ${daily} sehari sampai gajian.`}
+        text={`Anggaran tinggal ${percentLeft}% lagi, gajian masih ${daysUntilPayday} hari.`}
       />
     )
   }
   return (
-    <SlotBody tone="safe" icon={<SafeIcon size={20} aria-hidden />} title="Gas foya-foya tipis" text={`Jatah lu hari ini masih ${daily}.`} />
+    <SlotBody tone="safe" icon={<SafeIcon size={20} aria-hidden />} title="Gas foya-foya tipis" text="Anggaran lu masih aman sampai gajian." />
   )
 }
 
@@ -259,25 +248,5 @@ function WalletRow({ wallets }: { wallets: MoneySummary['wallets'] }) {
         </Sheet>
       )}
     </>
-  )
-}
-
-function CategoryRow({ category }: { category: CategorySpend }) {
-  const danger = isCategoryInDanger(category)
-  const ratio = category.budget > 0 ? Math.min(1, category.spent / category.budget) : 1
-  return (
-    <li className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between gap-3 text-sm">
-        <span className="font-semibold">{category.name}</span>
-        <span className={cn('tabular-nums', danger ? 'font-bold text-danger' : 'text-muted-foreground')}>
-          {category.remaining < 0
-            ? `lewat ${formatRupiahCompact(-category.remaining)}`
-            : `sisa ${formatRupiahCompact(category.remaining)}`}
-        </span>
-      </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-track">
-        <div className={cn('h-full rounded-full', danger ? 'bg-danger' : 'bg-primary')} style={{ width: `${ratio * 100}%` }} />
-      </div>
-    </li>
   )
 }

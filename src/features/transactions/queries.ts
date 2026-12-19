@@ -1,12 +1,12 @@
 import { queryOptions } from '@tanstack/react-query'
 import { queryKeys } from '@/constants/query-keys'
 import { getTransaction } from './server/get-transaction'
-import { getTransactions } from './server/get-transactions'
+import { getTransactions, type TransactionFilter } from './server/get-transactions'
 
-export function transactionsQueryOptions(walletId: string | null) {
+export function transactionsQueryOptions(filter: TransactionFilter) {
   return queryOptions({
-    queryKey: queryKeys.transactions(walletId),
-    queryFn: () => getTransactions({ data: walletId }),
+    queryKey: queryKeys.transactions(filter.walletId, filter.type),
+    queryFn: () => getTransactions({ data: filter }),
   })
 }
 
