@@ -19,6 +19,16 @@ const KEYWORD_CATEGORIES: [RegExp, string][] = [
   [/\bPLN\b/, 'listrik'],
 ]
 const APP_CATEGORIES: Record<string, string> = { 'makanan & minuman': 'makan' }
+/**
+ * Nama bank tujuan di struk → nama rekening user. Dipakai buat menebak transfer ke rekening
+ * sendiri tanpa menanyakan nomor rekening. Cuma saran: transfer ke rekening blu orang lain
+ * ikut ketebak transfer, dan dikoreksi di Review draft.
+ */
+const BANK_WALLET_NAMES: [RegExp, string][] = [
+  [/\bBLU\b/i, 'blu'],
+  [/^(BCA|BANK CENTRAL ASIA)$/i, 'bca'],
+]
+
 const SOURCE_WALLET_NAMES: Record<ParsedReceipt['sourceApp'], string | null> = {
   mybca: 'bca',
   blu: 'blu',
@@ -52,9 +62,18 @@ export async function suggestForReceipt(
   const ruleCategoryId = rule.data?.category_id
   const categoryByName = (name: string) => categories.data.find((c) => c.name.toLowerCase() === name)
 
-  // Transfer hanya kalau 4 digit tujuan cocok rekening sendiri (PRD bagian 8.3).
-  const toLast4 = receipt.transfer?.toLast4
-  const isOwnTransfer = receipt.kind === 'transfer' && wallets.data.some((w) => toLast4 && w.last4 === toLast4)
+  // Transfer ke rekening sendiri (PRD bagian 8.3): 4 digit cocok (kalau user pernah isi),
+  // atau nama bank tujuan cocok dengan salah satu rekening user, selain rekening sumbernya.
+  const { toLast4, toBank } = receipt.transfer ?? { toLast4: null, toBank: null }
+  const bankWalletName = toBank ? BANK_WALLET_NAMES.find(([pattern]) => pattern.test(toBank.trim()))?.[1] : undefined
+  const sourceName = SOURCE_WALLET_NAMES[receipt.sourceApp]
+  const isOwnTransfer =
+    receipt.kind === 'transfer' &&
+    wallets.data.some(
+      (w) =>
+        (toLast4 && w.last4 === toLast4) ||
+        (bankWalletName && bankWalletName !== sourceName && w.name.toLowerCase() === bankWalletName),
+    )
   const finalReceipt: ParsedReceipt =
     receipt.kind === 'transfer' && !isOwnTransfer ? { ...receipt, kind: 'expense' } : receipt
 
@@ -67,7 +86,7 @@ export async function suggestForReceipt(
         (keywordName ? categoryByName(keywordName) : undefined) ??
         (appName ? categoryByName(appName) : undefined)
 
-  const sourceWalletName = SOURCE_WALLET_NAMES[receipt.sourceApp]
+  const sourceWalletName = sourceName
   const walletId =
     rule.data?.wallet_id ??
     (sourceWalletName ? wallets.data.find((w) => w.name.toLowerCase() === sourceWalletName)?.id : undefined) ??

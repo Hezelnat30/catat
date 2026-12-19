@@ -4,7 +4,7 @@ import { SETUP_PATHS } from '../constants'
 import { advanceSetupStep } from '../server/save-setup'
 import { FormError, SetupPrimaryButton, SetupShell } from './setup-shell'
 
-const STEPS = ['Pengaturan', 'Aksesibilitas', 'Sentuh', 'Ketuk Belakang (paling bawah)', 'Ketuk Dua Kali']
+const STEPS = ['Pengaturan', 'Aksesibilitas', 'Sentuh', 'Ketuk Belakang (paling bawah)', 'Ketuk Dua Kali atau Ketuk Tiga Kali']
 
 /** Langkah 5: panduan statis Back Tap. Web app nggak bisa membuka halaman Pengaturan iPhone. */
 export function BackTapStep() {
@@ -41,7 +41,7 @@ export function BackTapStep() {
         </li>
       </ol>
       <p className="text-xs leading-normal text-muted-foreground">
-        Butuh iPhone 8 ke atas. Ketuk Tiga Kali biarin kosong biar nggak kepicu nggak sengaja.
+        Pilih salah satu, terserah. Ketuk Tiga Kali lebih jarang kepicu nggak sengaja. Butuh iPhone 8 ke atas.
       </p>
     </SetupShell>
   )

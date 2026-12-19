@@ -8,10 +8,7 @@ import { saveSetupWallets, type WalletInput } from '../server/save-setup'
 import type { SetupWallet } from '../types'
 import { FormError, SetupPrimaryButton, SetupShell } from './setup-shell'
 
-const fieldClass =
-  'h-11 w-40 rounded-md border border-input bg-surface px-3 text-right text-sm font-semibold outline-none focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/30'
-
-/** Langkah 1 (PRD bagian 9.3 `/setup/rekening`): BCA & BLU, peran, 4 digit, saldo sekarang. */
+/** Langkah 1: saldo sekarang di BCA & BLU. Nomor rekening sengaja nggak ditanya. */
 export function WalletsStep({ wallets }: { wallets: SetupWallet[] }) {
   const navigate = useNavigate()
   const mutation = useMutation({
@@ -25,8 +22,6 @@ export function WalletsStep({ wallets }: { wallets: SetupWallet[] }) {
     mutation.mutate(
       DEFAULT_WALLETS.map(({ name }) => ({
         name,
-        role: String(form.get(`${name}:role`) ?? ''),
-        last4: String(form.get(`${name}:last4`) ?? ''),
         openingBalance: parseRupiahInput(String(form.get(`${name}:balance`) ?? '')),
       })),
     )
@@ -36,7 +31,7 @@ export function WalletsStep({ wallets }: { wallets: SetupWallet[] }) {
     <form onSubmit={handleSubmit} className="contents">
       <SetupShell
         step="rekening"
-        title="Rekening kamu apa aja?"
+        title="Saldo rekening sekarang"
         description="Cuma rekening tempat duit disimpan. E-wallet nggak usah: top up ke ShopeePay dicatat sebagai pengeluaran."
         footer={
           <>
@@ -47,41 +42,28 @@ export function WalletsStep({ wallets }: { wallets: SetupWallet[] }) {
           </>
         }
       >
-        {DEFAULT_WALLETS.map((preset) => {
-          const saved = wallets.find((w) => w.name.toLowerCase() === preset.name.toLowerCase())
-          return (
-            <fieldset key={preset.name} className="m-0 flex flex-col gap-2.5 rounded-xl border border-border bg-surface px-4 py-3.5">
-              <legend className="sr-only">{preset.name}</legend>
-              <div className="flex items-baseline justify-between">
-                <h2 className="text-lg font-extrabold">{preset.name}</h2>
-                {preset.note && <span className="text-xs font-semibold">{preset.note}</span>}
-              </div>
-              <label className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
-                Dipakai buat
-                <input name={`${preset.name}:role`} defaultValue={saved?.role ?? preset.role} className={fieldClass} />
-              </label>
-              <label className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
-                4 digit rekening
-                <input
-                  name={`${preset.name}:last4`}
-                  defaultValue={saved?.last4 ?? ''}
-                  inputMode="numeric"
-                  pattern="[0-9]{4}"
-                  maxLength={4}
-                  placeholder="0000"
-                  title="4 digit terakhir nomor rekening"
-                  className={fieldClass}
+        <div className="flex flex-col rounded-xl border border-border bg-surface">
+          {DEFAULT_WALLETS.map(({ name }) => {
+            const saved = wallets.find((w) => w.name.toLowerCase() === name.toLowerCase())
+            return (
+              <label
+                key={name}
+                className="flex min-h-15 items-center justify-between gap-3 border-b border-border px-4 last:border-b-0"
+              >
+                <span className="text-lg font-extrabold">{name}</span>
+                <RupiahInput
+                  name={`${name}:balance`}
+                  defaultValue={saved?.openingBalance ?? 0}
+                  placeholder="0"
+                  aria-label={`Saldo ${name} sekarang`}
+                  className="w-44"
                 />
               </label>
-              <label className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
-                Saldo sekarang
-                <RupiahInput name={`${preset.name}:balance`} defaultValue={saved?.openingBalance ?? 0} placeholder="0" className="w-40 text-sm" />
-              </label>
-            </fieldset>
-          )
-        })}
+            )
+          })}
+        </div>
         <p className="text-xs leading-normal text-muted-foreground">
-          4 digit itu yang bikin transfer BCA → rekening BLU kamu kebaca sebagai pindah rekening sendiri, bukan pengeluaran.
+          Saldo dipakai sebagai titik awal. Setelah ini saldo dihitung dari transaksi yang dicatat.
         </p>
       </SetupShell>
     </form>

@@ -7,18 +7,16 @@ import type { SetupBudgetItem, SetupStep } from '../types'
 // Semua simpan setup lewat RPC security invoker dengan sesi user: user_id dari auth.uid()
 // di database, nggak pernah dari body request.
 
-export type WalletInput = { name: string; role: string; last4: string; openingBalance: number }
+export type WalletInput = { name: string; openingBalance: number }
 
 // Tipe parameter = bentuk yang dikirim client; isinya tetap dicek ulang karena datang dari jaringan.
 function assertWallets(input: WalletInput[]): WalletInput[] {
   if (!Array.isArray(input) || input.length === 0) throw new Error('Data rekening nggak valid')
   return input.map((item: Partial<WalletInput>) => {
-    const last4 = String(item.last4 ?? '')
     if (typeof item.name !== 'string' || !item.name.trim()) throw new Error('Nama rekening kosong')
-    if (last4 && !/^\d{4}$/.test(last4)) throw new Error('4 digit rekening harus angka')
     if (!Number.isSafeInteger(item.openingBalance) || (item.openingBalance ?? 0) < 0)
       throw new Error('Saldo nggak valid')
-    return { name: item.name.trim(), role: String(item.role ?? '').trim(), last4, openingBalance: item.openingBalance ?? 0 }
+    return { name: item.name.trim(), openingBalance: item.openingBalance ?? 0 }
   })
 }
 
@@ -26,12 +24,8 @@ export const saveSetupWallets = createServerFn({ method: 'POST' })
   .validator(assertWallets)
   .handler(async ({ data }) => {
     const { error } = await getSupabaseServerClient().rpc('setup_save_wallets', {
-      p_wallets: data.map((w) => ({
-        name: w.name,
-        role: w.role,
-        last4: w.last4,
-        opening_balance: w.openingBalance,
-      })),
+      // Peran & nomor rekening sengaja nggak ditanya (keputusan owner): dikosongkan.
+      p_wallets: data.map((w) => ({ name: w.name, role: '', last4: '', opening_balance: w.openingBalance })),
     })
     if (error) throw new Error(error.message)
   })

@@ -21,7 +21,7 @@ export type ParsedReceipt = {
   occurredAt: string | null // ISO dengan offset +07:00
   ref: string | null
   appCategory: string | null
-  transfer?: { toLast4: string | null; fee: number }
+  transfer?: { toLast4: string | null; toBank: string | null; fee: number }
   confidence: 'high' | 'low'
 }
 

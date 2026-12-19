@@ -197,7 +197,7 @@ export function BudgetStep({ state }: { state: SetupState }) {
                   <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-semibold">
                     <span className="truncate">{row.name}</span>
                     {row.kind === 'fixed' && <span className="text-xs font-semibold text-muted-foreground">TETAP</span>}
-                    {row.isSystem && <span className="text-xs font-semibold text-muted-foreground">SISTEM</span>}
+                    {row.isSystem && <span className="text-xs font-medium text-muted-foreground">· fee transfer masuk sini</span>}
                   </span>
                 )}
                 <RupiahInput
@@ -236,7 +236,7 @@ export function BudgetStep({ state }: { state: SetupState }) {
             + Tambah pos
           </button>
           <p className="text-xs leading-normal text-muted-foreground">
-            Biaya admin dipakai buat fee transfer, jadi nggak bisa dihapus. Nominal bisa diubah tiap siklus di Anggaran.
+            “Lainnya” nampung fee transfer dan pengeluaran kecil lain, jadi nggak bisa dihapus. Nominal bisa diubah tiap siklus di Anggaran.
           </p>
         </SetupShell>
       </form>
