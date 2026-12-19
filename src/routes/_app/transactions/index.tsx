@@ -14,7 +14,7 @@ export const Route = createFileRoute('/_app/transactions/')({
   loader: ({ context, deps }) =>
     Promise.all([
       context.queryClient.ensureQueryData(moneySummaryQueryOptions(context.cycle.id)),
-      context.queryClient.ensureQueryData(transactionsQueryOptions(deps)),
+      context.queryClient.ensureInfiniteQueryData(transactionsQueryOptions(deps)),
     ]),
   pendingComponent: PageSkeleton,
   component: TransactionsPage,

@@ -2,29 +2,62 @@ import { createServerFn } from '@tanstack/react-start'
 import { getSupabaseServerClient } from '@/integrations/supabase/server'
 import type { TransactionListItem } from '../types'
 
-/** Batas MVP: 300 transaksi terbaru sudah lebih dari cukup buat beberapa siklus. */
-const LIST_LIMIT = 300
+/** Satu halaman infinite scroll. */
+export const TRANSACTIONS_PAGE_SIZE = 30
 
-/** Daftar transaksi terbaru, opsional difilter satu rekening (asal/tujuan transfer ikut). */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 export type TransactionFilter = { walletId: string | null; type: 'expense' | 'income' | null }
 
+/** Posisi baris terakhir halaman sebelumnya (keyset: occurred_at desc, id desc). */
+export type TransactionCursor = { occurredAt: string; id: string }
+
+export type TransactionPage = { items: TransactionListItem[]; nextCursor: TransactionCursor | null }
+
+type PageInput = TransactionFilter & { cursor: TransactionCursor | null }
+
+function toCursor(value: unknown): TransactionCursor | null {
+  if (!value || typeof value !== 'object') return null
+  const { occurredAt, id } = value as Record<string, unknown>
+  if (typeof id !== 'string' || !UUID.test(id) || typeof occurredAt !== 'string' || Number.isNaN(Date.parse(occurredAt))) {
+    return null
+  }
+  return { occurredAt: new Date(occurredAt).toISOString(), id }
+}
+
+/**
+ * Transaksi terbaru per halaman, pakai keyset pagination (bukan offset) supaya stabil walau
+ * ada transaksi baru masuk di tengah scroll. Filter rekening ikut asal/tujuan transfer.
+ */
 export const getTransactions = createServerFn({ method: 'GET' })
   .validator(
-    (input: TransactionFilter): TransactionFilter => ({
-      walletId: typeof input?.walletId === 'string' && input.walletId ? input.walletId : null,
+    (input: PageInput): PageInput => ({
+      // UUID divalidasi karena ikut dirangkai ke string filter PostgREST.
+      walletId: typeof input?.walletId === 'string' && UUID.test(input.walletId) ? input.walletId : null,
       type: input?.type === 'expense' || input?.type === 'income' ? input.type : null,
+      cursor: toCursor(input?.cursor),
     }),
   )
-  .handler(async ({ data: { walletId, type } }): Promise<TransactionListItem[]> => {
+  .handler(async ({ data: { walletId, type, cursor } }): Promise<TransactionPage> => {
     const supabase = getSupabaseServerClient()
     let query = supabase
       .from('transactions')
       .select('id, type, amount, merchant, note, occurred_at, wallet_id, from_wallet_id, to_wallet_id, category_id')
       .order('occurred_at', { ascending: false })
-      .limit(LIST_LIMIT)
+      .order('id', { ascending: false })
+      .limit(TRANSACTIONS_PAGE_SIZE + 1)
     if (type) query = query.eq('type', type)
-    if (walletId) {
-      query = query.or(`wallet_id.eq.${walletId},from_wallet_id.eq.${walletId},to_wallet_id.eq.${walletId}`)
+    const walletCondition = walletId
+      ? `wallet_id.eq.${walletId},from_wallet_id.eq.${walletId},to_wallet_id.eq.${walletId}`
+      : null
+    const cursorCondition = cursor
+      ? `occurred_at.lt.${cursor.occurredAt},and(occurred_at.eq.${cursor.occurredAt},id.lt.${cursor.id})`
+      : null
+    // Dua kondisi OR digabung jadi satu filter bersarang (satu parameter `or`).
+    if (walletCondition && cursorCondition) {
+      query = query.or(`and(or(${walletCondition}),or(${cursorCondition}))`)
+    } else if (walletCondition || cursorCondition) {
+      query = query.or((walletCondition ?? cursorCondition) as string)
     }
     const [transactions, categories, wallets] = await Promise.all([
       query,
@@ -38,7 +71,9 @@ export const getTransactions = createServerFn({ method: 'GET' })
     const categoryName = new Map(categories.data?.map((c) => [c.id, c.name]))
     const walletName = new Map(wallets.data?.map((w) => [w.id, w.name]))
 
-    return (transactions.data ?? []).map((t) => {
+    const rows = transactions.data ?? []
+    const pageRows = rows.slice(0, TRANSACTIONS_PAGE_SIZE)
+    const items = pageRows.map((t): TransactionListItem => {
       const type = t.type === 'income' || t.type === 'transfer' ? t.type : 'expense'
       const category = t.category_id ? (categoryName.get(t.category_id) ?? null) : null
       const walletLabel =
@@ -56,4 +91,9 @@ export const getTransactions = createServerFn({ method: 'GET' })
         occurredAt: t.occurred_at,
       }
     })
+    const last = pageRows[pageRows.length - 1]
+    return {
+      items,
+      nextCursor: rows.length > TRANSACTIONS_PAGE_SIZE && last ? { occurredAt: last.occurred_at, id: last.id } : null,
+    }
   })
