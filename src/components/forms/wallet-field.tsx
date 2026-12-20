@@ -1,35 +1,24 @@
-import { Select } from '@/components/ui/select'
+import type { FieldPath, FieldValues } from 'react-hook-form'
 import type { WalletBalance } from '@/features/transactions/types'
+import { FormSelect } from './form-select'
 
-type WalletFieldProps = {
-  id: string
+type WalletFieldProps<T extends FieldValues> = {
+  name: FieldPath<T>
   label: string
   hint?: string
   wallets: WalletBalance[]
-  value: string
-  onChange: (walletId: string) => void
+  onValueChange?: (walletId: string) => void
 }
 
-/** Baris rekening: selalu `<select>` native (keputusan owner, satu perilaku di semua kondisi). */
-export function WalletField({ id, label, hint, wallets, value, onChange }: WalletFieldProps) {
+/** Baris rekening = `FormSelect` berisi daftar rekening (native, keputusan owner). */
+export function WalletField<T extends FieldValues>({ name, label, hint, wallets, onValueChange }: WalletFieldProps<T>) {
   return (
-    <div className="flex min-h-14 items-center justify-between gap-3 px-4">
-      <label htmlFor={id} className="flex flex-col">
-        <span className="text-sm text-muted-foreground">{label}</span>
-        {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
-      </label>
-      <Select id={id} value={value} onChange={(event) => onChange(event.currentTarget.value)} className="h-10 min-w-28 text-sm">
-        {!value && (
-          <option value="" disabled>
-            Pilih
-          </option>
-        )}
-        {wallets.map((wallet) => (
-          <option key={wallet.id} value={wallet.id}>
-            {wallet.name}
-          </option>
-        ))}
-      </Select>
-    </div>
+    <FormSelect<T>
+      name={name}
+      label={label}
+      hint={hint}
+      onValueChange={onValueChange}
+      options={wallets.map((wallet) => ({ value: wallet.id, label: wallet.name }))}
+    />
   )
 }
