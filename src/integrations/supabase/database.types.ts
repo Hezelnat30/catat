@@ -533,6 +533,7 @@ export type Database = {
           category_id: string | null
           created_at: string
           dedupe_key: string | null
+          direction: string | null
           draft_id: string | null
           fee_transaction_id: string | null
           from_wallet_id: string | null
@@ -554,6 +555,7 @@ export type Database = {
           category_id?: string | null
           created_at?: string
           dedupe_key?: string | null
+          direction?: string | null
           draft_id?: string | null
           fee_transaction_id?: string | null
           from_wallet_id?: string | null
@@ -574,6 +576,7 @@ export type Database = {
           category_id?: string | null
           created_at?: string
           dedupe_key?: string | null
+          direction?: string | null
           draft_id?: string | null
           fee_transaction_id?: string | null
           from_wallet_id?: string | null
@@ -648,6 +651,68 @@ export type Database = {
           },
           {
             foreignKeyName: "transactions_wallet_id_user_id_fkey"
+            columns: ["wallet_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wallets"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      wallet_reconciliations: {
+        Row: {
+          actual_balance: number
+          app_balance: number
+          created_at: string
+          diff: number
+          id: string
+          resolution: string
+          transaction_id: string | null
+          undone_at: string | null
+          user_id: string
+          wallet_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actual_balance: number
+          app_balance: number
+          created_at?: string
+          diff: number
+          id?: string
+          resolution: string
+          transaction_id?: string | null
+          undone_at?: string | null
+          user_id: string
+          wallet_id: string
+        }
+        Update: {
+          actual_balance?: number
+          app_balance?: number
+          created_at?: string
+          diff?: number
+          id?: string
+          resolution?: string
+          transaction_id?: string | null
+          undone_at?: string | null
+          user_id?: string
+          wallet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_reconciliations_transaction_id_user_id_fkey"
+            columns: ["transaction_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "transactions"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "wallet_reconciliations_wallet_id_user_id_fkey"
+            columns: ["wallet_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wallet_balances"
+            referencedColumns: ["wallet_id", "user_id"]
+          },
+          {
+            foreignKeyName: "wallet_reconciliations_wallet_id_user_id_fkey"
             columns: ["wallet_id", "user_id"]
             isOneToOne: false
             referencedRelation: "wallets"
@@ -882,6 +947,22 @@ export type Database = {
         }
       }
       jkt_date: { Args: { ts: string }; Returns: string }
+      reconcile_wallet: {
+        Args: {
+          p_actual_balance: number
+          p_category_id: string
+          p_expected_app_balance: number
+          p_note: string
+          p_occurred_at: string
+          p_resolution: string
+          p_wallet_id: string
+        }
+        Returns: {
+          diff: number
+          reconciliation_id: string
+          transaction_id: string
+        }[]
+      }
       rotate_connect_token: {
         Args: { p_token_hash: string; p_token_hint: string; p_user_id: string }
         Returns: string
@@ -928,11 +1009,19 @@ export type Database = {
         Returns: undefined
       }
       set_next_payday: { Args: { p_pay_date: string }; Returns: undefined }
+      set_opening_balance: {
+        Args: { p_amount: number; p_wallet_id: string }
+        Returns: undefined
+      }
       setup_save_payday: {
         Args: { p_day: number; p_rule: string; p_salary_wallet_id: string }
         Returns: undefined
       }
       setup_save_wallets: { Args: { p_wallets: Json }; Returns: undefined }
+      undo_reconciliation: {
+        Args: { p_reconciliation_id: string }
+        Returns: undefined
+      }
       undo_save_draft: { Args: { p_draft_id: string }; Returns: undefined }
     }
     Enums: {
