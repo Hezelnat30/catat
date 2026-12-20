@@ -241,7 +241,7 @@ export function BudgetStep({ state }: { state: SetupState }) {
                     className="h-9 w-28 border-0 bg-transparent px-0"
                   />
                 ) : (
-                  <span className="w-28 text-right text-sm font-semibold tabular-nums">{formatRupiah(row.amount)}</span>
+                  <span className="w-28 text-right text-base font-bold tabular-nums">{formatRupiah(row.amount)}</span>
                 )}
                 <button
                     type="button"

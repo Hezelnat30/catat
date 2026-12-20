@@ -1,11 +1,11 @@
-import { useMutation } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
-import { type ChangeEvent, type FormEvent, useState } from 'react'
 import { RupiahInput } from '@/components/common/forms'
 import { Select } from '@/components/ui/select'
 import { icons } from '@/constants/icons'
 import { useMasterData } from '@/features/master-data'
 import { parseRupiahInput } from '@/lib/money'
+import { useMutation } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
+import { type ChangeEvent, type FormEvent, useState } from 'react'
 import { DEFAULT_BANK_CODES, DEFAULT_SAVINGS_NAME, SETUP_PATHS } from '../constants'
 import { saveSetupWallets, type WalletInput } from '../server/save-setup'
 import type { SetupWallet } from '../types'
@@ -160,15 +160,7 @@ export function WalletsStep({ wallets, receiptBanks }: WalletsStepProps) {
               ))}
             </ul>
           )}
-          <button
-            type="button"
-            onClick={() =>
-              setSavings((current) => [...current, { key: `new-${Date.now()}`, name: current.length ? '' : DEFAULT_SAVINGS_NAME, balance: 0 }])
-            }
-            className="h-11 cursor-pointer rounded-xl border border-dashed border-input text-sm font-bold text-primary"
-          >
-            + Tambah tabungan
-          </button>
+
         </section>
 
         {receiptBanks.length > 0 && (
