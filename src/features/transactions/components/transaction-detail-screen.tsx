@@ -8,7 +8,7 @@ import { showToast } from '@/components/ui/toast'
 import { icons } from '@/constants/icons'
 import { moneySummaryQueryOptions } from '@/features/cycle/queries'
 import { formatJakartaShort } from '@/lib/date'
-import { formatRupiah, formatSignedRupiah } from '@/lib/money'
+import { formatRupiah, formatRupiahInput, formatSignedRupiah } from '@/lib/money'
 import { invalidateMoneyQueries } from '@/lib/query'
 import { transactionQueryOptions } from '../queries'
 import { deleteTransaction, updateTransaction } from '../server/mutations'
@@ -19,7 +19,6 @@ const MemoryIcon = icons.merchantMemory
 const NextIcon = icons.next
 
 const TYPE_LABEL = { expense: 'Pengeluaran', income: 'Pemasukan', transfer: 'Transfer', adjustment: 'Penyesuaian saldo' } as const
-const SOURCE_APP_LABEL: Record<string, string> = { mybca: 'myBCA', blu: 'blu' }
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -118,13 +117,16 @@ function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySumm
   const [categoryId, setCategoryId] = useState(tx.categoryId)
   const [walletId, setWalletId] = useState(tx.walletId ?? '')
   const [occurredAt, setOccurredAt] = useState(tx.occurredAt)
+  const [amountDigits, setAmountDigits] = useState(String(tx.amount))
+  const amount = Number(amountDigits || 0)
 
   const walletName = (id: string | null) => summary.wallets.find((w) => w.id === id)?.name ?? '?'
   const editable = tx.type !== 'transfer'
-  const dirty = categoryId !== tx.categoryId || walletId !== (tx.walletId ?? '') || occurredAt !== tx.occurredAt
+  const dirty =
+    amount !== tx.amount || categoryId !== tx.categoryId || walletId !== (tx.walletId ?? '') || occurredAt !== tx.occurredAt
 
   const update = useMutation({
-    mutationFn: () => updateTransaction({ data: { id: tx.id, categoryId, walletId, occurredAt } }),
+    mutationFn: () => updateTransaction({ data: { id: tx.id, amount, categoryId, walletId, occurredAt } }),
     onSuccess: async () => {
       await invalidateMoneyQueries(queryClient)
       showToast({ title: 'Perubahan tersimpan' })
@@ -146,7 +148,9 @@ function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySumm
 
       <header className="flex flex-col gap-1">
         <h1 className="text-xl font-bold">{tx.merchant ?? tx.note ?? TYPE_LABEL[tx.type]}</h1>
-        <p className="text-4xl font-extrabold tracking-display tabular-nums">{formatSignedRupiah(tx.amount, tx.type)}</p>
+        <p className="text-4xl font-extrabold tracking-display tabular-nums">
+          {formatSignedRupiah(editable ? amount : tx.amount, tx.type)}
+        </p>
         <p className="text-sm text-muted-foreground">{TYPE_LABEL[tx.type]}</p>
       </header>
 
@@ -159,6 +163,19 @@ function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySumm
           </>
         ) : editable ? (
           <>
+            <label className="flex min-h-14 items-center justify-between gap-3 px-4">
+              <span className="text-sm text-muted-foreground">Nominal</span>
+              <span className="flex items-center gap-1">
+                <span className="text-base font-semibold text-muted-foreground">Rp</span>
+                <input
+                  value={formatRupiahInput(amount)}
+                  onChange={(event) => setAmountDigits(event.currentTarget.value.replace(/\D/g, '').slice(0, 12))}
+                  inputMode="numeric"
+                  aria-label="Nominal"
+                  className="w-36 bg-transparent text-right text-base font-bold tabular-nums outline-none"
+                />
+              </span>
+            </label>
             {tx.type === 'expense' && (
               <CategoryField label="Pos" options={summary.spend.filter(isSpendingCategory)} value={categoryId} onChange={setCategoryId} />
             )}
@@ -179,16 +196,6 @@ function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySumm
           </>
         )}
       </div>
-
-      <section aria-label="Sumber" className="flex flex-col gap-1 rounded-[14px] border border-border bg-surface px-4 py-3">
-        <p className="text-sm">
-          {tx.source === 'shortcut'
-            ? `Dicatat lewat Back Tap${tx.capturedAt ? ` · ${formatJakartaShort(tx.capturedAt)}` : ''}`
-            : 'Dicatat manual'}
-          {tx.sourceApp && SOURCE_APP_LABEL[tx.sourceApp] ? ` · struk ${SOURCE_APP_LABEL[tx.sourceApp]}` : ''}
-        </p>
-        {tx.ref && <p className="text-sm text-muted-foreground">No. referensi {tx.ref}</p>}
-      </section>
 
       {tx.merchantRule && (
         <section aria-label="Ingatan merchant" className="flex items-start gap-3 rounded-[14px] bg-primary-subtle px-4 py-3">
@@ -219,7 +226,7 @@ function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySumm
         {editable && (
           <Button
             size="lg"
-            disabled={!dirty || update.isPending}
+            disabled={!dirty || amount <= 0 || update.isPending}
             onClick={() => update.mutate()}
             className="h-12 flex-[2] text-base font-bold"
           >

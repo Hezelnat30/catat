@@ -91,15 +91,17 @@ export const createManualTransfer = createServerFn({ method: 'POST' })
 
 export type UpdateTransactionInput = {
   id: string
+  amount: number
   categoryId: string | null
   walletId: string
   occurredAt: string
 }
 
-/** Ubah pos/rekening/waktu pengeluaran atau pemasukan (satu baris). Transfer diubah di F6. */
+/** Ubah nominal/pos/rekening/waktu pengeluaran atau pemasukan (satu baris). */
 export const updateTransaction = createServerFn({ method: 'POST' })
   .validator((input: UpdateTransactionInput): UpdateTransactionInput => ({
     id: assertId(input.id, 'Transaksi'),
+    amount: assertAmount(input.amount),
     categoryId: input.categoryId === null ? null : assertId(input.categoryId, 'Pos'),
     walletId: assertId(input.walletId, 'Rekening'),
     occurredAt: assertIso(input.occurredAt),
@@ -113,6 +115,7 @@ export const updateTransaction = createServerFn({ method: 'POST' })
     const { error } = await supabase
       .from('transactions')
       .update({
+        amount: data.amount,
         category_id: tx.type === 'expense' ? data.categoryId : null,
         wallet_id: data.walletId,
         occurred_at: data.occurredAt,

@@ -7,6 +7,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Segmented } from '@/components/ui/segmented'
 import { Sheet } from '@/components/ui/sheet'
 import { showToast } from '@/components/ui/toast'
+import { icons } from '@/constants/icons'
 import { moneySummaryQueryOptions } from '@/features/cycle/queries'
 import type { MoneySummary, ReviewData } from '@/features/transactions/types'
 import { formatRupiah, formatRupiahInput, parseRupiahInput } from '@/lib/money'
@@ -15,12 +16,51 @@ import { reviewQueryOptions } from '../queries'
 import { discardDraft, saveDraft, saveTransferDraft, undoSaveDraft } from '../server/mutations'
 
 const SOURCE_APP_LABEL: Record<string, string> = { mybca: 'myBCA', blu: 'blu' }
+const PrevIcon = icons.back
+const NextIcon = icons.next
+
+/**
+ * Pindah ke draft pending sebelum/sesudahnya tanpa harus simpan/buang dulu. `replace` biar
+ * tombol Back browser tetap balik ke Beranda, bukan muter di antara draft.
+ */
+function DraftPager({ pendingIds, position }: { pendingIds: string[]; position: number }) {
+  const prevId = position > 0 ? pendingIds[position - 1] : undefined
+  const nextId = position >= 0 ? pendingIds[position + 1] : undefined
+  const buttonClass = 'flex size-11 items-center justify-center rounded-full bg-muted'
+  const disabledClass = 'flex size-11 items-center justify-center rounded-full text-disabled-foreground'
+
+  return (
+    <nav aria-label="Pindah draft" className="flex items-center gap-1">
+      {prevId ? (
+        <Link to="/draft/$draftId" params={{ draftId: prevId }} replace preload="intent" aria-label="Draft sebelumnya" className={buttonClass}>
+          <PrevIcon size={20} aria-hidden />
+        </Link>
+      ) : (
+        <span aria-hidden className={disabledClass}>
+          <PrevIcon size={20} />
+        </span>
+      )}
+      <span className="min-w-14 text-center text-sm font-semibold text-muted-foreground tabular-nums">
+        {position + 1} dari {pendingIds.length}
+      </span>
+      {nextId ? (
+        <Link to="/draft/$draftId" params={{ draftId: nextId }} replace preload="intent" aria-label="Draft berikutnya" className={buttonClass}>
+          <NextIcon size={20} aria-hidden />
+        </Link>
+      ) : (
+        <span aria-hidden className={disabledClass}>
+          <NextIcon size={20} />
+        </span>
+      )}
+    </nav>
+  )
+}
 
 type Mode = 'expense' | 'transfer'
 
 /**
- * Review draft (PRD bagian 3.4–3.6). Simpan/Buang = drawer turun ke Beranda; draft berikutnya
- * dibuka user sendiri dari banner. Angka diambil ulang setelah drawer tertutup, supaya isi drawer
+ * Review draft (PRD bagian 3.4–3.6). Simpan/Buang = drawer turun ke Beranda. Draft lain bisa
+ * dibuka langsung lewat tombol ‹ › di header tanpa harus memproses draft ini dulu. Angka diambil ulang setelah drawer tertutup, supaya isi drawer
  * nggak berganti jadi "udah diproses" di tengah animasi.
  */
 export function ReviewScreen({ draftId, cycleId }: { draftId: string; cycleId: string }) {
@@ -136,13 +176,9 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
       label="Cek draft"
       onClose={onClose}
       header={
-        <div className="flex items-baseline gap-2">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="text-xl font-extrabold">Cek draft</h2>
-          {position >= 0 && review.pendingIds.length > 1 && (
-            <span className="text-sm text-muted-foreground">
-              {position + 1} dari {review.pendingIds.length}
-            </span>
-          )}
+          {position >= 0 && review.pendingIds.length > 1 && <DraftPager pendingIds={review.pendingIds} position={position} />}
         </div>
       }
     >
