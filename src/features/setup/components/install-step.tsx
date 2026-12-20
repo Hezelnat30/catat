@@ -113,7 +113,7 @@ export function InstallStep() {
         description="Mulai sekarang buka Catat dari ikonnya aja. Berikutnya kita isi beberapa data awal, sekitar 3 menit."
         footer={
           <>
-            <SignOutButton label="Kembali ke login" />
+            <SignOutButton label="Kembali ke login" variant="outline" />
             <SetupPrimaryButton type="button" onClick={goNext}>
               Mulai setup
             </SetupPrimaryButton>
@@ -135,7 +135,7 @@ export function InstallStep() {
       description={guide.description}
       footer={
         <>
-          <SignOutButton label="Kembali ke login" />
+          <SignOutButton label="Kembali ke login" variant="outline" />
           <button
             type="button"
             onClick={goNext}
