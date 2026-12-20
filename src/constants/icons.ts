@@ -20,6 +20,7 @@ import {
   IconMoodSmile,
   IconPigMoney,
   IconReceipt,
+  IconScale,
   IconInfoCircle,
   IconList,
   IconLogout,
@@ -46,6 +47,8 @@ export const icons = {
   exportCsv: IconDownload,
   signOut: IconLogout,
   transfer: IconArrowRight,
+  /** Cocokkan saldo. */
+  reconcile: IconScale,
   search: IconSearch,
   backspace: IconBackspace,
   close: IconX,

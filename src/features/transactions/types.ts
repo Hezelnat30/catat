@@ -31,11 +31,15 @@ export type MoneySummary = {
   dailySpend: { date: string; amount: number }[]
 }
 
-export type TransactionType = 'expense' | 'income' | 'transfer'
+export type TransactionType = 'expense' | 'income' | 'transfer' | 'adjustment'
+
+/** Arah `adjustment` (Cocokkan saldo): `in` = saldo ditambah, `out` = dikurangi. Selain adjustment = null. */
+export type AdjustmentDirection = 'in' | 'out' | null
 
 export type TransactionListItem = {
   id: string
   type: TransactionType
+  direction: AdjustmentDirection
   amount: number
   title: string
   categoryName: string | null
@@ -46,6 +50,7 @@ export type TransactionListItem = {
 export type TransactionDetail = {
   id: string
   type: TransactionType
+  direction: AdjustmentDirection
   amount: number
   merchant: string | null
   note: string | null

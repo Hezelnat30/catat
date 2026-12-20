@@ -3,7 +3,7 @@ import { PageSkeleton } from '@/components/common'
 import { transactionsQueryOptions } from '@/features/transactions'
 import { WalletDetailScreen, walletDetailQueryOptions } from '@/features/wallets'
 
-export const Route = createFileRoute('/_app/wallets/$walletId')({
+export const Route = createFileRoute('/_app/wallets/$walletId/')({
   loader: ({ context, params }) =>
     Promise.all([
       context.queryClient.ensureQueryData(walletDetailQueryOptions(params.walletId, context.cycle.id)),

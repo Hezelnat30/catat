@@ -58,11 +58,11 @@ export function TransactionFeed({ filter, emptyTitle, emptyText }: { filter: Tra
                     <span
                       className={cn(
                         'shrink-0 text-base font-bold tabular-nums',
-                        item.type === 'transfer' && 'text-muted-foreground',
+                        (item.type === 'transfer' || item.type === 'adjustment') && 'text-muted-foreground',
                         item.type === 'income' && 'text-success',
                       )}
                     >
-                      {formatSignedRupiah(item.amount, item.type)}
+                      {formatSignedRupiah(item.amount, item.type, item.direction)}
                     </span>
                   </Link>
                 </li>

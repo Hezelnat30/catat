@@ -3,6 +3,7 @@ import { toMerchantKey } from '@/features/capture/parsers'
 import { getSupabaseServerClient } from '@/integrations/supabase/server'
 import { assertId } from '@/lib/validate'
 import type { TransactionDetail } from '../types'
+import { toTransactionType } from './to-transaction-type'
 
 export const getTransaction = createServerFn({ method: 'GET' })
   .validator((id: string) => assertId(id, 'Transaksi'))
@@ -11,7 +12,7 @@ export const getTransaction = createServerFn({ method: 'GET' })
     const { data: tx, error } = await supabase
       .from('transactions')
       .select(
-        'id, type, amount, merchant, note, category_id, wallet_id, from_wallet_id, to_wallet_id, occurred_at, source, source_app, ref, draft_id',
+        'id, type, direction, amount, merchant, note, category_id, wallet_id, from_wallet_id, to_wallet_id, occurred_at, source, source_app, ref, draft_id',
       )
       .eq('id', id)
       .maybeSingle()
@@ -37,7 +38,7 @@ export const getTransaction = createServerFn({ method: 'GET' })
 
     return {
       id: tx.id,
-      type: tx.type === 'income' || tx.type === 'transfer' ? tx.type : 'expense',
+      ...toTransactionType(tx.type, tx.direction),
       amount: tx.amount,
       merchant: tx.merchant,
       note: tx.note,

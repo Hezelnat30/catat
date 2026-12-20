@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getSupabaseServerClient } from '@/integrations/supabase/server'
 import type { TransactionListItem } from '../types'
+import { toTransactionType } from './to-transaction-type'
 
 /** Satu halaman infinite scroll. */
 export const TRANSACTIONS_PAGE_SIZE = 30
@@ -42,7 +43,7 @@ export const getTransactions = createServerFn({ method: 'GET' })
     const supabase = getSupabaseServerClient()
     let query = supabase
       .from('transactions')
-      .select('id, type, amount, merchant, note, occurred_at, wallet_id, from_wallet_id, to_wallet_id, category_id')
+      .select('id, type, direction, amount, merchant, note, occurred_at, wallet_id, from_wallet_id, to_wallet_id, category_id')
       .order('occurred_at', { ascending: false })
       .order('id', { ascending: false })
       .limit(TRANSACTIONS_PAGE_SIZE + 1)
@@ -74,16 +75,29 @@ export const getTransactions = createServerFn({ method: 'GET' })
     const rows = transactions.data ?? []
     const pageRows = rows.slice(0, TRANSACTIONS_PAGE_SIZE)
     const items = pageRows.map((t): TransactionListItem => {
-      const type = t.type === 'income' || t.type === 'transfer' ? t.type : 'expense'
+      const { type, direction } = toTransactionType(t.type, t.direction)
       const category = t.category_id ? (categoryName.get(t.category_id) ?? null) : null
       const walletLabel =
         type === 'transfer'
           ? `${walletName.get(t.from_wallet_id ?? '') ?? '?'} → ${walletName.get(t.to_wallet_id ?? '') ?? '?'}`
           : (walletName.get(t.wallet_id ?? '') ?? '?')
+      if (type === 'adjustment') {
+        return {
+          id: t.id,
+          type,
+          direction,
+          amount: t.amount,
+          title: 'Penyesuaian saldo',
+          categoryName: 'Nggak masuk anggaran',
+          walletLabel,
+          occurredAt: t.occurred_at,
+        }
+      }
       const fallbackTitle = type === 'transfer' ? 'Transfer' : type === 'income' ? 'Pemasukan' : (category ?? 'Pengeluaran')
       return {
         id: t.id,
         type,
+        direction,
         amount: t.amount,
         title: t.merchant ?? t.note ?? fallbackTitle,
         categoryName: type === 'transfer' ? 'Transfer' : type === 'income' ? 'Pemasukan' : category,

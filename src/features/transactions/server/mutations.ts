@@ -108,7 +108,8 @@ export const updateTransaction = createServerFn({ method: 'POST' })
     const supabase = getSupabaseServerClient()
     const { data: tx, error: readError } = await supabase.from('transactions').select('type').eq('id', data.id).maybeSingle()
     if (readError) throw new Error(readError.message)
-    if (!tx || tx.type === 'transfer') throw new Error('Transaksi ini nggak bisa diubah di sini')
+    // Transfer punya alur sendiri; penyesuaian saldo memang nggak bisa diedit (cuma dihapus).
+    if (!tx || tx.type === 'transfer' || tx.type === 'adjustment') throw new Error('Transaksi ini nggak bisa diubah di sini')
     const { error } = await supabase
       .from('transactions')
       .update({

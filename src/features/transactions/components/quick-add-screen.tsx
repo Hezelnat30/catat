@@ -21,18 +21,23 @@ type Kind = 'expense' | 'income' | 'transfer'
 const FEE_CATEGORY_KEY = 'catat:fee-category'
 
 /** Tambah manual (PRD bagian 9.3): langsung jadi transaksi, tanpa draft. Pindah = transfer antar rekening sendiri. */
-export function QuickAddScreen({ cycleId }: { cycleId: string }) {
+type Prefill = { kind?: 'transfer'; to?: string; amount?: number }
+
+export function QuickAddScreen({ cycleId, prefill = {} }: { cycleId: string; prefill?: Prefill }) {
   const { data: summary } = useSuspenseQuery(moneySummaryQueryOptions(cycleId))
+  // Prefill Pindah (dari Cocokkan saldo): rekening tujuan terisi, asal = rekening lain pertama.
+  const prefillTo = prefill.to && summary.wallets.some((w) => w.id === prefill.to) ? prefill.to : undefined
+  const prefillFrom = prefillTo ? summary.wallets.find((w) => w.id !== prefillTo)?.id : undefined
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const router = useRouter()
   const canGoBack = useCanGoBack()
 
-  const [kind, setKind] = useState<Kind>('expense')
-  const [digits, setDigits] = useState('')
+  const [kind, setKind] = useState<Kind>(prefill.kind === 'transfer' && summary.wallets.length > 1 ? 'transfer' : 'expense')
+  const [digits, setDigits] = useState(prefill.amount ? String(prefill.amount) : '')
   const [categoryId, setCategoryId] = useState<string | null>(null)
-  const [walletId, setWalletId] = useState(summary.wallets[0]?.id ?? '')
-  const [toWalletId, setToWalletId] = useState(summary.wallets[1]?.id ?? '')
+  const [walletId, setWalletId] = useState(prefillFrom ?? summary.wallets[0]?.id ?? '')
+  const [toWalletId, setToWalletId] = useState(prefillTo ?? summary.wallets[1]?.id ?? '')
   const [occurredAt, setOccurredAt] = useState(() => new Date().toISOString())
   const [note, setNote] = useState('')
   const [savingCategoryId, setSavingCategoryId] = useState<string | null>(null)
