@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
-import { CategoryField, FormDate, FormInput } from '@/components/forms'
+import { CategoryField, FormDate, FormInput } from '@/components/common/forms'
 import { Button } from '@/components/ui/button'
 import { icons } from '@/constants/icons'
 import { moneySummaryQueryOptions } from '@/features/cycle/queries'
@@ -84,7 +84,7 @@ export function ReconcileFormScreen({ walletId, cycleId, kind, actual }: Props) 
           className="flex flex-col divide-y divide-border rounded-[14px] border border-border bg-surface"
         >
           {isExpense && (
-            <CategoryField<ReconcileFormValues>
+            <CategoryField
               name="categoryId"
               label="Pos"
               hint="Wajib, biar masuk anggaran"
@@ -98,8 +98,8 @@ export function ReconcileFormScreen({ walletId, cycleId, kind, actual }: Props) 
             </span>
             <span className="text-base font-bold">{wallet.name}</span>
           </div>
-          <FormDate<ReconcileFormValues> name="occurredAt" label="Tanggal" />
-          <FormInput<ReconcileFormValues> name="note" label="Catatan" placeholder="Opsional" maxLength={120} enterKeyHint="done" />
+          <FormDate name="occurredAt" label="Tanggal" />
+          <FormInput name="note" label="Catatan" placeholder="Opsional" maxLength={120} enterKeyHint="done" />
         </form>
       </FormProvider>
 

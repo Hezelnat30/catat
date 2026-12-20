@@ -1,16 +1,16 @@
 import { useId, useState } from 'react'
-import { Controller, type FieldPath, type FieldValues, useFormContext } from 'react-hook-form'
+import { Controller, useFormContext } from 'react-hook-form'
 import { Calendar } from '@/components/ui/calendar'
+import { Field, FieldGroup, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { icons } from '@/constants/icons'
 import { formatRelativeDate, isoDateToLocalDate, localDateToIsoDate, toJakartaDate, withJakartaDate } from '@/lib/date'
-import { FormRow } from './form-row'
 
 const CalendarIcon = icons.payday
 
-type FormDateProps<T extends FieldValues> = {
+type FormDateProps = {
   /** Field berisi ISO lengkap (timestamptz). Yang dipilih cuma tanggalnya; jam aslinya dipertahankan. */
-  name: FieldPath<T>
+  name: string
   label: string
   hint?: string
   /** Default: tanggal setelah hari ini nggak bisa dipilih. */
@@ -21,10 +21,13 @@ type FormDateProps<T extends FieldValues> = {
  * Baris tanggal (tanpa jam), terhubung ke `useForm` lewat `useFormContext`: tombol
  * "Hari ini ⌄" yang membuka kalender di popover. Tanggal dihitung di zona Jakarta (batas siklus).
  */
-export function FormDate<T extends FieldValues>({ name, label, hint, allowFuture = false }: FormDateProps<T>) {
-  const { control } = useFormContext<T>()
+export function FormDate({ name, label, hint, allowFuture = false }: FormDateProps) {
+  const { control } = useFormContext()
   const [open, setOpen] = useState(false)
-  const labelId = useId()
+  const triggerId = useId()
+  const labelId = `${triggerId}-label`
+  const valueId = `${triggerId}-value`
+  const hintId = `${triggerId}-hint`
   const today = toJakartaDate()
 
   return (
@@ -36,7 +39,13 @@ export function FormDate<T extends FieldValues>({ name, label, hint, allowFuture
         const selectedDate = toJakartaDate(new Date(value))
         const selected = isoDateToLocalDate(selectedDate)
         return (
-          <FormRow labelId={labelId} label={label} hint={hint}>
+          <Field orientation="horizontal">
+            <FieldGroup>
+              <FieldLabel id={labelId} htmlFor={triggerId}>
+                {label}
+              </FieldLabel>
+              {hint && <FieldDescription id={hintId}>{hint}</FieldDescription>}
+            </FieldGroup>
             <Popover
               open={open}
               onOpenChange={(next) => {
@@ -45,11 +54,14 @@ export function FormDate<T extends FieldValues>({ name, label, hint, allowFuture
               }}
             >
               <PopoverTrigger
+                id={triggerId}
                 ref={field.ref}
-                aria-labelledby={`${labelId} ${labelId}-value`}
+                // Nama tombol = label + tanggal terpilih, mis. "Tanggal Hari ini".
+                aria-labelledby={`${labelId} ${valueId}`}
+                aria-describedby={hint ? hintId : undefined}
                 className="flex h-11 cursor-pointer items-center gap-2 rounded-md px-1 text-base font-bold outline-none focus-visible:ring-3 focus-visible:ring-primary/40"
               >
-                <span id={`${labelId}-value`}>{formatRelativeDate(selectedDate, today)}</span>
+                <span id={valueId}>{formatRelativeDate(selectedDate, today)}</span>
                 <CalendarIcon size={18} aria-hidden className="text-muted-foreground" />
               </PopoverTrigger>
               <PopoverContent aria-label={`Pilih ${label.toLowerCase()}`}>
@@ -68,7 +80,7 @@ export function FormDate<T extends FieldValues>({ name, label, hint, allowFuture
                 />
               </PopoverContent>
             </Popover>
-          </FormRow>
+          </Field>
         )
       }}
     />

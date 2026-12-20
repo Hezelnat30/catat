@@ -2,7 +2,7 @@ import { isSpendingCategory } from '@/lib/budget'
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Controller, FormProvider, useForm, useWatch } from 'react-hook-form'
-import { CategoryField, FormDate, FormInput, WalletField } from '@/components/forms'
+import { CategoryField, FormDate, FormInput, WalletField } from '@/components/common/forms'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Segmented } from '@/components/ui/segmented'
 import { Sheet } from '@/components/ui/sheet'
@@ -249,20 +249,20 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
             <div className="flex flex-col divide-y divide-border rounded-[14px] border border-border bg-surface">
               {mode === 'expense' ? (
                 <>
-                  <FormInput<ReviewValues>
+                  <FormInput
                     name="merchant"
                     label="Merchant"
                     placeholder="Nama tempat"
                     maxLength={120}
                     enterKeyHint="done"
                   />
-                  <CategoryField<ReviewValues>
+                  <CategoryField
                     name="categoryId"
                     label="Pos"
                     hint={draft.suggestedCategoryId && categoryId === draft.suggestedCategoryId ? 'saran dari nama merchant' : undefined}
                     options={summary.spend.filter(isSpendingCategory)}
                   />
-                  <WalletField<ReviewValues>
+                  <WalletField
                     name="walletId"
                     label="Dari"
                     hint={sourceLabel && walletId === draft.suggestedWalletId ? `kebaca dari struk ${sourceLabel}` : undefined}
@@ -271,7 +271,7 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
                 </>
               ) : (
                 <>
-                  <WalletField<ReviewValues>
+                  <WalletField
                     name="walletId"
                     label="Dari"
                     hint={sourceLabel && walletId === draft.suggestedWalletId ? `kebaca dari struk ${sourceLabel}` : undefined}
@@ -281,10 +281,10 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
                       if (id === getValues('toWalletId')) setValue('toWalletId', '')
                     }}
                   />
-                  <WalletField<ReviewValues> name="toWalletId" label="Ke" wallets={summary.wallets.filter((w) => w.id !== walletId)} />
+                  <WalletField name="toWalletId" label="Ke" wallets={summary.wallets.filter((w) => w.id !== walletId)} />
                 </>
               )}
-              <FormDate<ReviewValues>
+              <FormDate
                 name="occurredAt"
                 label="Tanggal"
                 hint={parsed?.occurredAt ? 'dari struk' : 'tanggal struk masuk'}
