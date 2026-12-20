@@ -71,7 +71,6 @@ export type TransactionDetail = {
 export type ReviewData = {
   draft: {
     id: string
-    rawText: string
     parseStatus: 'ok' | 'partial' | 'failed'
     parsed: ParsedReceipt | null
     suggestedCategoryId: string | null

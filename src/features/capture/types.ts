@@ -1,9 +1,7 @@
-/** Bentuk respon /api/capture, sukses maupun error, supaya Shortcut selalu bisa tampilkan notif. */
-export type CaptureResponseBody = {
-  status: 'draft' | 'duplicate' | 'needs_review' | 'error'
-  title: string
-  body: string
-}
+import type { ApiResponse } from '@/types/api'
+
+/** Respon /api/capture supaya Shortcut bisa menampilkan notifikasi. */
+export type CaptureResponseBody = ApiResponse<'draft' | 'duplicate' | 'needs_review' | 'ignored' | 'error'>
 
 export type CaptureRequest = {
   text: string

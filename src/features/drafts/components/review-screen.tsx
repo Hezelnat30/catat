@@ -319,13 +319,6 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
               </label>
             )}
 
-            {/* Teks struk cuma muncul kalau parser gagal total: satu-satunya sumber buat isi manual. */}
-            {draft.parseStatus === 'failed' && (
-              <details className="rounded-md border border-border bg-surface px-4 py-3">
-                <summary className="cursor-pointer text-sm font-semibold">Teks struk</summary>
-                <pre className="mt-2 font-sans text-sm whitespace-pre-wrap text-muted-foreground">{draft.rawText}</pre>
-              </details>
-            )}
 
             {amount > 0 && preview.some(Boolean) && (
               <p className="px-1 text-sm text-muted-foreground">Setelah disimpan: {preview.filter(Boolean).join(' · ')}</p>

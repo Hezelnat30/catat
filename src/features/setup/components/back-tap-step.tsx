@@ -10,7 +10,7 @@ const STEPS = [
   'Sentuh',
   'Ketuk Belakang (paling bawah)',
   'Ketuk Dua Kali atau Ketuk Tiga Kali',
-  'Gulir ke bawah sampai bagian Pintasan (Shortcuts)',
+  'Gulir ke Pintasan / Shortcuts',
 ]
 
 /** Langkah 5: panduan statis Back Tap. Web app nggak bisa membuka halaman Pengaturan iPhone. */
@@ -37,7 +37,10 @@ export function BackTapStep() {
     >
       <ol className="m-0 flex list-none flex-col rounded-xl border border-border bg-surface p-0">
         {STEPS.map((step, i) => (
-          <li key={step} className="flex min-h-12 items-center gap-3 border-b border-border px-4 text-base">
+          <li
+            key={step}
+            className={`flex min-h-12 items-center gap-3 border-b border-border px-4 text-base ${i === STEPS.length - 1 ? 'whitespace-nowrap' : ''}`}
+          >
             <span className="w-5 text-xs font-bold text-muted-foreground">{i + 1}</span>
             {step}
           </li>
