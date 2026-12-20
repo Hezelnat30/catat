@@ -39,7 +39,7 @@ export type BudgetTemplateItem = {
  * biaya admin dicatat user sendiri ke pos yang dia mau.
  */
 export const BUDGET_TEMPLATE: BudgetTemplateItem[] = [
-  { name: 'Tempat tinggal', kind: 'fixed', amount: 0, bankCode: 'bca' },
+  { name: 'Kost', kind: 'fixed', amount: 0, bankCode: 'bca' },
   { name: 'Makan', kind: 'flexible', amount: 0, bankCode: 'blu' },
   { name: 'Transportasi', kind: 'flexible', amount: 0, bankCode: 'bca' },
   { name: 'Kuota & internet', kind: 'flexible', amount: 0, bankCode: 'bca' },

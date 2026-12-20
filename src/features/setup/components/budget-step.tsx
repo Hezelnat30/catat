@@ -1,6 +1,3 @@
-import { useMutation } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
-import { type FormEvent, useState } from 'react'
 import { RupiahInput } from '@/components/common/forms'
 import { Select } from '@/components/ui/select'
 import { icons } from '@/constants/icons'
@@ -8,7 +5,10 @@ import type { CategoryKind } from '@/lib/budget'
 import { cn } from '@/lib/cn'
 import { getCycleForDate } from '@/lib/cycle'
 import { formatDayMonth } from '@/lib/date'
-import { parseRupiahInput } from '@/lib/money'
+import { formatRupiah, parseRupiahInput } from '@/lib/money'
+import { useMutation } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
+import { type FocusEvent, type FormEvent, useState } from 'react'
 import { BUDGET_TEMPLATE, SETUP_PATHS } from '../constants'
 import { saveSetupBudgets } from '../server/save-setup'
 import type { SetupBudgetItem, SetupState } from '../types'
@@ -16,7 +16,7 @@ import { FormError, SetupPrimaryButton, SetupShell } from './setup-shell'
 
 const RemoveIcon = icons.close
 
-type Row = SetupBudgetItem & { key: string; isNew: boolean }
+type Row = SetupBudgetItem & { key: string; isNew: boolean; isEditing: boolean }
 
 let rowCounter = 0
 function newKey() {
@@ -30,6 +30,7 @@ function templateRows(state: SetupState): Row[] {
   return BUDGET_TEMPLATE.map((item) => ({
     key: newKey(),
     isNew: false,
+    isEditing: false,
     name: item.name,
     kind: item.kind,
     amount: item.amount,
@@ -47,6 +48,7 @@ function parseSheet(text: string, fallbackWalletId: string | null): Row[] {
     .map(([name, amount]) => ({
       key: newKey(),
       isNew: true,
+      isEditing: false,
       name: name!,
       kind: 'flexible',
       amount: parseRupiahInput(amount ?? ''),
@@ -64,7 +66,7 @@ export function BudgetStep({ state }: { state: SetupState }) {
   const navigate = useNavigate()
   const [rows, setRows] = useState<Row[]>(() =>
     state.budgets.length
-      ? state.budgets.map((b) => ({ ...b, key: newKey(), isNew: false }))
+      ? state.budgets.map((b) => ({ ...b, key: newKey(), isNew: false, isEditing: false }))
       : templateRows(state),
   )
   const [pasteOpen, setPasteOpen] = useState(false)
@@ -81,9 +83,9 @@ export function BudgetStep({ state }: { state: SetupState }) {
     const form = new FormData(event.currentTarget)
     mutation.mutate(
       rows.map((row) => ({
-        name: row.isNew ? String(form.get(`name:${row.key}`) ?? '') : row.name,
-        kind: row.isNew ? toKind(form.get(`kind:${row.key}`)) : row.kind,
-        amount: parseRupiahInput(String(form.get(`amount:${row.key}`) ?? '')),
+        name: row.isEditing ? String(form.get(`name:${row.key}`) ?? '').trim() : row.name,
+        kind: row.isEditing ? toKind(form.get(`kind:${row.key}`)) : row.kind,
+        amount: row.isNew && !row.isEditing ? row.amount : parseRupiahInput(String(form.get(`amount:${row.key}`) ?? '')),
         walletId: row.walletId,
         isSystem: row.isSystem,
       })),
@@ -98,6 +100,35 @@ export function BudgetStep({ state }: { state: SetupState }) {
       setRows(parsed)
       setPasteOpen(false)
     }
+  }
+
+  function handleRowBlur(event: FocusEvent<HTMLLIElement>, row: Row) {
+    if (!row.isEditing) return
+    const rowElement = event.currentTarget
+
+    // Tunda sampai fokus pindah selesai; perpindahan antar field di row yang sama bukan selesai edit.
+    window.setTimeout(() => {
+      if (rowElement.contains(document.activeElement)) return
+      const form = rowElement.closest('form')
+      if (!form) return
+      const values = new FormData(form)
+      const name = String(values.get(`name:${row.key}`) ?? '').trim()
+      if (!name) return
+
+      setRows((current) =>
+        current.map((item) =>
+          item.key === row.key
+            ? {
+                ...item,
+                name,
+                kind: toKind(values.get(`kind:${row.key}`)),
+                amount: parseRupiahInput(String(values.get(`amount:${row.key}`) ?? '')),
+                isEditing: false,
+              }
+            : item,
+        ),
+      )
+    }, 0)
   }
 
   return (
@@ -177,8 +208,12 @@ export function BudgetStep({ state }: { state: SetupState }) {
 
           <ul className="m-0 flex list-none flex-col rounded-xl border border-border bg-surface p-0">
             {rows.map((row) => (
-              <li key={row.key} className="flex min-h-13 items-center gap-2 border-b border-border px-4 py-1.5 last:border-b-0">
-                {row.isNew ? (
+              <li
+                key={row.key}
+                onBlur={(event) => handleRowBlur(event, row)}
+                className="flex min-h-13 items-center gap-2 border-b border-border px-4 py-1.5 last:border-b-0"
+              >
+                {row.isEditing ? (
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <input
                       name={`name:${row.key}`}
@@ -195,22 +230,19 @@ export function BudgetStep({ state }: { state: SetupState }) {
                     </Select>
                   </div>
                 ) : (
-                  <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-semibold">
-                    <span className="truncate">{row.name}</span>
-                    {row.kind !== 'flexible' && (
-                      <span className="shrink-0 rounded-full bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-primary">
-                        {row.kind === 'fixed' ? 'Utama' : 'Tabungan'}
-                      </span>
-                    )}
-                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{row.name}</span>
                 )}
-                <RupiahInput
-                  name={`amount:${row.key}`}
-                  defaultValue={row.amount}
-                  aria-label={`Nominal ${row.name || 'pos baru'}`}
-                  placeholder="0"
-                  className="h-9 w-28 border-0 bg-transparent px-0"
-                />
+                {row.isEditing || !row.isNew ? (
+                  <RupiahInput
+                    name={`amount:${row.key}`}
+                    defaultValue={row.amount}
+                    aria-label={`Nominal ${row.name || 'pos baru'}`}
+                    placeholder="0"
+                    className="h-9 w-28 border-0 bg-transparent px-0"
+                  />
+                ) : (
+                  <span className="w-28 text-right text-sm font-semibold tabular-nums">{formatRupiah(row.amount)}</span>
+                )}
                 <button
                     type="button"
                     aria-label={`Hapus ${row.name || 'pos baru'}`}
@@ -228,7 +260,7 @@ export function BudgetStep({ state }: { state: SetupState }) {
             onClick={() =>
               setRows((current) => [
                 ...current,
-                { key: newKey(), isNew: true, name: '', kind: 'flexible', amount: 0, walletId: fallbackWalletId, isSystem: false },
+                { key: newKey(), isNew: true, isEditing: true, name: '', kind: 'flexible', amount: 0, walletId: fallbackWalletId, isSystem: false },
               ])
             }
             className="flex min-h-11 w-fit cursor-pointer items-center text-sm font-bold"
