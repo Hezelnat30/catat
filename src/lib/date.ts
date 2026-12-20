@@ -122,3 +122,30 @@ export function formatPeriod(startsOn: string, endsOn: string): string {
     ? `${formatDayMonth(startsOn)} – ${formatDayMonth(last)} ${lastYear}`
     : `${formatDayMonth(startsOn)} ${startYear} – ${formatDayMonth(last)} ${lastYear}`
 }
+
+/**
+ * Ganti tanggal (Jakarta) sebuah waktu, jam-menitnya dipertahankan. Dipakai input tanggal
+ * tanpa jam: transaksi baru tetap pakai jam sekarang, transaksi lama tetap jam aslinya,
+ * jadi urutan dalam sehari nggak rusak.
+ */
+export function withJakartaDate(iso: string, isoDate: string): string {
+  const time = toJakartaInputValue(iso).slice(11)
+  return fromJakartaInputValue(`${isoDate}T${time}`)
+}
+
+/** `YYYY-MM-DD` ↔ `Date` lokal tengah malam (buat kalender). Komponen tanggal dibaca apa adanya, tanpa geser zona. */
+export function isoDateToLocalDate(isoDate: string): Date {
+  return new Date(Number(isoDate.slice(0, 4)), Number(isoDate.slice(5, 7)) - 1, Number(isoDate.slice(8, 10)))
+}
+
+export function localDateToIsoDate(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+/** "Hari ini" / "Kemarin" / "Sel, 15 Des" / "Sel, 15 Des 2025" (beda tahun). */
+export function formatRelativeDate(isoDate: string, today: string = toJakartaDate()): string {
+  if (isoDate === today) return 'Hari ini'
+  if (isoDate === addDays(today, -1)) return 'Kemarin'
+  return isoDate.slice(0, 4) === today.slice(0, 4) ? formatWeekdayDayMonth(isoDate) : formatWeekdayDate(isoDate)
+}

@@ -1,14 +1,14 @@
 import { isSpendingCategory } from '@/lib/budget'
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
-import { CategoryField, DateTimeField, WalletField } from '@/components/forms'
+import { FormProvider, useForm, useWatch } from 'react-hook-form'
+import { CategoryField, FormDate, FormInput, WalletField } from '@/components/forms'
 import { Button } from '@/components/ui/button'
 import { showToast } from '@/components/ui/toast'
 import { icons } from '@/constants/icons'
 import { moneySummaryQueryOptions } from '@/features/cycle/queries'
 import { formatJakartaShort } from '@/lib/date'
-import { formatRupiah, formatRupiahInput, formatSignedRupiah } from '@/lib/money'
+import { formatRupiah, formatSignedRupiah } from '@/lib/money'
 import { invalidateMoneyQueries } from '@/lib/query'
 import { transactionQueryOptions } from '../queries'
 import { deleteTransaction, updateTransaction } from '../server/mutations'
@@ -112,22 +112,25 @@ function AdjustmentDetail({ tx, summary }: { tx: TransactionDetail; summary: Mon
   )
 }
 
+type DetailValues = { amount: number; categoryId: string | null; walletId: string; occurredAt: string }
+
 function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySummary }) {
   const queryClient = useQueryClient()
-  const [categoryId, setCategoryId] = useState(tx.categoryId)
-  const [walletId, setWalletId] = useState(tx.walletId ?? '')
-  const [occurredAt, setOccurredAt] = useState(tx.occurredAt)
-  const [amountDigits, setAmountDigits] = useState(String(tx.amount))
-  const amount = Number(amountDigits || 0)
+  const form = useForm<DetailValues>({
+    defaultValues: { amount: tx.amount, categoryId: tx.categoryId, walletId: tx.walletId ?? '', occurredAt: tx.occurredAt },
+  })
+  const { control, handleSubmit, reset, formState } = form
+  const amount = useWatch({ control, name: 'amount' })
 
   const walletName = (id: string | null) => summary.wallets.find((w) => w.id === id)?.name ?? '?'
   const editable = tx.type !== 'transfer'
-  const dirty =
-    amount !== tx.amount || categoryId !== tx.categoryId || walletId !== (tx.walletId ?? '') || occurredAt !== tx.occurredAt
+  const canSave = formState.isDirty && amount > 0
 
   const update = useMutation({
-    mutationFn: () => updateTransaction({ data: { id: tx.id, amount, categoryId, walletId, occurredAt } }),
-    onSuccess: async () => {
+    mutationFn: (values: DetailValues) => updateTransaction({ data: { id: tx.id, ...values } }),
+    onSuccess: async (_, values) => {
+      // Nilai tersimpan jadi patokan baru, tombol Simpan kembali nonaktif.
+      reset(values)
       await invalidateMoneyQueries(queryClient)
       showToast({ title: 'Perubahan tersimpan' })
     },
@@ -149,7 +152,7 @@ function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySumm
       <header className="flex flex-col gap-1">
         <h1 className="text-xl font-bold">{tx.merchant ?? tx.note ?? TYPE_LABEL[tx.type]}</h1>
         <p className="text-4xl font-extrabold tracking-display tabular-nums">
-          {formatSignedRupiah(editable ? amount : tx.amount, tx.type)}
+          {formatSignedRupiah(editable ? amount || 0 : tx.amount, tx.type)}
         </p>
         <p className="text-sm text-muted-foreground">{TYPE_LABEL[tx.type]}</p>
       </header>
@@ -161,39 +164,23 @@ function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySumm
             <Row label="Ke" value={walletName(tx.toWalletId)} />
             <Row label="Waktu" value={formatJakartaShort(tx.occurredAt)} />
           </>
-        ) : editable ? (
-          <>
-            <label className="flex min-h-14 items-center justify-between gap-3 px-4">
-              <span className="text-sm text-muted-foreground">Nominal</span>
-              <span className="flex items-center gap-1">
-                <span className="text-base font-semibold text-muted-foreground">Rp</span>
-                <input
-                  value={formatRupiahInput(amount)}
-                  onChange={(event) => setAmountDigits(event.currentTarget.value.replace(/\D/g, '').slice(0, 12))}
-                  inputMode="numeric"
-                  aria-label="Nominal"
-                  className="w-36 bg-transparent text-right text-base font-bold tabular-nums outline-none"
-                />
-              </span>
-            </label>
-            {tx.type === 'expense' && (
-              <CategoryField label="Pos" options={summary.spend.filter(isSpendingCategory)} value={categoryId} onChange={setCategoryId} />
-            )}
-            <WalletField
-              id="detail-wallet"
-              label={tx.type === 'income' ? 'Ke' : 'Dari'}
-              wallets={summary.wallets}
-              value={walletId}
-              onChange={setWalletId}
-            />
-            <DateTimeField id="detail-time" label="Waktu" value={occurredAt} onChange={setOccurredAt} />
-          </>
         ) : (
-          <>
-            <Row label="Pos" value={summary.spend.find((c) => c.categoryId === tx.categoryId)?.name ?? '?'} />
-            <Row label="Dari" value={walletName(tx.walletId)} />
-            <Row label="Waktu" value={formatJakartaShort(tx.occurredAt)} />
-          </>
+          <FormProvider {...form}>
+            <form
+              id="transaction-detail-form"
+              onSubmit={handleSubmit((values) => {
+                if (canSave && !update.isPending) update.mutate(values)
+              })}
+              className="flex flex-col divide-y divide-border"
+            >
+              <FormInput<DetailValues> name="amount" label="Nominal" rupiah enterKeyHint="done" />
+              {tx.type === 'expense' && (
+                <CategoryField<DetailValues> name="categoryId" label="Pos" options={summary.spend.filter(isSpendingCategory)} />
+              )}
+              <WalletField<DetailValues> name="walletId" label={tx.type === 'income' ? 'Ke' : 'Dari'} wallets={summary.wallets} />
+              <FormDate<DetailValues> name="occurredAt" label="Tanggal" />
+            </form>
+          </FormProvider>
         )}
       </div>
 
@@ -225,9 +212,10 @@ function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySumm
         </Button>
         {editable && (
           <Button
+            type="submit"
+            form="transaction-detail-form"
             size="lg"
-            disabled={!dirty || amount <= 0 || update.isPending}
-            onClick={() => update.mutate()}
+            disabled={!canSave || update.isPending}
             className="h-12 flex-[2] text-base font-bold"
           >
             {update.isPending ? 'Menyimpan…' : 'Simpan perubahan'}

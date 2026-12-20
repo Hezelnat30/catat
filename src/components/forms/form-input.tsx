@@ -1,0 +1,80 @@
+import { type ComponentProps, useId } from 'react'
+import { Controller, type FieldPath, type FieldValues, useFormContext } from 'react-hook-form'
+import { cn } from '@/lib/cn'
+import { formatRupiahInput, parseRupiahInput } from '@/lib/money'
+import { FormRow } from './form-row'
+
+/** Maksimal 12 digit (Rp999.999.999.999), sama dengan Numpad. */
+const MAX_RUPIAH_DIGITS = 12
+
+type FormInputProps<T extends FieldValues> = Omit<
+  ComponentProps<'input'>,
+  'name' | 'value' | 'defaultValue' | 'onChange' | 'onBlur' | 'prefix'
+> & {
+  name: FieldPath<T>
+  label: string
+  hint?: string
+  /** Teks tetap di depan nilai, mis. "Rp". */
+  prefix?: string
+  /** Nilai field berupa angka rupiah (number); tampil "4.200.000", keyboard angka, prefix "Rp". */
+  rupiah?: boolean
+  /** Efek samping setelah nilai berubah (mis. isi field lain). */
+  onValueChange?: (value: string | number) => void
+}
+
+/**
+ * Baris input di kartu form, terhubung ke `useForm` lewat `useFormContext` (wajib di dalam
+ * `<FormProvider>`). Font 16px supaya Safari iPhone nggak auto-zoom saat fokus.
+ */
+export function FormInput<T extends FieldValues>({
+  name,
+  label,
+  hint,
+  prefix,
+  rupiah = false,
+  onValueChange,
+  id,
+  className,
+  ...props
+}: FormInputProps<T>) {
+  const { control } = useFormContext<T>()
+  const fallbackId = useId()
+  const inputId = id ?? fallbackId
+  const shownPrefix = prefix ?? (rupiah ? 'Rp' : undefined)
+
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <FormRow htmlFor={inputId} label={label} hint={hint}>
+          <span className="flex min-w-0 flex-1 items-center justify-end gap-1">
+            {shownPrefix && <span className="text-base font-semibold text-muted-foreground">{shownPrefix}</span>}
+            <input
+              id={inputId}
+              ref={field.ref}
+              name={field.name}
+              autoComplete="off"
+              inputMode={rupiah ? 'numeric' : undefined}
+              aria-invalid={fieldState.invalid || undefined}
+              value={rupiah ? formatRupiahInput(Number(field.value ?? 0)) : String(field.value ?? '')}
+              onChange={(event) => {
+                const raw = event.currentTarget.value
+                const next = rupiah ? parseRupiahInput(raw.replace(/\D/g, '').slice(0, MAX_RUPIAH_DIGITS)) : raw
+                field.onChange(next)
+                onValueChange?.(next)
+              }}
+              onBlur={field.onBlur}
+              className={cn(
+                'h-11 min-w-0 flex-1 bg-transparent text-right text-base font-bold outline-none placeholder:font-medium placeholder:text-muted-foreground',
+                rupiah && 'tabular-nums',
+                className,
+              )}
+              {...props}
+            />
+          </span>
+        </FormRow>
+      )}
+    />
+  )
+}

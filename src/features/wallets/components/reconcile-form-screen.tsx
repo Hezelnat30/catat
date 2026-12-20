@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
-import { CategoryField, DateTimeField } from '@/components/forms'
+import { FormProvider, useForm, useWatch } from 'react-hook-form'
+import { CategoryField, FormDate, FormInput } from '@/components/forms'
 import { Button } from '@/components/ui/button'
 import { icons } from '@/constants/icons'
 import { moneySummaryQueryOptions } from '@/features/cycle/queries'
@@ -14,6 +14,8 @@ const BackIcon = icons.back
 
 export type ReconcileFormKind = 'expense' | 'income'
 
+type ReconcileFormValues = { categoryId: string | null; occurredAt: string; note: string }
+
 type Props = { walletId: string; cycleId: string; kind: ReconcileFormKind; actual: number }
 
 /**
@@ -24,9 +26,10 @@ export function ReconcileFormScreen({ walletId, cycleId, kind, actual }: Props) 
   const { data: wallet } = useSuspenseQuery(walletDetailQueryOptions(walletId, cycleId))
   const { data: summary } = useSuspenseQuery(moneySummaryQueryOptions(cycleId))
   const navigate = useNavigate()
-  const [categoryId, setCategoryId] = useState<string | null>(null)
-  const [occurredAt, setOccurredAt] = useState(() => new Date().toISOString())
-  const [note, setNote] = useState('')
+  const form = useForm<ReconcileFormValues>({
+    defaultValues: { categoryId: null, occurredAt: new Date().toISOString(), note: '' },
+  })
+  const categoryId = useWatch({ control: form.control, name: 'categoryId' })
   const save = useReconcile(wallet, () => navigate({ to: '/wallets/$walletId', params: { walletId } }))
 
   const diff = actual - wallet.balance
@@ -36,14 +39,15 @@ export function ReconcileFormScreen({ walletId, cycleId, kind, actual }: Props) 
   const isExpense = kind === 'expense'
   const canSave = stillValid && (!isExpense || !!categoryId) && !save.isPending
 
-  function submit() {
+  function submit(values: ReconcileFormValues) {
+    if (!canSave) return
     save.mutate({
       actualBalance: actual,
       expectedAppBalance: wallet.balance,
       resolution: kind,
-      categoryId: isExpense ? categoryId : null,
-      occurredAt,
-      note,
+      categoryId: isExpense ? values.categoryId : null,
+      occurredAt: values.occurredAt,
+      note: values.note,
     })
   }
 
@@ -73,35 +77,31 @@ export function ReconcileFormScreen({ walletId, cycleId, kind, actual }: Props) 
         <span className="text-3xl font-extrabold tracking-display tabular-nums">{formatRupiah(amount)}</span>
       </div>
 
-      <div className="flex flex-col divide-y divide-border rounded-[14px] border border-border bg-surface">
-        {isExpense && (
-          <CategoryField
-            label="Pos"
-            hint="Wajib, biar masuk anggaran"
-            options={summary.spend.filter(isSpendingCategory)}
-            value={categoryId}
-            onChange={setCategoryId}
-          />
-        )}
-        <div className="flex min-h-14 items-center justify-between gap-3 px-4">
-          <span className="flex flex-col">
-            <span className="text-sm text-muted-foreground">{isExpense ? 'Dari' : 'Ke'}</span>
-            <span className="text-xs text-muted-foreground">Dikunci, sesuai rekening yang dicocokkan</span>
-          </span>
-          <span className="text-base font-bold">{wallet.name}</span>
-        </div>
-        <DateTimeField id="reconcile-time" label="Tanggal" value={occurredAt} onChange={setOccurredAt} />
-        <label className="flex min-h-14 items-center justify-between gap-3 px-4">
-          <span className="text-sm text-muted-foreground">Catatan</span>
-          <input
-            value={note}
-            onChange={(event) => setNote(event.currentTarget.value)}
-            placeholder="Opsional"
-            maxLength={120}
-            className="min-w-0 flex-1 bg-transparent text-right text-base font-semibold outline-none"
-          />
-        </label>
-      </div>
+      <FormProvider {...form}>
+        <form
+          id="reconcile-form"
+          onSubmit={form.handleSubmit(submit)}
+          className="flex flex-col divide-y divide-border rounded-[14px] border border-border bg-surface"
+        >
+          {isExpense && (
+            <CategoryField<ReconcileFormValues>
+              name="categoryId"
+              label="Pos"
+              hint="Wajib, biar masuk anggaran"
+              options={summary.spend.filter(isSpendingCategory)}
+            />
+          )}
+          <div className="flex min-h-14 items-center justify-between gap-3 px-4">
+            <span className="flex flex-col">
+              <span className="text-sm text-muted-foreground">{isExpense ? 'Dari' : 'Ke'}</span>
+              <span className="text-xs text-muted-foreground">Dikunci, sesuai rekening yang dicocokkan</span>
+            </span>
+            <span className="text-base font-bold">{wallet.name}</span>
+          </div>
+          <FormDate<ReconcileFormValues> name="occurredAt" label="Tanggal" />
+          <FormInput<ReconcileFormValues> name="note" label="Catatan" placeholder="Opsional" maxLength={120} enterKeyHint="done" />
+        </form>
+      </FormProvider>
 
       {stillValid ? (
         <p className="px-1 text-sm text-muted-foreground">
@@ -123,7 +123,7 @@ export function ReconcileFormScreen({ walletId, cycleId, kind, actual }: Props) 
         </p>
       )}
 
-      <Button size="lg" disabled={!canSave} onClick={submit} className="h-12 text-base font-bold">
+      <Button type="submit" form="reconcile-form" size="lg" disabled={!canSave} className="h-12 text-base font-bold">
         {save.isPending ? 'Menyimpan…' : isExpense && !categoryId ? 'Simpan (pilih pos dulu)' : 'Simpan'}
       </Button>
     </div>

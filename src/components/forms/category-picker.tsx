@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
+import { Controller, type FieldPath, type FieldValues, useFormContext } from 'react-hook-form'
 import { Sheet } from '@/components/ui/sheet'
 import { icons } from '@/constants/icons'
 import { createCategory } from '@/features/categories/server/create-category'
@@ -11,46 +12,62 @@ import { invalidateMoneyQueries } from '@/lib/query'
 const NextIcon = icons.next
 const SearchIcon = icons.search
 
-type CategoryFieldProps = {
+type CategoryFieldProps<T extends FieldValues> = {
+  /** Field berisi id pos (string | null). */
+  name: FieldPath<T>
   label: string
   hint?: string
   options: CategorySpend[]
-  value: string | null
-  onChange: (categoryId: string) => void
+  /** Efek samping setelah pos dipilih (mis. rekening ikut default pos). */
+  onValueChange?: (categoryId: string) => void
 }
 
-/** Baris "Pos ›" yang membuka sheet Pilih pos (PRD bagian 9.3). */
-export function CategoryField({ label, hint, options, value, onChange }: CategoryFieldProps) {
+/** Baris "Pos ›" yang membuka sheet Pilih pos (PRD bagian 9.3), terhubung ke `useForm` lewat `useFormContext`. */
+export function CategoryField<T extends FieldValues>({ name, label, hint, options, onValueChange }: CategoryFieldProps<T>) {
+  const { control } = useFormContext<T>()
   const [open, setOpen] = useState(false)
-  const selected = options.find((o) => o.categoryId === value)
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 px-4 text-left"
-      >
-        <span className="flex flex-col">
-          <span className="text-sm text-muted-foreground">{label}</span>
-          {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
-        </span>
-        <span className={cn('flex items-center gap-1 text-base font-bold', !selected && 'text-muted-foreground')}>
-          {selected?.name ?? 'Pilih pos'}
-          <NextIcon size={18} aria-hidden className="text-muted-foreground" />
-        </span>
-      </button>
-      {open && (
-        <CategoryPickerSheet
-          options={options}
-          onClose={() => setOpen(false)}
-          onPick={(id) => {
-            onChange(id)
-            setOpen(false)
-          }}
-        />
-      )}
-    </>
+    <Controller
+      control={control}
+      name={name}
+      render={({ field }) => {
+        const selected = options.find((o) => o.categoryId === field.value)
+        return (
+          <>
+            <button
+              ref={field.ref}
+              type="button"
+              onClick={() => setOpen(true)}
+              className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 px-4 text-left"
+            >
+              <span className="flex flex-col">
+                <span className="text-sm text-muted-foreground">{label}</span>
+                {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+              </span>
+              <span className={cn('flex items-center gap-1 text-base font-bold', !selected && 'text-muted-foreground')}>
+                {selected?.name ?? 'Pilih pos'}
+                <NextIcon size={18} aria-hidden className="text-muted-foreground" />
+              </span>
+            </button>
+            {open && (
+              <CategoryPickerSheet
+                options={options}
+                onClose={() => {
+                  setOpen(false)
+                  field.onBlur()
+                }}
+                onPick={(id) => {
+                  field.onChange(id)
+                  onValueChange?.(id)
+                  setOpen(false)
+                }}
+              />
+            )}
+          </>
+        )
+      }}
+    />
   )
 }
 
