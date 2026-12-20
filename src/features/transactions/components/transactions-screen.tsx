@@ -1,13 +1,11 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
-import { Link, useNavigate } from '@tanstack/react-router'
 import { Fab } from '@/components/common'
 import { Select } from '@/components/ui/select'
 import { moneySummaryQueryOptions } from '@/features/cycle/queries'
-import { formatJakartaTime } from '@/lib/date'
-import { formatRupiah } from '@/lib/money'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import { TransactionFeed } from './transaction-feed'
 
-/** Daftar transaksi per hari Jakarta + draft pending di atas (belum dihitung). */
+/** Daftar transaksi per hari Jakarta. Draft hanya muncul di alur review. */
 type TypeFilter = 'expense' | 'income' | null
 
 export function TransactionsScreen({ cycleId, walletId, type }: { cycleId: string; walletId: string | null; type: TypeFilter }) {
@@ -55,37 +53,6 @@ export function TransactionsScreen({ cycleId, walletId, type }: { cycleId: strin
         )}
       </div>
 
-      {summary.drafts.length > 0 && (
-        <section aria-labelledby="tx-drafts" className="flex flex-col gap-2">
-          <h2 id="tx-drafts" className="mx-1 flex justify-between text-xs font-bold tracking-[0.06em] text-muted-foreground uppercase">
-            <span>Perlu dicek · {summary.drafts.length}</span>
-            <span>belum dihitung</span>
-          </h2>
-          <ul className="m-0 flex list-none flex-col rounded-[14px] border border-dashed border-input bg-surface p-0">
-            {summary.drafts.map((draft) => (
-              <li key={draft.id} className="border-b border-border last:border-b-0">
-                <Link
-                  to="/draft/$draftId"
-                  params={{ draftId: draft.id }}
-                  className="flex min-h-16 items-center justify-between gap-3 px-4 py-2.5"
-                >
-                  <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-base font-semibold">
-                      {draft.merchant ?? (draft.kind === 'transfer' ? 'Transfer' : 'Struk belum kebaca')}
-                    </span>
-                    <span className="truncate text-sm text-muted-foreground">
-                      {[draft.categoryName, draft.walletName, formatJakartaTime(draft.occurredAt)].filter(Boolean).join(' · ')}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-base font-bold text-muted-foreground tabular-nums">
-                    {draft.amount ? formatRupiah(draft.amount) : 'Rp?'}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <TransactionFeed
         filter={{ walletId, type }}

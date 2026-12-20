@@ -1,8 +1,8 @@
-import { createServerFn } from '@tanstack/react-start'
-import type { ParsedReceipt } from '@/features/capture/types'
 import { toBeneficiaryBankCode } from '@/features/capture/server/suggest'
+import type { ParsedReceipt } from '@/features/capture/types'
 import type { ReviewData } from '@/features/transactions/types'
 import { getSupabaseServerClient } from '@/integrations/supabase/server'
+import { createServerFn } from '@tanstack/react-start'
 
 /** Draft + konteks review: urutan draft pending dan tebakan rekening tujuan transfer. */
 export const getReviewData = createServerFn({ method: 'GET' })
@@ -15,7 +15,7 @@ export const getReviewData = createServerFn({ method: 'GET' })
     const [draft, pending] = await Promise.all([
       supabase
         .from('drafts')
-        .select('id, raw_text, parse_status, parsed, suggested_category_id, suggested_wallet_id, ref, received_at, status')
+        .select('id, parse_status, parsed, suggested_category_id, suggested_wallet_id, ref, received_at, status')
         .eq('id', draftId)
         .maybeSingle(),
       supabase.from('drafts').select('id').eq('status', 'pending').order('received_at'),
@@ -44,7 +44,6 @@ export const getReviewData = createServerFn({ method: 'GET' })
     return {
       draft: {
         id: draft.data.id,
-        rawText: draft.data.raw_text,
         parseStatus: draft.data.parse_status === 'ok' || draft.data.parse_status === 'partial' ? draft.data.parse_status : 'failed',
         parsed,
         suggestedCategoryId: draft.data.suggested_category_id,

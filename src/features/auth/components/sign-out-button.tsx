@@ -6,7 +6,7 @@ import { useState } from 'react'
 
 const SignOutIcon = icons.signOut
 
-export function SignOutButton() {
+export function SignOutButton({ label = 'Keluar' }: { label?: string }) {
   const queryClient = useQueryClient()
   const router = useRouter()
   const [pending, setPending] = useState(false)
@@ -26,7 +26,7 @@ export function SignOutButton() {
       className="flex min-h-11 w-full items-center gap-3 cursor-pointer rounded-md px-3 text-sm font-bold text-danger disabled:text-disabled-foreground"
     >
       <SignOutIcon size={20} aria-hidden />
-      {pending ? 'Keluar…' : 'Keluar'}
+      {pending ? 'Keluar…' : label}
     </button>
   )
 }

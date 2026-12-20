@@ -2,7 +2,7 @@
 // Jalankan: pnpm check:parsers
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { getParseStatus, parseReceipt } from '../src/features/capture/parsers'
+import { getParseStatus, hasReceiptEvidence, parseReceipt } from '../src/features/capture/parsers'
 
 const FIXTURES_DIR = join(import.meta.dirname, '../src/features/capture/parsers/fixtures')
 
@@ -33,6 +33,29 @@ for (const file of readdirSync(FIXTURES_DIR).filter((name) => name.endsWith('.tx
   console.log(`\n✗ ${file}`)
   for (const [key, value] of diffs) {
     console.log(`  ${key}: dapat ${JSON.stringify(actual[key])}, harusnya ${JSON.stringify(value)}`)
+  }
+}
+
+const evidenceCases = [
+  {
+    label: 'generic receipt signals',
+    text: 'Kopi Kenangan\n20/12/2026\nTotal Rp 25.000',
+    expected: true,
+  },
+  {
+    label: 'non-receipt screenshot text',
+    text: 'Home\nMessages\nCuaca cerah\n10:45',
+    expected: false,
+  },
+]
+
+for (const sample of evidenceCases) {
+  const actual = hasReceiptEvidence(sample.text, parseReceipt(sample.text))
+  if (actual === sample.expected) {
+    console.log(`✓ ${sample.label}`)
+  } else {
+    mismatches += 1
+    console.log(`✗ ${sample.label}: dapat ${actual}, harusnya ${sample.expected}`)
   }
 }
 

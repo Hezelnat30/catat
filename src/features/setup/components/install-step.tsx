@@ -1,6 +1,7 @@
+import { SignOutButton } from '@/features/auth'
+import { type InstallPlatform, useInstallPlatform } from '@/hooks/use-install-platform'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
-import { type InstallPlatform, useInstallPlatform } from '@/hooks/use-install-platform'
 import { SETUP_PATHS } from '../constants'
 import { SetupPrimaryButton, SetupShell } from './setup-shell'
 
@@ -111,9 +112,12 @@ export function InstallStep() {
         title="Catat udah di Home Screen"
         description="Mulai sekarang buka Catat dari ikonnya aja. Berikutnya kita isi beberapa data awal, sekitar 3 menit."
         footer={
-          <SetupPrimaryButton type="button" onClick={goNext}>
-            Mulai setup
-          </SetupPrimaryButton>
+          <>
+            <SignOutButton label="Kembali ke login" />
+            <SetupPrimaryButton type="button" onClick={goNext}>
+              Mulai setup
+            </SetupPrimaryButton>
+          </>
         }
       >
         {null}
@@ -130,13 +134,16 @@ export function InstallStep() {
       title={guide.title}
       description={guide.description}
       footer={
-        <button
-          type="button"
-          onClick={goNext}
-          className="flex min-h-11 cursor-pointer items-center justify-center text-sm font-bold text-muted-foreground"
-        >
-          Nanti aja, lanjut di sini
-        </button>
+        <>
+          <SignOutButton label="Kembali ke login" />
+          <button
+            type="button"
+            onClick={goNext}
+            className="flex min-h-11 cursor-pointer items-center justify-center text-sm font-bold text-muted-foreground"
+          >
+            Nanti aja, lanjut di sini
+          </button>
+        </>
       }
     >
       {guide.steps.length > 0 && (

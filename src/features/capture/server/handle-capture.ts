@@ -8,7 +8,7 @@ import { getSupabaseAdminClient } from '@/integrations/supabase/admin'
 import type { Json } from '@/integrations/supabase/database.types'
 import { sha256Hex } from '@/lib/hash'
 import { formatRupiah } from '@/lib/money'
-import { getParseStatus, parseReceipt, toMerchantKey } from '../parsers'
+import { getParseStatus, hasReceiptEvidence, parseReceipt, toMerchantKey } from '../parsers'
 import type { CaptureRequest, CaptureResponseBody, ParseStatus, ParsedReceipt } from '../types'
 import { type Suggestion, suggestForReceipt } from './suggest'
 
@@ -50,6 +50,7 @@ const responses = {
       title: 'Perlu dicek: nominal nggak kebaca',
       body: 'Draft tetap disimpan. Tap buat isi sendiri.',
     }),
+  ignored: () => reply(200, { status: 'ignored', title: 'Bukan struk', body: 'Screenshot nggak masuk draft.' }),
 }
 
 const APP_LABELS: Record<ParsedReceipt['sourceApp'], string> = { mybca: 'BCA', blu: 'blu', unknown: '' }
@@ -170,6 +171,10 @@ export async function handleCapture(request: Request): Promise<Response> {
 
     // 4. Parser (fungsi murni) + kunci anti dobel dari waktu struk, bukan waktu terima.
     const parsed = parseReceipt(capture.text)
+    if (!hasReceiptEvidence(capture.text, parsed)) {
+      log(userId, 'ignored_non_receipt')
+      return responses.ignored()
+    }
     const parseStatus = getParseStatus(parsed)
     const dedupeKey = await buildDedupeKey(parsed, capture.text)
 
