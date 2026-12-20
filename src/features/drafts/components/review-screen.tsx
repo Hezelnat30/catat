@@ -195,16 +195,6 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
     !!walletId &&
     (mode === 'expense' ? !!categoryId : !!toWalletId && toWalletId !== walletId)
 
-  const preview =
-    mode === 'expense'
-      ? [
-          wallet && `saldo ${wallet.name} ${formatRupiah(wallet.balance - amount)}`,
-          category && `sisa ${category.name} ${formatRupiah(category.remaining - amount)}`,
-        ]
-      : [
-          wallet && `saldo ${wallet.name} ${formatRupiah(wallet.balance - amount)}`,
-          toWallet && `${toWallet.name} ${formatRupiah(toWallet.balance + amount)}`,
-        ]
 
   return (
     <FormProvider {...form}>
@@ -311,18 +301,15 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
                   {...register('remember')}
                   className="size-5 accent-primary"
                 />
-                <span className="text-sm">
-                  Ingat: <strong>{merchant.trim()}</strong>
-                  {category && ` → ${category.name}`}
-                  {wallet && ` · ${wallet.name}`}
+                <span className="flex flex-col text-sm">
+                  <strong>Ingat pilihan untuk merchant ini</strong>
+                  <span className="text-muted-foreground">Pilihan ini akan disarankan lagi nanti.</span>
                 </span>
               </label>
             )}
 
 
-            {amount > 0 && preview.some(Boolean) && (
-              <p className="px-1 text-sm text-muted-foreground">Setelah disimpan: {preview.filter(Boolean).join(' · ')}</p>
-            )}
+            <p className="px-1 text-sm text-muted-foreground">Cek detail transaksi sebelum disimpan.</p>
 
             {(save.error || discard.error) && (
               <p role="alert" className="text-sm font-bold text-danger">
