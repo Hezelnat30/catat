@@ -1,6 +1,6 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
 import { icons } from '@/constants/icons'
 import { ensureConnection, ShortcutConnectionCard } from '@/features/tokens'
+import { createFileRoute, Link } from '@tanstack/react-router'
 
 const BackIcon = icons.back
 
@@ -24,7 +24,7 @@ function ShortcutSettingsPage() {
         <BackIcon size={20} aria-hidden />
         Pengaturan
       </Link>
-      <h1 className="text-2xl font-extrabold tracking-[-0.02em]">Shortcut</h1>
+      <h1 className="text-2xl font-extrabold tracking-display">Shortcut</h1>
       <p className="text-sm text-muted-foreground">
         Shortcut “Catat” kirim teks struk ke akun ini lewat koneksi rahasia yang tersimpan di iPhone.
       </p>

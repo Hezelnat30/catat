@@ -1,6 +1,6 @@
+import { cn } from '@/lib/cn'
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import type { ComponentProps } from 'react'
-import { cn } from '@/lib/cn'
 
 function Popover(props: PopoverPrimitive.Root.Props) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />
@@ -26,7 +26,7 @@ function PopoverContent({ className, side = 'bottom', sideOffset = 6, align = 'e
         align={align}
         alignOffset={alignOffset}
         collisionPadding={12}
-        className="z-[60]"
+        className="z-60"
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"

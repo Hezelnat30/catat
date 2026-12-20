@@ -1,20 +1,20 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
-import { type ReactNode, useState } from 'react'
 import { Fab } from '@/components/common'
 import { Sheet } from '@/components/ui/sheet'
 import { icons } from '@/constants/icons'
 import type { MoneySummary } from '@/features/transactions/types'
 import {
-  type BudgetStatus,
-  type BudgetTotals,
-  getBudgetStatus,
-  getBudgetTotals,
-  isSpendingCategory,
+    type BudgetStatus,
+    type BudgetTotals,
+    getBudgetStatus,
+    getBudgetTotals,
+    isSpendingCategory,
 } from '@/lib/budget'
 import { cn } from '@/lib/cn'
 import { daysBetween, formatDayMonth } from '@/lib/date'
 import { formatRupiah, formatRupiahCompact } from '@/lib/money'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
+import { type ReactNode, useState } from 'react'
 import { moneySummaryQueryOptions } from '../queries'
 import { SpendingChart } from './spending-chart'
 
@@ -83,8 +83,8 @@ function BudgetCard({ totals, status, daysUntilPayday }: { totals: BudgetTotals;
 
   return (
     <section aria-label="Sisa anggaran" className="relative isolate overflow-hidden rounded-xl bg-primary p-5 text-on-brand">
-      <span aria-hidden className="absolute -top-14 -right-10 -z-10 size-44 rounded-full border-[18px] border-on-brand/[0.07]" />
-      <span aria-hidden className="absolute -top-2 right-12 -z-10 size-16 rounded-full border-[10px] border-on-brand/[0.06]" />
+      <span aria-hidden className="absolute -top-14 -right-10 -z-10 size-44 rounded-full border-18 border-on-brand/7" />
+      <span aria-hidden className="absolute -top-2 right-12 -z-10 size-16 rounded-full border-10 border-on-brand/6" />
       <p className="text-sm font-semibold text-on-brand/80">{totals.remaining < 0 ? 'Anggaran lewat' : 'Sisa anggaran bulan ini'}</p>
       <p className="mt-1 text-4xl font-extrabold tracking-display tabular-nums">
         {totals.remaining < 0 ? `−${formatRupiah(-totals.remaining)}` : formatRupiah(totals.remaining)}
@@ -195,7 +195,7 @@ function SlotBody({
   arrow?: boolean
 }) {
   return (
-    <div role="status" className={cn('flex h-[72px] items-center gap-3 rounded-lg px-3.5', SLOT_TONE[tone].box)}>
+    <div role="status" className={cn('flex h-18 items-center gap-3 rounded-lg px-3.5', SLOT_TONE[tone].box)}>
       <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-md text-on-brand', SLOT_TONE[tone].icon)}>
         {icon}
       </span>

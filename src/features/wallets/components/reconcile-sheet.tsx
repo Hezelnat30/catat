@@ -1,5 +1,3 @@
-import { Link, useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
 import { Numpad } from '@/components/common/forms'
 import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/sheet'
@@ -7,6 +5,8 @@ import { icons } from '@/constants/icons'
 import { cn } from '@/lib/cn'
 import { formatJakartaDayMonth } from '@/lib/date'
 import { formatRupiah, formatRupiahInput } from '@/lib/money'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
 import type { WalletDetail } from '../types'
 import { isBalanceChanged, useReconcile } from './use-reconcile'
 
@@ -178,7 +178,7 @@ function SourceStep({
               aria-checked={checked}
               onClick={() => onChoice(option.value)}
               className={cn(
-                'flex cursor-pointer items-start gap-3 rounded-[16px] bg-surface px-4 py-3.5 text-left',
+                'flex cursor-pointer items-start gap-3 rounded-lg bg-surface px-4 py-3.5 text-left',
                 checked ? 'shadow-[inset_0_0_0_2px_var(--color-primary)]' : 'shadow-[inset_0_0_0_1px_var(--color-border)]',
               )}
             >

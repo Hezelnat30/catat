@@ -34,7 +34,7 @@ export async function handleConnect(request: Request): Promise<Response> {
       .select('user_id')
       .maybeSingle()
     if (error) throw error
-    console.info(JSON.stringify({ route: 'connect', userId: data?.user_id ?? null, status: data ? 'ok' : 'unauthorized' }))
+
     if (!data) return invalid()
 
     return reply(200, {

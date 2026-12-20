@@ -1,15 +1,15 @@
-import { isSpendingCategory } from '@/lib/budget'
-import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import { Link, useNavigate } from '@tanstack/react-router'
-import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import { CategoryField, FormDate, FormInput, WalletField } from '@/components/common/forms'
 import { Button } from '@/components/ui/button'
 import { showToast } from '@/components/ui/toast'
 import { icons } from '@/constants/icons'
 import { moneySummaryQueryOptions } from '@/features/cycle/queries'
+import { isSpendingCategory } from '@/lib/budget'
 import { formatJakartaShort } from '@/lib/date'
 import { formatRupiah, formatSignedRupiah } from '@/lib/money'
 import { invalidateMoneyQueries } from '@/lib/query'
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import { transactionQueryOptions } from '../queries'
 import { deleteTransaction, updateTransaction } from '../server/mutations'
 import type { MoneySummary, TransactionDetail } from '../types'
@@ -216,7 +216,7 @@ function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySumm
             form="transaction-detail-form"
             size="lg"
             disabled={!canSave || update.isPending}
-            className="h-12 flex-[2] text-base font-bold"
+            className="h-12 flex-2 text-base font-bold"
           >
             {update.isPending ? 'Menyimpan…' : 'Simpan perubahan'}
           </Button>

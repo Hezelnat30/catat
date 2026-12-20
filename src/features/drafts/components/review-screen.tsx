@@ -344,7 +344,7 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
                 size="lg"
                 disabled={!canSave || save.isPending || discard.isPending}
                 onClick={() => save.mutate(undefined, { onSuccess: close })}
-                className="h-12 flex-[2] text-base font-bold"
+                className="h-12 flex-2 text-base font-bold"
               >
                 {save.isPending ? 'Menyimpan…' : 'Simpan'}
               </Button>
