@@ -1,7 +1,3 @@
-import { isSpendingCategory } from '@/lib/budget'
-import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import { Link, useNavigate } from '@tanstack/react-router'
-import { Controller, FormProvider, useForm, useWatch } from 'react-hook-form'
 import { CategoryField, FormDate, FormInput, WalletField } from '@/components/common/forms'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Segmented } from '@/components/ui/segmented'
@@ -10,8 +6,13 @@ import { showToast } from '@/components/ui/toast'
 import { icons } from '@/constants/icons'
 import { moneySummaryQueryOptions } from '@/features/cycle/queries'
 import type { MoneySummary, ReviewData } from '@/features/transactions/types'
+import { isSpendingCategory } from '@/lib/budget'
 import { formatRupiah, formatRupiahInput, parseRupiahInput } from '@/lib/money'
 import { invalidateMoneyQueries } from '@/lib/query'
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { useEffect } from 'react'
+import { Controller, FormProvider, useForm, useWatch } from 'react-hook-form'
 import { reviewQueryOptions } from '../queries'
 import { discardDraft, saveDraft, saveTransferDraft, undoSaveDraft } from '../server/mutations'
 
@@ -26,8 +27,8 @@ const NextIcon = icons.next
 function DraftPager({ pendingIds, position }: { pendingIds: string[]; position: number }) {
   const prevId = position > 0 ? pendingIds[position - 1] : undefined
   const nextId = position >= 0 ? pendingIds[position + 1] : undefined
-  const buttonClass = 'flex size-11 items-center justify-center rounded-full bg-muted'
-  const disabledClass = 'flex size-11 items-center justify-center rounded-full text-disabled-foreground'
+  const buttonClass = 'flex size-11 items-center justify-center text-foreground'
+  const disabledClass = 'flex size-11 items-center justify-center text-disabled-foreground'
 
   return (
     <nav aria-label="Pindah draft" className="flex items-center gap-1">
@@ -95,8 +96,7 @@ export function ReviewScreen({ draftId, cycleId }: { draftId: string; cycleId: s
     )
   }
 
-  // key: form direset tiap pindah draft.
-  return <ReviewForm key={draftId} review={review} summary={summary} onClose={close} />
+  return <ReviewForm review={review} summary={summary} onClose={close} />
 }
 
 function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary: MoneySummary; onClose: () => void }) {
@@ -117,7 +117,20 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
       remember: true,
     },
   })
-  const { control, register, getValues, setValue } = form
+  const { control, register, getValues, setValue, reset } = form
+  useEffect(() => {
+    reset({
+      mode: parsed?.kind === 'transfer' ? 'transfer' : 'expense',
+      amount: parsed?.amount ?? 0,
+      merchant: parsed?.merchant ?? '',
+      categoryId: draft.suggestedCategoryId,
+      walletId: draft.suggestedWalletId ?? '',
+      toWalletId: review.suggestedToWalletId ?? '',
+      occurredAt: parsed?.occurredAt ?? draft.receivedAt,
+      remember: true,
+    })
+  }, [draft.id, draft.suggestedCategoryId, draft.suggestedWalletId, draft.receivedAt, parsed, review.suggestedToWalletId, reset])
+
   const values = useWatch({ control })
   const mode = values.mode ?? 'expense'
   const amount = values.amount ?? 0
