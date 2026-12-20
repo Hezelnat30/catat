@@ -10,12 +10,19 @@ export const getWalletDetail = createServerFn({ method: 'GET' })
   .validator((input: Input): Input => ({ walletId: assertId(input.walletId, 'Rekening'), cycleId: assertId(input.cycleId, 'Siklus') }))
   .handler(async ({ data: { walletId, cycleId } }): Promise<WalletDetail> => {
     const supabase = getSupabaseServerClient()
-    const [wallet, cycle] = await Promise.all([
+    const [wallet, cycle, drafts] = await Promise.all([
       supabase.from('wallet_balances').select('wallet_id, name, balance, kind').eq('wallet_id', walletId).single(),
       supabase.from('cycles').select('starts_on, ends_on').eq('id', cycleId).single(),
+      supabase
+        .from('drafts')
+        .select('id')
+        .eq('status', 'pending')
+        .eq('suggested_wallet_id', walletId)
+        .order('received_at'),
     ])
     if (wallet.error) throw new Error(wallet.error.message)
     if (cycle.error) throw new Error(cycle.error.message)
+    if (drafts.error) throw new Error(drafts.error.message)
 
     const { data: rows, error } = await supabase
       .from('transactions')
@@ -39,5 +46,6 @@ export const getWalletDetail = createServerFn({ method: 'GET' })
       moneyIn,
       moneyOut,
       cycle: { startsOn: cycle.data.starts_on, endsOn: cycle.data.ends_on },
+      pendingDrafts: { count: drafts.data.length, firstId: drafts.data[0]?.id ?? null },
     }
   })

@@ -1,17 +1,21 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
+import { useState } from 'react'
 import { icons } from '@/constants/icons'
 import { TransactionFeed } from '@/features/transactions'
 import { cn } from '@/lib/cn'
 import { formatPeriod } from '@/lib/date'
 import { formatRupiah } from '@/lib/money'
 import { walletDetailQueryOptions } from '../queries'
+import { ReconcileSheet } from './reconcile-sheet'
 
 const BackIcon = icons.back
+const ReconcileIcon = icons.reconcile
 
 /** Detail rekening: saldo, masuk/keluar siklus ini, semua transaksinya (infinite scroll). */
 export function WalletDetailScreen({ walletId, cycleId }: { walletId: string; cycleId: string }) {
   const { data } = useSuspenseQuery(walletDetailQueryOptions(walletId, cycleId))
+  const [reconciling, setReconciling] = useState(false)
 
   return (
     <div className="flex flex-col gap-4 py-6">
@@ -32,6 +36,14 @@ export function WalletDetailScreen({ walletId, cycleId }: { walletId: string; cy
             {formatRupiah(data.balance)}
           </span>
         </div>
+        <button
+          type="button"
+          onClick={() => setReconciling(true)}
+          className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md bg-surface text-base font-bold shadow-[inset_0_0_0_1px_var(--color-input)]"
+        >
+          <ReconcileIcon size={20} aria-hidden />
+          Cocokkan saldo
+        </button>
         <div className="grid grid-cols-2 gap-3 border-t border-border pt-3">
           <div className="flex min-w-0 flex-col gap-0.5">
             <span className="text-xs text-muted-foreground">Masuk siklus ini</span>
@@ -51,6 +63,8 @@ export function WalletDetailScreen({ walletId, cycleId }: { walletId: string; cy
         emptyTitle="Belum ada transaksi"
         emptyText="Transaksi rekening ini bakal muncul di sini."
       />
+
+      {reconciling && <ReconcileSheet wallet={data} onClose={() => setReconciling(false)} />}
     </div>
   )
 }

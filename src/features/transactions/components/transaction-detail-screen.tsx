@@ -17,18 +17,87 @@ import type { MoneySummary, TransactionDetail } from '../types'
 const BackIcon = icons.back
 const MemoryIcon = icons.merchantMemory
 
-const TYPE_LABEL = { expense: 'Pengeluaran', income: 'Pemasukan', transfer: 'Transfer' } as const
+const TYPE_LABEL = { expense: 'Pengeluaran', income: 'Pemasukan', transfer: 'Transfer', adjustment: 'Penyesuaian saldo' } as const
 const SOURCE_APP_LABEL: Record<string, string> = { mybca: 'myBCA', blu: 'blu' }
 
-export function TransactionDetailScreen({ transactionId, cycleId }: { transactionId: string; cycleId: string }) {
-  const { data: tx } = useSuspenseQuery(transactionQueryOptions(transactionId))
-  const { data: summary } = useSuspenseQuery(moneySummaryQueryOptions(cycleId))
-  return <DetailForm key={tx.id} tx={tx} summary={summary} />
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex min-h-14 items-center justify-between gap-3 px-4">
+      <span className="text-sm text-muted-foreground">{label}</span>
+      <span className="text-base font-bold">{value}</span>
+    </div>
+  )
+}
+
+function useDeleteTransaction(id: string, toast: string) {
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  return useMutation({
+    mutationFn: () => deleteTransaction({ data: id }),
+    onSuccess: async () => {
+      await navigate({ to: '/transactions' })
+      await invalidateMoneyQueries(queryClient)
+      showToast({ title: toast })
+    },
+  })
+}
+
+/** Penyesuaian saldo (dari Cocokkan saldo): nggak bisa diedit, cuma dihapus (= cocokkan diurungkan). */
+function AdjustmentDetail({ tx, summary }: { tx: TransactionDetail; summary: MoneySummary }) {
+  const remove = useDeleteTransaction(tx.id, 'Penyesuaian dihapus')
+  const walletName = summary.wallets.find((w) => w.id === tx.walletId)?.name ?? '?'
+
+  function handleDelete() {
+    if (window.confirm('Hapus penyesuaian ini? Saldo balik seperti sebelum dicocokkan, riwayatnya jadi "Diurungkan".')) {
+      remove.mutate()
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-4 py-6">
+      <Link to="/transactions" className="-ml-1 flex min-h-11 w-fit items-center gap-1 text-base font-semibold text-primary">
+        <BackIcon size={20} aria-hidden />
+        Transaksi
+      </Link>
+
+      <header className="flex flex-col gap-1">
+        <h1 className="text-xl font-bold">Penyesuaian saldo</h1>
+        <p className="text-4xl font-extrabold tracking-display text-muted-foreground tabular-nums">
+          {formatSignedRupiah(tx.amount, tx.type, tx.direction)}
+        </p>
+        <span className="w-fit rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold">Nggak masuk anggaran</span>
+      </header>
+
+      <div className="flex flex-col divide-y divide-border rounded-[14px] border border-border bg-surface">
+        <Row label="Rekening" value={walletName} />
+        <Row label="Waktu" value={formatJakartaShort(tx.occurredAt)} />
+      </div>
+
+      <p className="px-1 text-sm text-muted-foreground">
+        Dibuat dari Cocokkan saldo buat selisih yang nggak ketahuan asalnya. Nggak motong pos mana pun.
+      </p>
+
+      {remove.error && (
+        <p role="alert" className="text-sm font-bold text-danger">
+          {remove.error.message}
+        </p>
+      )}
+
+      <Button
+        variant="outline"
+        size="lg"
+        disabled={remove.isPending}
+        onClick={handleDelete}
+        className="h-12 border-danger text-base font-bold text-danger"
+      >
+        {remove.isPending ? 'Menghapus…' : 'Hapus penyesuaian'}
+      </Button>
+    </div>
+  )
 }
 
 function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySummary }) {
   const queryClient = useQueryClient()
-  const navigate = useNavigate()
   const [categoryId, setCategoryId] = useState(tx.categoryId)
   const [walletId, setWalletId] = useState(tx.walletId ?? '')
   const [occurredAt, setOccurredAt] = useState(tx.occurredAt)
@@ -45,14 +114,7 @@ function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySumm
     },
   })
 
-  const remove = useMutation({
-    mutationFn: () => deleteTransaction({ data: tx.id }),
-    onSuccess: async () => {
-      await navigate({ to: '/transactions' })
-      await invalidateMoneyQueries(queryClient)
-      showToast({ title: 'Transaksi dihapus' })
-    },
-  })
+  const remove = useDeleteTransaction(tx.id, 'Transaksi dihapus')
 
   function handleDelete() {
     if (window.confirm('Hapus transaksi ini? Saldo dan sisa pos balik seperti sebelumnya.')) remove.mutate()
@@ -152,11 +214,9 @@ function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySumm
   )
 }
 
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex min-h-14 items-center justify-between gap-3 px-4">
-      <span className="text-sm text-muted-foreground">{label}</span>
-      <span className="text-base font-bold">{value}</span>
-    </div>
-  )
+export function TransactionDetailScreen({ transactionId, cycleId }: { transactionId: string; cycleId: string }) {
+  const { data: tx } = useSuspenseQuery(transactionQueryOptions(transactionId))
+  const { data: summary } = useSuspenseQuery(moneySummaryQueryOptions(cycleId))
+  if (tx.type === 'adjustment') return <AdjustmentDetail key={tx.id} tx={tx} summary={summary} />
+  return <DetailForm key={tx.id} tx={tx} summary={summary} />
 }

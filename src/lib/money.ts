@@ -27,9 +27,23 @@ export function formatRupiahCompact(amount: number): string {
   return `${sign}Rp${abs}`
 }
 
-/** Nominal bertanda buat daftar transaksi: pengeluaran "−Rp38.400", pemasukan "+Rp5.000.000". */
-export function formatSignedRupiah(amount: number, type: 'expense' | 'income' | 'transfer'): string {
-  if (type === 'expense') return `−${formatRupiah(amount)}`
-  if (type === 'income') return `+${formatRupiah(amount)}`
+/**
+ * Nominal bertanda buat daftar transaksi: pengeluaran "−Rp38.400", pemasukan "+Rp5.000.000".
+ * Penyesuaian saldo ikut arahnya (`out` = minus).
+ */
+export function formatSignedRupiah(
+  amount: number,
+  type: 'expense' | 'income' | 'transfer' | 'adjustment',
+  direction: 'in' | 'out' | null = null,
+): string {
+  if (type === 'expense' || (type === 'adjustment' && direction === 'out')) return `−${formatRupiah(amount)}`
+  if (type === 'income' || (type === 'adjustment' && direction === 'in')) return `+${formatRupiah(amount)}`
   return formatRupiah(amount)
+}
+
+/** Selisih bertanda: −45000 → "−Rp45.000", 50000 → "+Rp50.000", 0 → "Rp0". */
+export function formatRupiahDiff(diff: number): string {
+  if (diff < 0) return `−${formatRupiah(-diff)}`
+  if (diff > 0) return `+${formatRupiah(diff)}`
+  return formatRupiah(0)
 }
