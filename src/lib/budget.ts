@@ -1,9 +1,17 @@
 /** Rumus angka Beranda (PRD bagian 3.8). Murni, tanpa I/O. */
 
+/** fixed = Pengeluaran utama, flexible = Pengeluaran sekunder, saving = Tabungan. */
+export type CategoryKind = 'fixed' | 'flexible' | 'saving'
+
+/** Pos tabungan terisi dari transfer, bukan pengeluaran: nggak ikut angka pengeluaran Beranda. */
+export function isSpendingCategory(c: { kind: CategoryKind }): boolean {
+  return c.kind !== 'saving'
+}
+
 export type CategorySpend = {
   categoryId: string
   name: string
-  kind: 'fixed' | 'flexible'
+  kind: CategoryKind
   budget: number
   spent: number
   remaining: number

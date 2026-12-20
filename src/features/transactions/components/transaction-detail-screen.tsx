@@ -1,3 +1,4 @@
+import { isSpendingCategory } from '@/lib/budget'
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -80,7 +81,7 @@ function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySumm
         ) : editable ? (
           <>
             {tx.type === 'expense' && (
-              <CategoryField label="Pos" options={summary.spend} value={categoryId} onChange={setCategoryId} />
+              <CategoryField label="Pos" options={summary.spend.filter(isSpendingCategory)} value={categoryId} onChange={setCategoryId} />
             )}
             <WalletField
               id="detail-wallet"

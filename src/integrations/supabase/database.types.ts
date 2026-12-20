@@ -116,6 +116,7 @@ export type Database = {
       }
       categories: {
         Row: {
+          active_from: string | null
           archived_at: string | null
           created_at: string
           default_wallet_id: string | null
@@ -129,6 +130,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          active_from?: string | null
           archived_at?: string | null
           created_at?: string
           default_wallet_id?: string | null
@@ -141,6 +143,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          active_from?: string | null
           archived_at?: string | null
           created_at?: string
           default_wallet_id?: string | null
@@ -659,6 +662,7 @@ export type Database = {
           created_at: string
           id: string
           is_salary_account: boolean
+          kind: string
           last4: string | null
           name: string
           opening_balance: number
@@ -673,6 +677,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_salary_account?: boolean
+          kind?: string
           last4?: string | null
           name: string
           opening_balance?: number
@@ -686,6 +691,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_salary_account?: boolean
+          kind?: string
           last4?: string | null
           name?: string
           opening_balance?: number
@@ -782,6 +788,7 @@ export type Database = {
         Row: {
           archived_at: string | null
           balance: number | null
+          kind: string | null
           name: string | null
           opening_balance: number | null
           user_id: string | null
@@ -815,6 +822,9 @@ export type Database = {
       create_transfer: {
         Args: {
           p_amount: number
+          p_category_id: string
+          p_fee: number
+          p_fee_category_id: string
           p_from_wallet_id: string
           p_note: string
           p_occurred_at: string
@@ -894,6 +904,10 @@ export type Database = {
         Returns: string
       }
       save_next_budgets: { Args: { p_items: Json }; Returns: undefined }
+      save_next_plan: {
+        Args: { p_items: Json; p_new: Json }
+        Returns: undefined
+      }
       save_transfer_draft: {
         Args: {
           p_amount: number

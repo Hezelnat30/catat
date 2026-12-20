@@ -1,4 +1,5 @@
 export { QuickAddScreen } from './components/quick-add-screen'
+export { TransactionFeed } from './components/transaction-feed'
 export { TransactionDetailScreen } from './components/transaction-detail-screen'
 export { TransactionsScreen } from './components/transactions-screen'
 export { transactionQueryOptions, transactionsQueryOptions } from './queries'

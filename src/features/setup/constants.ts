@@ -28,7 +28,7 @@ export const WEEKEND_RULES: { value: WeekendRule; label: string }[] = [
 
 export type BudgetTemplateItem = {
   name: string
-  kind: 'fixed' | 'flexible'
+  kind: 'fixed' | 'flexible' | 'saving'
   amount: number
   /** Kode bank rekening default; kalau user nggak punya, pakai rekening pertama. */
   bankCode: string
@@ -44,4 +44,9 @@ export const BUDGET_TEMPLATE: BudgetTemplateItem[] = [
   { name: 'Transportasi', kind: 'flexible', amount: 0, bankCode: 'bca' },
   { name: 'Kuota & internet', kind: 'flexible', amount: 0, bankCode: 'bca' },
   { name: 'Listrik', kind: 'flexible', amount: 0, bankCode: 'bca' },
+  // Pos tabungan: terisi dari Pindah ke rekening tabungan, bukan pengeluaran.
+  { name: 'Nabung', kind: 'saving', amount: 0, bankCode: 'bca' },
 ]
+
+/** Rekening tabungan default di setup (bisa diganti nama atau dihapus). */
+export const DEFAULT_SAVINGS_NAME = 'Tabungan'

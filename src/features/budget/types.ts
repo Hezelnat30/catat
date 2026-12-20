@@ -1,7 +1,9 @@
+import type { CategoryKind } from '@/lib/budget'
+
 export type BudgetRow = {
   categoryId: string
   name: string
-  kind: 'fixed' | 'flexible'
+  kind: CategoryKind
   dueDay: number | null
   budget: number
   spent: number
@@ -31,15 +33,26 @@ export type BudgetData = {
   nextPayday: { date: string; nominal: string; isOverride: boolean } | null
   /** Rencana siklus depan yang sudah disimpan (categoryId → nominal). Kosong = belum diatur. */
   plan: Record<string, number>
+  /** Semua siklus, terbaru dulu (buat sheet Pilih periode). */
+  cycles: { id: string; startsOn: string; endsOn: string }[]
+  /**
+   * Hanya siklus berjalan: pos yang ikut rencana siklus depan (pos aktif + pos baru dari
+   * Rencana), dengan anggaran siklus ini sebagai nilai awal.
+   */
+  /** Hanya siklus berjalan: periode siklus depan (akhir = perkiraan dari aturan gajian). */
+  planPeriod: { startsOn: string; endsOn: string } | null
+  planBase: { categoryId: string; name: string; kind: CategoryKind; current: number }[]
 }
 
 export type CategoryDetail = {
   categoryId: string
   name: string
-  kind: 'fixed' | 'flexible'
+  kind: CategoryKind
   budget: number
   spent: number
   remaining: number
   cycle: { id: string; startsOn: string; endsOn: string }
+  /** Ada di rencana siklus depan: ubah anggaran siklus ini nggak menimpa rencana. */
+  planned: boolean
   transactions: { id: string; title: string; walletName: string; amount: number; occurredAt: string }[]
 }

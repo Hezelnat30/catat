@@ -47,9 +47,17 @@ export type ManualTransferInput = {
   amount: number
   occurredAt: string
   note: string
+  /** Pos tabungan yang diisi (cuma kalau tujuan rekening tabungan). */
+  categoryId: string | null
+  /** Biaya admin opsional: dicatat sebagai pengeluaran terpisah di pos `feeCategoryId`. */
+  fee: number
+  feeCategoryId: string | null
 }
 
-/** Pindah uang antar rekening sendiri (RPC `create_transfer`): satu baris, bukan pengeluaran. */
+/**
+ * Pindah uang antar rekening sendiri (RPC `create_transfer`): transfer satu baris, plus
+ * pengeluaran biaya admin kalau ada. Satu transaksi Postgres.
+ */
 export const createManualTransfer = createServerFn({ method: 'POST' })
   .validator((input: ManualTransferInput): ManualTransferInput => {
     const fromWalletId = assertId(input.fromWalletId, 'Rekening asal')
@@ -61,6 +69,9 @@ export const createManualTransfer = createServerFn({ method: 'POST' })
       amount: assertAmount(input.amount),
       occurredAt: assertIso(input.occurredAt),
       note: cleanText(input.note),
+      categoryId: input.categoryId ? assertId(input.categoryId, 'Pos tabungan') : null,
+      fee: input.fee ? assertAmount(input.fee, 'Biaya admin') : 0,
+      feeCategoryId: input.fee ? assertId(input.feeCategoryId, 'Pos biaya admin') : null,
     }
   })
   .handler(async ({ data }) => {
@@ -70,6 +81,10 @@ export const createManualTransfer = createServerFn({ method: 'POST' })
       p_amount: data.amount,
       p_occurred_at: data.occurredAt,
       p_note: data.note,
+      // Types hasil generate menganggap parameter wajib, padahal SQL menerima null.
+      p_category_id: data.categoryId as string,
+      p_fee: data.fee,
+      p_fee_category_id: data.feeCategoryId as string,
     })
     if (error) throw new Error(error.message)
   })

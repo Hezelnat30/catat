@@ -4,6 +4,7 @@ import { type FormEvent, useState } from 'react'
 import { RupiahInput } from '@/components/forms'
 import { Select } from '@/components/ui/select'
 import { icons } from '@/constants/icons'
+import type { CategoryKind } from '@/lib/budget'
 import { cn } from '@/lib/cn'
 import { getCycleForDate } from '@/lib/cycle'
 import { formatDayMonth } from '@/lib/date'
@@ -54,6 +55,10 @@ function parseSheet(text: string, fallbackWalletId: string | null): Row[] {
     }))
 }
 
+function toKind(value: FormDataEntryValue | null): CategoryKind {
+  return value === 'fixed' || value === 'saving' ? value : 'flexible'
+}
+
 /** Langkah 3: pos anggaran + nominal siklus pertama. Simpan = buat siklus pertama (RPC). */
 export function BudgetStep({ state }: { state: SetupState }) {
   const navigate = useNavigate()
@@ -77,7 +82,7 @@ export function BudgetStep({ state }: { state: SetupState }) {
     mutation.mutate(
       rows.map((row) => ({
         name: row.isNew ? String(form.get(`name:${row.key}`) ?? '') : row.name,
-        kind: row.isNew ? (form.get(`kind:${row.key}`) === 'fixed' ? 'fixed' : 'flexible') : row.kind,
+        kind: row.isNew ? toKind(form.get(`kind:${row.key}`)) : row.kind,
         amount: parseRupiahInput(String(form.get(`amount:${row.key}`) ?? '')),
         walletId: row.walletId,
         isSystem: row.isSystem,
@@ -186,14 +191,15 @@ export function BudgetStep({ state }: { state: SetupState }) {
                     <Select name={`kind:${row.key}`} defaultValue={row.kind} aria-label="Jenis pos">
                       <option value="fixed">Utama</option>
                       <option value="flexible">Sekunder</option>
+                      <option value="saving">Tabungan</option>
                     </Select>
                   </div>
                 ) : (
                   <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-semibold">
                     <span className="truncate">{row.name}</span>
-                    {row.kind === 'fixed' && (
+                    {row.kind !== 'flexible' && (
                       <span className="shrink-0 rounded-full bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-primary">
-                        Utama
+                        {row.kind === 'fixed' ? 'Utama' : 'Tabungan'}
                       </span>
                     )}
                   </span>

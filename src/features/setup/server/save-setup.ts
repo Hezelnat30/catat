@@ -7,20 +7,28 @@ import type { SetupBudgetItem, SetupStep } from '../types'
 // Semua simpan setup lewat RPC security invoker dengan sesi user: user_id dari auth.uid()
 // di database, nggak pernah dari body request.
 
-export type WalletInput = { bankCode: string; openingBalance: number }
+export type WalletInput =
+  | { kind: 'regular'; bankCode: string; openingBalance: number }
+  | { kind: 'savings'; name: string; openingBalance: number }
 
 // Tipe parameter = bentuk yang dikirim client; isinya tetap dicek ulang karena datang dari jaringan.
 function assertWallets(input: WalletInput[]): WalletInput[] {
-  if (!Array.isArray(input) || input.length === 0) throw new Error('Pilih minimal satu rekening')
-  const names = new Set<string>()
-  return input.map((item: Partial<WalletInput>) => {
+  if (!Array.isArray(input) || !input.some((item) => item?.kind !== 'savings')) throw new Error('Pilih minimal satu rekening')
+  const keys = new Set<string>()
+  return input.map((item: WalletInput) => {
+    if (!Number.isSafeInteger(item.openingBalance) || item.openingBalance < 0) throw new Error('Saldo nggak valid')
+    if (item.kind === 'savings') {
+      const name = typeof item.name === 'string' ? item.name.trim() : ''
+      if (!name || name.length > 40) throw new Error('Nama rekening tabungan nggak valid')
+      if (keys.has(`s:${name.toLowerCase()}`)) throw new Error(`Tabungan "${name}" dobel`)
+      keys.add(`s:${name.toLowerCase()}`)
+      return { kind: 'savings', name, openingBalance: item.openingBalance }
+    }
     // Kode divalidasi lagi di RPC terhadap tabel banks.
     if (typeof item.bankCode !== 'string' || !/^[a-z0-9-]+$/.test(item.bankCode)) throw new Error('Bank nggak valid')
-    if (names.has(item.bankCode)) throw new Error('Rekening dobel')
-    names.add(item.bankCode)
-    if (!Number.isSafeInteger(item.openingBalance) || (item.openingBalance ?? 0) < 0)
-      throw new Error('Saldo nggak valid')
-    return { bankCode: item.bankCode, openingBalance: item.openingBalance ?? 0 }
+    if (keys.has(item.bankCode)) throw new Error('Rekening dobel')
+    keys.add(item.bankCode)
+    return { kind: 'regular', bankCode: item.bankCode, openingBalance: item.openingBalance }
   })
 }
 
@@ -28,7 +36,11 @@ export const saveSetupWallets = createServerFn({ method: 'POST' })
   .validator(assertWallets)
   .handler(async ({ data }) => {
     const { error } = await getSupabaseServerClient().rpc('setup_save_wallets', {
-      p_wallets: data.map((w) => ({ bank_code: w.bankCode, opening_balance: w.openingBalance })),
+      p_wallets: data.map((w) =>
+        w.kind === 'savings'
+          ? { kind: 'savings', name: w.name, opening_balance: w.openingBalance }
+          : { bank_code: w.bankCode, opening_balance: w.openingBalance },
+      ),
     })
     if (error) throw new Error(error.message)
   })
@@ -61,7 +73,7 @@ export const saveSetupBudgets = createServerFn({ method: 'POST' })
       if (!name) throw new Error('Nama pos kosong')
       if (names.has(name.toLowerCase())) throw new Error(`Pos "${name}" dobel`)
       names.add(name.toLowerCase())
-      if (item.kind !== 'fixed' && item.kind !== 'flexible') throw new Error('Jenis pos nggak valid')
+      if (item.kind !== 'fixed' && item.kind !== 'flexible' && item.kind !== 'saving') throw new Error('Jenis pos nggak valid')
       if (!Number.isSafeInteger(item.amount) || item.amount! < 0) throw new Error(`Nominal ${name} nggak valid`)
       return {
         name,

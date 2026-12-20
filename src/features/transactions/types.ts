@@ -1,7 +1,9 @@
 import type { CategorySpend } from '@/lib/budget'
 import type { ParsedReceipt } from '@/features/capture/types'
 
-export type WalletBalance = { id: string; name: string; balance: number }
+export type WalletKind = 'regular' | 'savings'
+
+export type WalletBalance = { id: string; name: string; balance: number; kind: WalletKind }
 
 export type DraftSummary = {
   id: string

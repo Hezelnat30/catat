@@ -1,9 +1,14 @@
 import { createServerFn } from '@tanstack/react-start'
 import type { ParsedReceipt } from '@/features/capture/types'
 import { getSupabaseServerClient } from '@/integrations/supabase/server'
+import type { CategoryKind } from '@/lib/budget'
 import { getCycleForDate, type WeekendRule } from '@/lib/cycle'
 import { addDays, daysBetween, toJakartaDate } from '@/lib/date'
 import type { DraftSummary, MoneySummary } from '@/features/transactions/types'
+
+export function toCategoryKind(kind: string | null): CategoryKind {
+  return kind === 'fixed' || kind === 'saving' ? kind : 'flexible'
+}
 
 function toParsed(value: unknown): ParsedReceipt | null {
   return value && typeof value === 'object' ? (value as ParsedReceipt) : null
@@ -45,7 +50,7 @@ export const getMoneySummary = createServerFn({ method: 'GET' })
         .select('category_id, category_name, kind, budget, spent, remaining, sort')
         .eq('cycle_id', cycleId)
         .order('sort'),
-      supabase.from('wallet_balances').select('wallet_id, name, balance').is('archived_at', null),
+      supabase.from('wallet_balances').select('wallet_id, name, balance, kind').is('archived_at', null),
       supabase.from('wallets').select('id, sort').is('archived_at', null).order('sort'),
       supabase
         .from('drafts')
@@ -69,7 +74,7 @@ export const getMoneySummary = createServerFn({ method: 'GET' })
     const today = toJakartaDate()
     const order = new Map(wallets.data?.map((w, i) => [w.id, i]))
     const walletList = (balances.data ?? [])
-      .flatMap((w) => (w.wallet_id && w.name ? [{ id: w.wallet_id, name: w.name, balance: w.balance ?? 0 }] : []))
+      .flatMap((w) => (w.wallet_id && w.name ? [{ id: w.wallet_id, name: w.name, balance: w.balance ?? 0, kind: w.kind === 'savings' ? ('savings' as const) : ('regular' as const) }] : []))
       .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
     const spendList = (spend.data ?? []).flatMap((c) =>
       c.category_id && c.category_name
@@ -77,7 +82,7 @@ export const getMoneySummary = createServerFn({ method: 'GET' })
             {
               categoryId: c.category_id,
               name: c.category_name,
-              kind: c.kind === 'fixed' ? ('fixed' as const) : ('flexible' as const),
+              kind: toCategoryKind(c.kind),
               budget: c.budget ?? 0,
               spent: c.spent ?? 0,
               remaining: c.remaining ?? 0,

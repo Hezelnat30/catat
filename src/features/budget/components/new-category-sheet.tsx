@@ -10,7 +10,7 @@ import { parseRupiahInput } from '@/lib/money'
 import { invalidateMoneyQueries } from '@/lib/query'
 import { addCategory } from '../server/mutations'
 
-type Kind = 'fixed' | 'flexible'
+type Kind = 'fixed' | 'flexible' | 'saving'
 
 /** "+ Tambah pos" di halaman Anggaran: nama, jenis, anggaran siklus ini. */
 export function NewCategorySheet({ cycleId, onClose }: { cycleId: string; onClose: () => void }) {
@@ -51,6 +51,7 @@ export function NewCategorySheet({ cycleId, onClose }: { cycleId: string; onClos
           options={[
             { value: 'fixed', label: 'Utama' },
             { value: 'flexible', label: 'Sekunder' },
+            { value: 'saving', label: 'Tabungan' },
           ]}
         />
         <label className="flex min-h-14 items-center justify-between gap-3 rounded-md border border-border bg-surface px-4">

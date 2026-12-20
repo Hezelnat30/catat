@@ -2,43 +2,104 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { type ReactNode, useState } from 'react'
 import { icons } from '@/constants/icons'
-import { getBudgetTotals, isCategoryInDanger } from '@/lib/budget'
+import type { CategoryKind } from '@/lib/budget'
 import { cn } from '@/lib/cn'
-import { formatDayMonth, formatWeekdayDayMonth } from '@/lib/date'
+import { formatPeriod, formatWeekdayDayMonth } from '@/lib/date'
 import { formatRupiah } from '@/lib/money'
 import { budgetQueryOptions } from '../queries'
 import type { BudgetData, BudgetRow } from '../types'
+import { GROUPS, Group, ModeAlert, SalarySplit, getRowTone } from './budget-parts'
 import { NewCategorySheet } from './new-category-sheet'
+import { PeriodSheet } from './period-sheet'
+import { PlanForm } from './plan-form'
 
-const { back: PrevIcon, next: NextIcon, payday: PaydayIcon } = icons
+const { next: NextIcon, payday: PaydayIcon } = icons
 
-/** Anggaran (PRD bagian 9.3): sisa per pos siklus terpilih + pintu ke atur anggaran & gajian. */
-export function BudgetScreen({ cycleId, currentCycleId }: { cycleId: string; currentCycleId: string }) {
+export type BudgetView = 'current' | 'plan'
+
+function sumByKind(items: { kind: CategoryKind; amount: number }[]): Record<CategoryKind, number> {
+  const totals: Record<CategoryKind, number> = { fixed: 0, flexible: 0, saving: 0 }
+  for (const item of items) totals[item.kind] += item.amount
+  return totals
+}
+
+/**
+ * Anggaran (PRD bagian 9.3). Satu halaman, tiga mode lewat tombol Periode:
+ * siklus berjalan, Rencana siklus depan (form, disimpan sekaligus), dan Riwayat (cuma baca).
+ */
+export function BudgetScreen({ cycleId, currentCycleId, view }: { cycleId: string; currentCycleId: string; view: BudgetView }) {
   const { data } = useSuspenseQuery(budgetQueryOptions(cycleId, currentCycleId))
-  const { cycle, rows, isCurrent } = data
-  const totals = getBudgetTotals(rows)
-  const flexible = rows.filter((r) => r.kind === 'flexible' && (r.budget > 0 || r.spent > 0))
-  const fixed = rows.filter((r) => r.kind === 'fixed' && (r.budget > 0 || r.spent > 0))
-  const salaryDue = isCurrent && !cycle.salaryConfirmedAt && data.today >= cycle.startsOn
+  const [picking, setPicking] = useState(false)
+  const { cycle, isCurrent } = data
+  const isPlan = isCurrent && view === 'plan' && !!data.planPeriod
+  const salary = cycle.salaryAmount ?? data.lastSalary
+  const period = isPlan && data.planPeriod ? formatPeriod(data.planPeriod.startsOn, data.planPeriod.endsOn) : formatPeriod(cycle.startsOn, cycle.endsOn)
 
   return (
     <div className="flex flex-col gap-3.5 py-6">
-      <h1 className="text-2xl font-extrabold tracking-display">Anggaran</h1>
+      <header className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-display">
+            Anggaran
+            {isPlan && <Badge tone="plan">Rencana</Badge>}
+            {!isCurrent && <Badge tone="history">Riwayat</Badge>}
+          </h1>
+          <p className="text-sm font-medium text-muted-foreground">{period}</p>
+        </div>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setPicking(true)}
+          className="flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-sm font-bold"
+        >
+          <PaydayIcon size={18} aria-hidden className="text-primary" />
+          Periode
+        </button>
+      </header>
+      {picking && (
+        <PeriodSheet
+          cycles={data.cycles}
+          currentCycleId={currentCycleId}
+          planPeriod={data.planPeriod}
+          selected={isPlan ? { type: 'plan' } : { type: 'cycle', id: cycle.id }}
+          onClose={() => setPicking(false)}
+        />
+      )}
 
-      <nav aria-label="Pilih siklus" className="flex items-center justify-between rounded-lg border border-border bg-surface p-1">
-        <CycleLink cycleId={data.prevCycleId} label="Siklus sebelumnya">
-          <PrevIcon size={20} aria-hidden />
-        </CycleLink>
-        <p className="text-center">
-          <span className="block text-base font-extrabold">
-            {formatDayMonth(cycle.startsOn)} – {formatDayMonth(cycle.endsOn)}
-          </span>
-          <span className="block text-xs font-semibold text-muted-foreground">{isCurrent ? 'Siklus ini' : 'Siklus lalu'}</span>
-        </p>
-        <CycleLink cycleId={data.nextCycleId} label="Siklus berikutnya">
-          <NextIcon size={20} aria-hidden />
-        </CycleLink>
-      </nav>
+      {isPlan ? (
+        <>
+          <ModeAlert>Susun dan simpan rencana anggaran untuk periode mendatang</ModeAlert>
+          <PlanForm data={data} salary={salary} />
+        </>
+      ) : (
+        <CycleView data={data} salary={salary} />
+      )}
+    </div>
+  )
+}
+
+function Badge({ tone, children }: { tone: 'plan' | 'history'; children: ReactNode }) {
+  return (
+    <span
+      className={cn(
+        'rounded-full px-2 py-0.5 text-xs font-extrabold tracking-normal',
+        tone === 'plan' ? 'bg-primary-subtle text-primary' : 'bg-muted text-muted-foreground',
+      )}
+    >
+      {children}
+    </span>
+  )
+}
+
+function CycleView({ data, salary }: { data: BudgetData; salary: number | null }) {
+  const { cycle, rows, isCurrent } = data
+  const visible = rows.filter((r) => r.budget > 0 || r.spent > 0 || isCurrent)
+  const salaryDue = isCurrent && !cycle.salaryConfirmedAt && data.today >= cycle.startsOn
+  const totals = sumByKind(visible.map((r) => ({ kind: r.kind, amount: r.budget })))
+
+  return (
+    <>
+      {!isCurrent && <ModeAlert>Kamu sedang melihat anggaran dari periode sebelumnya</ModeAlert>}
 
       {salaryDue && (
         <Link to="/budget/salary" className="flex min-h-16 items-center gap-3 rounded-lg bg-warning-subtle px-4 py-3">
@@ -51,80 +112,47 @@ export function BudgetScreen({ cycleId, currentCycleId }: { cycleId: string; cur
         </Link>
       )}
 
-      <section aria-label="Total" className="rounded-lg border border-border bg-surface p-4">
-        <p className="text-sm font-semibold text-muted-foreground">{totals.remaining < 0 ? 'Lewat' : 'Sisa'}</p>
-        <p className={cn('text-3xl font-extrabold tracking-display tabular-nums', totals.remaining < 0 && 'text-danger')}>
-          {formatRupiah(Math.abs(totals.remaining))}
-        </p>
-        <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-          Terpakai {formatRupiah(totals.spent)} dari {formatRupiah(totals.budget)}
-        </p>
-      </section>
+      <SalarySplit salary={salary} totals={totals} />
 
-      {fixed.length > 0 && (
-        <Group title="Pengeluaran utama">
-          {fixed.map((row) => (
-            <CategoryRow key={row.categoryId} row={row} cycleId={cycle.id} />
-          ))}
-        </Group>
-      )}
-      {flexible.length > 0 && (
-        <Group title="Pengeluaran sekunder">
-          {flexible.map((row) => (
-            <CategoryRow key={row.categoryId} row={row} cycleId={cycle.id} />
-          ))}
-        </Group>
-      )}
-      {flexible.length + fixed.length === 0 && (
-        <p className="py-6 text-center text-sm text-muted-foreground">Belum ada anggaran di siklus ini.</p>
-      )}
+      {GROUPS.map((group) => {
+        const items = visible.filter((r) => r.kind === group.kind)
+        if (items.length === 0) return null
+        return (
+          <Group key={group.kind} title={group.title}>
+            {items.map((row) => (
+              <CategoryRow key={row.categoryId} row={row} cycleId={cycle.id} />
+            ))}
+          </Group>
+        )
+      })}
+      {visible.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">Belum ada anggaran di periode ini.</p>}
 
       {isCurrent && <Actions data={data} />}
-    </div>
+    </>
   )
 }
 
-function CycleLink({ cycleId, label, children }: { cycleId: string | null; label: string; children: ReactNode }) {
-  if (!cycleId) return <span className="size-11" aria-hidden />
-  return (
-    <Link to="/budget" search={{ cycle: cycleId }} aria-label={label} className="flex size-11 items-center justify-center rounded-md">
-      {children}
-    </Link>
-  )
-}
-
-function Group({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-2">
-      <h2 className="px-1 text-xs font-bold tracking-wide text-muted-foreground uppercase">{title}</h2>
-      <div className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">{children}</div>
-    </section>
-  )
-}
-
-/** Satu baris pos (tetap & fleksibel sama): bar + sisa. Tap → detail pos + transaksinya. */
+/** Baris pos: sisa di kanan, bar, "Terpakai/Terkumpul" + persen. Tap → detail pos. */
 function CategoryRow({ row, cycleId }: { row: BudgetRow; cycleId: string }) {
-  const danger = isCategoryInDanger(row)
-  const ratio = row.budget > 0 ? Math.min(1, row.spent / row.budget) : 1
+  const saving = row.kind === 'saving'
+  const tone = getRowTone(row.kind, row.budget, row.spent)
+  const right =
+    row.remaining < 0 ? `${saving ? 'lebih' : 'lewat'} ${formatRupiah(-row.remaining)}` : formatRupiah(row.remaining)
   return (
-    <Link
-      to="/budget/$categoryId"
-      params={{ categoryId: row.categoryId }}
-      search={{ cycle: cycleId }}
-      className="flex flex-col gap-2 px-4 py-3"
-    >
+    <Link to="/budget/$categoryId" params={{ categoryId: row.categoryId }} search={{ cycle: cycleId }} className="flex flex-col gap-2 px-4 py-3">
       <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="font-semibold">{row.name}</span>
-        <span className={cn('tabular-nums', danger ? 'font-bold text-danger' : 'text-muted-foreground')}>
-          {row.remaining < 0 ? `lewat ${formatRupiah(-row.remaining)}` : formatRupiah(row.remaining)}
-        </span>
+        <span className="min-w-0 truncate font-semibold">{row.name}</span>
+        <span className={cn('shrink-0 font-bold tabular-nums', row.remaining < 0 && (saving ? 'text-success' : 'text-danger'))}>{right}</span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-track">
-        <div className={cn('h-full rounded-full', danger ? 'bg-danger' : 'bg-primary')} style={{ width: `${ratio * 100}%` }} />
+        <div className={cn('h-full rounded-full', tone.bar)} style={{ width: `${Math.min(100, tone.percent)}%` }} />
       </div>
-      <p className="text-xs text-muted-foreground tabular-nums">
-        {formatRupiah(row.spent)} dari {formatRupiah(row.budget)}
-      </p>
+      <div className="flex justify-between gap-3 text-xs text-muted-foreground">
+        <span className="tabular-nums">
+          {saving ? 'Terkumpul' : 'Terpakai'} {formatRupiah(row.spent)}
+        </span>
+        <span className={cn('font-bold tabular-nums', tone.text)}>{tone.percent}%</span>
+      </div>
     </Link>
   )
 }
@@ -144,11 +172,16 @@ function Actions({ data }: { data: BudgetData }) {
       {adding && <NewCategorySheet cycleId={cycle.id} onClose={() => setAdding(false)} />}
       <section className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
         {nextPayday && (
-          <ActionLink
-            to="/budget/payday"
-            title="Gajian berikutnya"
-            hint={`${formatWeekdayDayMonth(nextPayday.date)}${nextPayday.isOverride ? ' · diubah manual' : ''}`}
-          />
+          <Link to="/budget/payday" className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
+            <span className="flex flex-col">
+              <span className="text-sm font-semibold">Gajian berikutnya</span>
+              <span className="text-xs text-muted-foreground">
+                {formatWeekdayDayMonth(nextPayday.date)}
+                {nextPayday.isOverride ? ' · diubah manual' : ''}
+              </span>
+            </span>
+            <NextIcon size={20} aria-hidden className="shrink-0 text-muted-foreground" />
+          </Link>
         )}
         {cycle.salaryConfirmedAt && cycle.salaryAmount && (
           <div className="flex min-h-14 items-center justify-between px-4">
@@ -161,16 +194,4 @@ function Actions({ data }: { data: BudgetData }) {
   )
 }
 
-type ActionLinkProps = { to: '/budget/payday'; title: string; hint?: string }
-
-function ActionLink({ title, hint, ...link }: ActionLinkProps) {
-  return (
-    <Link {...link} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
-      <span className="flex flex-col">
-        <span className="text-sm font-semibold">{title}</span>
-        {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
-      </span>
-      <NextIcon size={20} aria-hidden className="shrink-0 text-muted-foreground" />
-    </Link>
-  )
-}
+export { sumByKind }
