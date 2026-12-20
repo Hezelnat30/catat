@@ -6,7 +6,7 @@ export function SplashScreen() {
       className="splash fixed inset-0 z-50 flex flex-col justify-center bg-primary text-primary-foreground"
     >
       <div className="mx-auto flex w-full max-w-md flex-col gap-2 px-5">
-        <p className="text-[80px] leading-[80px] font-extrabold tracking-[-0.05em]">
+        <p className="text-[80px] leading-20 font-extrabold tracking-tighter">
           <span className="splash-word inline-block">catat</span>
           <span className="splash-dot text-[#f2c66d]">.</span>
         </p>

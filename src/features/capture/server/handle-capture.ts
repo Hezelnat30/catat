@@ -116,15 +116,9 @@ async function readCaptureRequest(request: Request): Promise<CaptureRequest | nu
  * `user_id` selalu dari lookup token, nggak pernah dari body. Isi teks & token nggak di-log.
  */
 export async function handleCapture(request: Request): Promise<Response> {
-  const startedAt = Date.now()
-  const log = (userId: string | null, status: string) =>
-    console.info(JSON.stringify({ route: 'capture', userId, status, ms: Date.now() - startedAt }))
 
   const token = readBearerToken(request)
-  if (!token) {
-    log(null, 'unauthorized')
-    return responses.unauthorized()
-  }
+  if (!token) return responses.unauthorized()
 
   try {
     const supabase = getSupabaseAdminClient()
@@ -137,17 +131,11 @@ export async function handleCapture(request: Request): Promise<Response> {
       .is('revoked_at', null)
       .maybeSingle()
     if (tokenError) throw tokenError
-    if (!connectToken) {
-      log(null, 'unauthorized')
-      return responses.unauthorized()
-    }
+    if (!connectToken) return responses.unauthorized()
     const userId = connectToken.user_id
 
     const capture = await readCaptureRequest(request)
-    if (!capture) {
-      log(userId, 'bad_request')
-      return responses.badRequest()
-    }
+    if (!capture) return responses.badRequest()
 
     // 2. Rate limit dari tabel drafts (memori nggak bisa dipakai di serverless).
     const windowStart = new Date(Date.now() - CAPTURE_RATE_WINDOW_SECONDS * 1000).toISOString()
@@ -157,10 +145,7 @@ export async function handleCapture(request: Request): Promise<Response> {
       .eq('connect_token_id', connectToken.id)
       .gt('received_at', windowStart)
     if (countError) throw countError
-    if ((count ?? 0) >= CAPTURE_RATE_LIMIT) {
-      log(userId, 'rate_limited')
-      return responses.rateLimited()
-    }
+    if ((count ?? 0) >= CAPTURE_RATE_LIMIT) return responses.rateLimited()
 
     // 3. Tandai token terpakai
     const { error: touchError } = await supabase
@@ -171,10 +156,7 @@ export async function handleCapture(request: Request): Promise<Response> {
 
     // 4. Parser (fungsi murni) + kunci anti dobel dari waktu struk, bukan waktu terima.
     const parsed = parseReceipt(capture.text)
-    if (!hasReceiptEvidence(capture.text, parsed)) {
-      log(userId, 'ignored_non_receipt')
-      return responses.ignored()
-    }
+    if (!hasReceiptEvidence(capture.text, parsed)) return responses.ignored()
     const parseStatus = getParseStatus(parsed)
     const dedupeKey = await buildDedupeKey(parsed, capture.text)
 
@@ -194,10 +176,7 @@ export async function handleCapture(request: Request): Promise<Response> {
     ])
     if (draftMatch.error) throw draftMatch.error
     if (transactionMatch.error) throw transactionMatch.error
-    if ((draftMatch.count ?? 0) > 0 || (transactionMatch.count ?? 0) > 0) {
-      log(userId, 'duplicate')
-      return responses.duplicate(parsed)
-    }
+    if ((draftMatch.count ?? 0) > 0 || (transactionMatch.count ?? 0) > 0) return responses.duplicate(parsed)
 
     // 6. Saran pos & rekening. Waktu struk nggak kebaca → pakai capturedAt / waktu terima.
     const suggestion = await suggestForReceipt(supabase, userId, parsed)
@@ -218,23 +197,12 @@ export async function handleCapture(request: Request): Promise<Response> {
       ref: receipt.ref,
       dedupe_key: dedupeKey,
     })
-    if (insertError?.code === UNIQUE_VIOLATION) {
-      log(userId, 'duplicate')
-      return responses.duplicate(parsed)
-    }
+    if (insertError?.code === UNIQUE_VIOLATION) return responses.duplicate(parsed)
     if (insertError) throw insertError
 
-    log(userId, parseStatus)
     if (parseStatus === 'failed') return responses.needsReview()
     return responses.draft({ ...suggestion, receipt }, parseStatus)
-  } catch (error) {
-    console.error(
-      JSON.stringify({
-        route: 'capture',
-        status: 'error',
-        message: error instanceof Error ? error.message : 'unknown',
-      }),
-    )
+  } catch {
     return responses.serverError()
   }
 }

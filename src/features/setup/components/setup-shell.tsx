@@ -1,7 +1,7 @@
-import { Link } from '@tanstack/react-router'
-import type { ComponentProps, ReactNode } from 'react'
 import { icons } from '@/constants/icons'
 import { cn } from '@/lib/cn'
+import { Link } from '@tanstack/react-router'
+import type { ComponentProps, ReactNode } from 'react'
 import { SETUP_PATHS, SETUP_STEPS } from '../constants'
 import type { SetupStep } from '../types'
 
@@ -46,7 +46,7 @@ export function SetupShell({ step, title, description, children, footer }: Setup
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <h1 className="text-2xl font-extrabold tracking-[-0.02em]">{title}</h1>
+        <h1 className="text-2xl font-extrabold tracking-display">{title}</h1>
         {description && <p className="text-sm leading-normal text-muted-foreground">{description}</p>}
       </div>
 

@@ -1,6 +1,6 @@
-import { Link } from '@tanstack/react-router'
-import type { Icon } from '@tabler/icons-react'
 import { icons } from '@/constants/icons'
+import type { Icon } from '@tabler/icons-react'
+import { Link } from '@tanstack/react-router'
 
 type Tab = {
   to: '/' | '/transactions' | '/budget' | '/settings'
@@ -33,7 +33,7 @@ export function BottomNav() {
               {/* Penanda tab aktif: garis primary 20×3 di atas ikon (PRD §9.2). */}
               <span
                 aria-hidden
-                className="h-[3px] w-5 rounded-full bg-transparent group-data-[status=active]:bg-primary"
+                className="h-0.75 w-5 rounded-full bg-transparent group-data-[status=active]:bg-primary"
               />
               <TabIcon size={20} aria-hidden className="transition-transform duration-150 group-active:scale-90" />
               {label}
