@@ -2,7 +2,7 @@ import { isSpendingCategory } from '@/lib/budget'
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
-import { CategoryField, FormDate, FormInput, WalletField } from '@/components/forms'
+import { CategoryField, FormDate, FormInput, WalletField } from '@/components/common/forms'
 import { Button } from '@/components/ui/button'
 import { showToast } from '@/components/ui/toast'
 import { icons } from '@/constants/icons'
@@ -173,12 +173,12 @@ function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySumm
               })}
               className="flex flex-col divide-y divide-border"
             >
-              <FormInput<DetailValues> name="amount" label="Nominal" rupiah enterKeyHint="done" />
+              <FormInput name="amount" label="Nominal" rupiah enterKeyHint="done" />
               {tx.type === 'expense' && (
-                <CategoryField<DetailValues> name="categoryId" label="Pos" options={summary.spend.filter(isSpendingCategory)} />
+                <CategoryField name="categoryId" label="Pos" options={summary.spend.filter(isSpendingCategory)} />
               )}
-              <WalletField<DetailValues> name="walletId" label={tx.type === 'income' ? 'Ke' : 'Dari'} wallets={summary.wallets} />
-              <FormDate<DetailValues> name="occurredAt" label="Tanggal" />
+              <WalletField name="walletId" label={tx.type === 'income' ? 'Ke' : 'Dari'} wallets={summary.wallets} />
+              <FormDate name="occurredAt" label="Tanggal" />
             </form>
           </FormProvider>
         )}

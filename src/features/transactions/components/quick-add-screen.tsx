@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useCanGoBack, useNavigate, useRouter } from '@tanstack/react-router'
 import { Controller, FormProvider, useForm, useWatch } from 'react-hook-form'
-import { CategoryField, FormDate, FormInput, Numpad, WalletField } from '@/components/forms'
+import { CategoryField, FormDate, FormInput, Numpad, WalletField } from '@/components/common/forms'
 import { Button } from '@/components/ui/button'
 import { Segmented } from '@/components/ui/segmented'
 import { showToast } from '@/components/ui/toast'
@@ -195,24 +195,24 @@ export function QuickAddScreen({ cycleId, prefill = {} }: { cycleId: string; pre
 
         <div className="flex flex-col divide-y divide-border rounded-[14px] border border-border bg-surface">
           {kind === 'expense' && (
-            <CategoryField<QuickAddValues> name="categoryId" label="Pos" options={spendingOptions} onValueChange={pickCategory} />
+            <CategoryField name="categoryId" label="Pos" options={spendingOptions} onValueChange={pickCategory} />
           )}
-          <WalletField<QuickAddValues> name="walletId" label={kind === 'income' ? 'Ke' : 'Dari'} wallets={summary.wallets} />
+          <WalletField name="walletId" label={kind === 'income' ? 'Ke' : 'Dari'} wallets={summary.wallets} />
           {kind === 'transfer' && (
-            <WalletField<QuickAddValues>
+            <WalletField
               name="toWalletId"
               label="Ke"
               hint={toWalletId === walletId ? 'Pilih rekening lain' : undefined}
               wallets={summary.wallets}
             />
           )}
-          {needsSavingPos && <CategoryField<QuickAddValues> name="savingCategoryId" label="Pos tabungan" options={savingOptions} />}
+          {needsSavingPos && <CategoryField name="savingCategoryId" label="Pos tabungan" options={savingOptions} />}
           {kind === 'transfer' && (
-            <FormInput<QuickAddValues> name="fee" label="Biaya admin" rupiah onValueChange={changeFee} enterKeyHint="done" placeholder="Opsional" />
+            <FormInput name="fee" label="Biaya admin" rupiah onValueChange={changeFee} enterKeyHint="done" placeholder="Opsional" />
           )}
-          {fee > 0 && <CategoryField<QuickAddValues> name="feeCategoryId" label="Pos admin" options={spendingOptions} />}
-          <FormDate<QuickAddValues> name="occurredAt" label="Tanggal" />
-          <FormInput<QuickAddValues> name="note" label="Catatan" placeholder="Opsional" maxLength={120} enterKeyHint="done" />
+          {fee > 0 && <CategoryField name="feeCategoryId" label="Pos admin" options={spendingOptions} />}
+          <FormDate name="occurredAt" label="Tanggal" />
+          <FormInput name="note" label="Catatan" placeholder="Opsional" maxLength={120} enterKeyHint="done" />
         </div>
 
         {followsDefault && (

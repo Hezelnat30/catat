@@ -1,17 +1,15 @@
 import { type ComponentProps, useId } from 'react'
-import { Controller, type FieldPath, type FieldValues, useFormContext } from 'react-hook-form'
+import { Controller, useFormContext } from 'react-hook-form'
+import { Field, FieldGroup, FieldDescription, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/cn'
 import { formatRupiahInput, parseRupiahInput } from '@/lib/money'
-import { FormRow } from './form-row'
 
 /** Maksimal 12 digit (Rp999.999.999.999), sama dengan Numpad. */
 const MAX_RUPIAH_DIGITS = 12
 
-type FormInputProps<T extends FieldValues> = Omit<
-  ComponentProps<'input'>,
-  'name' | 'value' | 'defaultValue' | 'onChange' | 'onBlur' | 'prefix'
-> & {
-  name: FieldPath<T>
+type FormInputProps = Omit<ComponentProps<'input'>, 'name' | 'value' | 'defaultValue' | 'onChange' | 'onBlur' | 'prefix'> & {
+  name: string
   label: string
   hint?: string
   /** Teks tetap di depan nilai, mis. "Rp". */
@@ -26,20 +24,11 @@ type FormInputProps<T extends FieldValues> = Omit<
  * Baris input di kartu form, terhubung ke `useForm` lewat `useFormContext` (wajib di dalam
  * `<FormProvider>`). Font 16px supaya Safari iPhone nggak auto-zoom saat fokus.
  */
-export function FormInput<T extends FieldValues>({
-  name,
-  label,
-  hint,
-  prefix,
-  rupiah = false,
-  onValueChange,
-  id,
-  className,
-  ...props
-}: FormInputProps<T>) {
-  const { control } = useFormContext<T>()
+export function FormInput({ name, label, hint, prefix, rupiah = false, onValueChange, id, className, ...props }: FormInputProps) {
+  const { control } = useFormContext()
   const fallbackId = useId()
   const inputId = id ?? fallbackId
+  const hintId = `${inputId}-hint`
   const shownPrefix = prefix ?? (rupiah ? 'Rp' : undefined)
 
   return (
@@ -47,15 +36,21 @@ export function FormInput<T extends FieldValues>({
       control={control}
       name={name}
       render={({ field, fieldState }) => (
-        <FormRow htmlFor={inputId} label={label} hint={hint}>
+        <Field orientation="horizontal">
+          <FieldGroup>
+            <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
+            {hint && <FieldDescription id={hintId}>{hint}</FieldDescription>}
+          </FieldGroup>
           <span className="flex min-w-0 flex-1 items-center justify-end gap-1">
             {shownPrefix && <span className="text-base font-semibold text-muted-foreground">{shownPrefix}</span>}
-            <input
+            <Input
+              variant="plain"
               id={inputId}
               ref={field.ref}
               name={field.name}
               autoComplete="off"
               inputMode={rupiah ? 'numeric' : undefined}
+              aria-describedby={hint ? hintId : undefined}
               aria-invalid={fieldState.invalid || undefined}
               value={rupiah ? formatRupiahInput(Number(field.value ?? 0)) : String(field.value ?? '')}
               onChange={(event) => {
@@ -65,15 +60,11 @@ export function FormInput<T extends FieldValues>({
                 onValueChange?.(next)
               }}
               onBlur={field.onBlur}
-              className={cn(
-                'h-11 min-w-0 flex-1 bg-transparent text-right text-base font-bold outline-none placeholder:font-medium placeholder:text-muted-foreground',
-                rupiah && 'tabular-nums',
-                className,
-              )}
+              className={cn(rupiah && 'tabular-nums', className)}
               {...props}
             />
           </span>
-        </FormRow>
+        </Field>
       )}
     />
   )

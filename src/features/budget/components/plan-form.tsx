@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useBlocker, useNavigate } from '@tanstack/react-router'
 import { type FormEvent, useRef, useState } from 'react'
-import { RupiahInput } from '@/components/forms'
+import { RupiahInput } from '@/components/common/forms'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
 import { showToast } from '@/components/ui/toast'

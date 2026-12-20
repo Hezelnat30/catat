@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { type FormEvent, useState } from 'react'
-import { RupiahInput } from '@/components/forms'
+import { RupiahInput } from '@/components/common/forms'
 import { Select } from '@/components/ui/select'
 import { icons } from '@/constants/icons'
 import type { CategoryKind } from '@/lib/budget'

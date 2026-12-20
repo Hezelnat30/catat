@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { type FormEvent, useState } from 'react'
-import { Controller, type FieldPath, type FieldValues, useFormContext } from 'react-hook-form'
+import { type FormEvent, useId, useState } from 'react'
+import { Controller, useFormContext } from 'react-hook-form'
+import { Field, FieldGroup, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Sheet } from '@/components/ui/sheet'
 import { icons } from '@/constants/icons'
 import { createCategory } from '@/features/categories/server/create-category'
@@ -12,9 +13,9 @@ import { invalidateMoneyQueries } from '@/lib/query'
 const NextIcon = icons.next
 const SearchIcon = icons.search
 
-type CategoryFieldProps<T extends FieldValues> = {
+type CategoryFieldProps = {
   /** Field berisi id pos (string | null). */
-  name: FieldPath<T>
+  name: string
   label: string
   hint?: string
   options: CategorySpend[]
@@ -23,9 +24,13 @@ type CategoryFieldProps<T extends FieldValues> = {
 }
 
 /** Baris "Pos ›" yang membuka sheet Pilih pos (PRD bagian 9.3), terhubung ke `useForm` lewat `useFormContext`. */
-export function CategoryField<T extends FieldValues>({ name, label, hint, options, onValueChange }: CategoryFieldProps<T>) {
-  const { control } = useFormContext<T>()
+export function CategoryField({ name, label, hint, options, onValueChange }: CategoryFieldProps) {
+  const { control } = useFormContext()
   const [open, setOpen] = useState(false)
+  const buttonId = useId()
+  const labelId = `${buttonId}-label`
+  const valueId = `${buttonId}-value`
+  const hintId = `${buttonId}-hint`
 
   return (
     <Controller
@@ -35,21 +40,32 @@ export function CategoryField<T extends FieldValues>({ name, label, hint, option
         const selected = options.find((o) => o.categoryId === field.value)
         return (
           <>
-            <button
-              ref={field.ref}
-              type="button"
-              onClick={() => setOpen(true)}
-              className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 px-4 text-left"
-            >
-              <span className="flex flex-col">
-                <span className="text-sm text-muted-foreground">{label}</span>
-                {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
-              </span>
-              <span className={cn('flex items-center gap-1 text-base font-bold', !selected && 'text-muted-foreground')}>
-                {selected?.name ?? 'Pilih pos'}
-                <NextIcon size={18} aria-hidden className="text-muted-foreground" />
-              </span>
-            </button>
+            <Field orientation="horizontal">
+              <FieldGroup>
+                <FieldLabel id={labelId} htmlFor={buttonId}>
+                  {label}
+                </FieldLabel>
+                {hint && <FieldDescription id={hintId}>{hint}</FieldDescription>}
+              </FieldGroup>
+              <button
+                id={buttonId}
+                ref={field.ref}
+                type="button"
+                onClick={() => setOpen(true)}
+                aria-labelledby={`${labelId} ${valueId}`}
+                aria-describedby={hint ? hintId : undefined}
+                aria-haspopup="dialog"
+                className={cn(
+                  'flex min-h-11 min-w-0 flex-1 cursor-pointer items-center justify-end gap-1 text-base font-bold',
+                  !selected && 'text-muted-foreground',
+                )}
+              >
+                <span id={valueId} className="truncate">
+                  {selected?.name ?? 'Pilih pos'}
+                </span>
+                <NextIcon size={18} aria-hidden className="shrink-0 text-muted-foreground" />
+              </button>
+            </Field>
             {open && (
               <CategoryPickerSheet
                 options={options}

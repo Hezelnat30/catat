@@ -1,9 +1,8 @@
-import type { FieldPath, FieldValues } from 'react-hook-form'
 import type { WalletBalance } from '@/features/transactions/types'
 import { FormSelect } from './form-select'
 
-type WalletFieldProps<T extends FieldValues> = {
-  name: FieldPath<T>
+type WalletFieldProps = {
+  name: string
   label: string
   hint?: string
   wallets: WalletBalance[]
@@ -11,9 +10,9 @@ type WalletFieldProps<T extends FieldValues> = {
 }
 
 /** Baris rekening = `FormSelect` berisi daftar rekening (native, keputusan owner). */
-export function WalletField<T extends FieldValues>({ name, label, hint, wallets, onValueChange }: WalletFieldProps<T>) {
+export function WalletField({ name, label, hint, wallets, onValueChange }: WalletFieldProps) {
   return (
-    <FormSelect<T>
+    <FormSelect
       name={name}
       label={label}
       hint={hint}
