@@ -8,7 +8,7 @@ import { showToast } from '@/components/ui/toast'
 import { icons } from '@/constants/icons'
 import { moneySummaryQueryOptions } from '@/features/cycle/queries'
 import { formatJakartaShort } from '@/lib/date'
-import { formatSignedRupiah } from '@/lib/money'
+import { formatRupiah, formatSignedRupiah } from '@/lib/money'
 import { invalidateMoneyQueries } from '@/lib/query'
 import { transactionQueryOptions } from '../queries'
 import { deleteTransaction, updateTransaction } from '../server/mutations'
@@ -16,6 +16,7 @@ import type { MoneySummary, TransactionDetail } from '../types'
 
 const BackIcon = icons.back
 const MemoryIcon = icons.merchantMemory
+const NextIcon = icons.next
 
 const TYPE_LABEL = { expense: 'Pengeluaran', income: 'Pemasukan', transfer: 'Transfer', adjustment: 'Penyesuaian saldo' } as const
 const SOURCE_APP_LABEL: Record<string, string> = { mybca: 'myBCA', blu: 'blu' }
@@ -72,6 +73,22 @@ function AdjustmentDetail({ tx, summary }: { tx: TransactionDetail; summary: Mon
         <Row label="Rekening" value={walletName} />
         <Row label="Waktu" value={formatJakartaShort(tx.occurredAt)} />
       </div>
+
+      {tx.reconciliation && (
+        <Link
+          to="/wallets/$walletId/reconciliations"
+          params={{ walletId: tx.reconciliation.walletId }}
+          className="flex min-h-14 items-center justify-between gap-3 rounded-[14px] border border-border bg-surface px-4 py-3"
+        >
+          <span className="flex flex-col">
+            <span className="text-sm text-muted-foreground">Dari cocokkan</span>
+            <span className="text-base font-bold tabular-nums">
+              {formatRupiah(tx.reconciliation.appBalance)} → {formatRupiah(tx.reconciliation.actualBalance)}
+            </span>
+          </span>
+          <NextIcon size={18} aria-hidden className="shrink-0 text-muted-foreground" />
+        </Link>
+      )}
 
       <p className="px-1 text-sm text-muted-foreground">
         Dibuat dari Cocokkan saldo buat selisih yang nggak ketahuan asalnya. Nggak motong pos mana pun.

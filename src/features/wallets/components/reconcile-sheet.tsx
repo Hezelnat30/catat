@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/sheet'
 import { icons } from '@/constants/icons'
 import { cn } from '@/lib/cn'
+import { formatJakartaDayMonth } from '@/lib/date'
 import { formatRupiah, formatRupiahInput } from '@/lib/money'
 import type { WalletDetail } from '../types'
 import { isBalanceChanged, useReconcile } from './use-reconcile'
@@ -67,6 +68,7 @@ function InputStep({
   digits,
   onDigits,
   onNext,
+  onLeave,
   pending,
   error,
 }: {
@@ -74,6 +76,8 @@ function InputStep({
   digits: string
   onDigits: (digits: string) => void
   onNext: () => void
+  /** Tutup sheet sebelum pindah ke daftar transaksi (link "sejak dicocokkan", link draft). */
+  onLeave: () => void
   pending: boolean
   error: string | null
 }) {
@@ -106,13 +110,29 @@ function InputStep({
           <InfoIcon size={20} aria-hidden className="mt-0.5 shrink-0 text-primary" />
           <p className="text-sm">
             Ada {wallet.pendingDrafts.count} draft {wallet.name} belum dicek.{' '}
-            <Link to="/draft/$draftId" params={{ draftId: wallet.pendingDrafts.firstId }} className="font-bold underline">
+            <Link
+              to="/draft/$draftId"
+              params={{ draftId: wallet.pendingDrafts.firstId }}
+              onClick={onLeave}
+              className="font-bold underline"
+            >
               Cek dulu
             </Link>
             , bisa jadi selisihnya dari situ.
           </p>
         </div>
       )}
+
+      <Link
+        to="/wallets/$walletId"
+        params={{ walletId: wallet.id }}
+        search={{ since: wallet.since.at }}
+        onClick={onLeave}
+        className="min-h-11 w-fit content-center text-sm font-bold underline"
+      >
+        Lihat {wallet.since.transactionCount} transaksi {wallet.name}{' '}
+        {wallet.since.reconciled ? `sejak dicocokkan ${formatJakartaDayMonth(wallet.since.at)}` : 'sejak rekening dibuat'}
+      </Link>
 
       <Numpad value={digits} onChange={onDigits} />
 
@@ -286,6 +306,7 @@ export function ReconcileSheet({ wallet, onClose }: { wallet: WalletDetail; onCl
             digits={digits}
             onDigits={setDigits}
             onNext={() => next(close)}
+            onLeave={onClose}
             pending={reconcile.isPending}
             error={error}
           />

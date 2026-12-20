@@ -20,7 +20,7 @@ export const getTransaction = createServerFn({ method: 'GET' })
     if (!tx) throw new Error('Transaksi nggak ketemu')
 
     const merchantKey = tx.merchant ? toMerchantKey(tx.merchant) : null
-    const [draft, rule, categories, wallets] = await Promise.all([
+    const [draft, rule, categories, wallets, reconciliation] = await Promise.all([
       tx.draft_id
         ? supabase.from('drafts').select('received_at').eq('id', tx.draft_id).maybeSingle()
         : Promise.resolve({ data: null, error: null }),
@@ -29,8 +29,13 @@ export const getTransaction = createServerFn({ method: 'GET' })
         : Promise.resolve({ data: null, error: null }),
       supabase.from('categories').select('id, name'),
       supabase.from('wallets').select('id, name'),
+      supabase
+        .from('wallet_reconciliations')
+        .select('wallet_id, app_balance, actual_balance')
+        .eq('transaction_id', id)
+        .maybeSingle(),
     ])
-    for (const result of [draft, rule, categories, wallets]) {
+    for (const result of [draft, rule, categories, wallets, reconciliation]) {
       if (result.error) throw new Error(result.error.message)
     }
     const categoryName = (categoryId: string | null) => categories.data?.find((c) => c.id === categoryId)?.name ?? null
@@ -56,6 +61,13 @@ export const getTransaction = createServerFn({ method: 'GET' })
             categoryName: categoryName(rule.data.category_id) ?? '?',
             walletName: walletName(rule.data.wallet_id) ?? '?',
             confirmCount: rule.data.confirm_count,
+          }
+        : null,
+      reconciliation: reconciliation.data
+        ? {
+            walletId: reconciliation.data.wallet_id,
+            appBalance: reconciliation.data.app_balance,
+            actualBalance: reconciliation.data.actual_balance,
           }
         : null,
     }

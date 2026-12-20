@@ -8,7 +8,12 @@ export const TRANSACTIONS_PAGE_SIZE = 30
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-export type TransactionFilter = { walletId: string | null; type: 'expense' | 'income' | null }
+export type TransactionFilter = {
+  walletId: string | null
+  type: 'expense' | 'income' | null
+  /** ISO: cuma transaksi sejak waktu ini (link "sejak dicocokkan" di Cocokkan saldo). */
+  since?: string | null
+}
 
 /** Posisi baris terakhir halaman sebelumnya (keyset: occurred_at desc, id desc). */
 export type TransactionCursor = { occurredAt: string; id: string }
@@ -36,10 +41,11 @@ export const getTransactions = createServerFn({ method: 'GET' })
       // UUID divalidasi karena ikut dirangkai ke string filter PostgREST.
       walletId: typeof input?.walletId === 'string' && UUID.test(input.walletId) ? input.walletId : null,
       type: input?.type === 'expense' || input?.type === 'income' ? input.type : null,
+      since: typeof input?.since === 'string' && !Number.isNaN(Date.parse(input.since)) ? new Date(input.since).toISOString() : null,
       cursor: toCursor(input?.cursor),
     }),
   )
-  .handler(async ({ data: { walletId, type, cursor } }): Promise<TransactionPage> => {
+  .handler(async ({ data: { walletId, type, since, cursor } }): Promise<TransactionPage> => {
     const supabase = getSupabaseServerClient()
     let query = supabase
       .from('transactions')
@@ -48,6 +54,7 @@ export const getTransactions = createServerFn({ method: 'GET' })
       .order('id', { ascending: false })
       .limit(TRANSACTIONS_PAGE_SIZE + 1)
     if (type) query = query.eq('type', type)
+    if (since) query = query.gte('occurred_at', since)
     const walletCondition = walletId
       ? `wallet_id.eq.${walletId},from_wallet_id.eq.${walletId},to_wallet_id.eq.${walletId}`
       : null

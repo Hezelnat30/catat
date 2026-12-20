@@ -6,7 +6,7 @@ import { getTransactions, type TransactionCursor, type TransactionFilter } from 
 /** Infinite query: halaman pertama dimuat di loader, sisanya saat scroll mendekati bawah. */
 export function transactionsQueryOptions(filter: TransactionFilter) {
   return infiniteQueryOptions({
-    queryKey: queryKeys.transactions(filter.walletId, filter.type),
+    queryKey: queryKeys.transactions(filter.walletId, filter.type, filter.since ?? null),
     queryFn: ({ pageParam }) => getTransactions({ data: { ...filter, cursor: pageParam } }),
     initialPageParam: null as TransactionCursor | null,
     getNextPageParam: (page) => page.nextCursor,

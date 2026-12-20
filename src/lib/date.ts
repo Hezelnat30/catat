@@ -76,6 +76,11 @@ export function formatJakartaTime(iso: string): string {
   return jakartaTime.format(new Date(iso))
 }
 
+/** ISO → "20 Des" (tanggal Jakarta). */
+export function formatJakartaDayMonth(iso: string): string {
+  return formatDayMonth(toJakartaDate(new Date(iso)))
+}
+
 /** "15 Des · 09.03" (jam Jakarta). */
 export function formatJakartaShort(iso: string): string {
   return `${formatDayMonth(toJakartaDate(new Date(iso)))} · ${formatJakartaTime(iso)}`
