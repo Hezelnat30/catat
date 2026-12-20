@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getSupabaseServerClient } from '@/integrations/supabase/server'
-import { computePayday } from '@/lib/cycle'
+import { toCategoryKind } from '@/features/cycle/server/get-money-summary'
+import { computePayday, type WeekendRule } from '@/lib/cycle'
 import { toJakartaDate } from '@/lib/date'
 import { assertId } from '@/lib/validate'
 import type { BudgetData, BudgetRow } from '../types'
@@ -27,8 +28,8 @@ export const getBudgetData = createServerFn({ method: 'GET' })
         .select('category_id, category_name, kind, budget, spent, remaining, sort')
         .eq('cycle_id', cycleId)
         .order('sort'),
-      supabase.from('categories').select('id, due_day'),
-      supabase.from('profiles').select('payday_day, salary_wallet_id').maybeSingle(),
+      supabase.from('categories').select('id, name, kind, due_day, sort, archived_at, active_from').order('sort'),
+      supabase.from('profiles').select('payday_day, payday_weekend_rule, salary_wallet_id').maybeSingle(),
       supabase.from('wallets').select('id, name').is('archived_at', null).order('sort'),
       supabase.from('next_budgets').select('category_id, amount'),
     ])
@@ -48,7 +49,7 @@ export const getBudgetData = createServerFn({ method: 'GET' })
             {
               categoryId: c.category_id,
               name: c.category_name,
-              kind: c.kind === 'fixed' ? ('fixed' as const) : ('flexible' as const),
+              kind: toCategoryKind(c.kind),
               dueDay: dueDay.get(c.category_id) ?? null,
               budget: c.budget ?? 0,
               spent: c.spent ?? 0,
@@ -65,6 +66,7 @@ export const getBudgetData = createServerFn({ method: 'GET' })
         .find((c) => c.salary_amount)?.salary_amount ?? null
 
     let nextPayday: BudgetData['nextPayday'] = null
+    let planPeriod: BudgetData['planPeriod'] = null
     const day = profile.data?.payday_day
     if (isCurrent && day) {
       // Bulan gajian berikutnya = bulan setelah tanggal nominal siklus ini.
@@ -79,6 +81,27 @@ export const getBudgetData = createServerFn({ method: 'GET' })
         .eq('month', monthStart)
         .maybeSingle()
       nextPayday = { date: row.ends_on, nominal, isOverride: !!override }
+      // Akhir siklus depan = gajian sebulan setelahnya (override bulan itu belum diketahui).
+      const next = new Date(`${nominal}T00:00:00Z`)
+      const nextMonth = next.getUTCMonth() + 1
+      const rule = (profile.data?.payday_weekend_rule ?? 'maju') as WeekendRule
+      planPeriod = {
+        startsOn: row.ends_on,
+        endsOn: computePayday({ day, rule }, next.getUTCFullYear() + Math.floor(nextMonth / 12), nextMonth % 12),
+      }
+    }
+
+    const planBase: BudgetData['planBase'] = []
+    if (isCurrent) {
+      const budgetOf = new Map(rows.map((r) => [r.categoryId, r.budget]))
+      for (const c of categories.data ?? []) {
+        if (c.archived_at) continue
+        const active = !c.active_from || c.active_from <= row.starts_on
+        const upcoming = !!c.active_from && c.active_from > row.starts_on
+        if (active || upcoming) {
+          planBase.push({ categoryId: c.id, name: c.name, kind: toCategoryKind(c.kind), current: active ? (budgetOf.get(c.id) ?? 0) : 0 })
+        }
+      }
     }
 
     return {
@@ -99,5 +122,8 @@ export const getBudgetData = createServerFn({ method: 'GET' })
       wallets: wallets.data ?? [],
       nextPayday,
       plan: Object.fromEntries((plan.data ?? []).map((p) => [p.category_id, p.amount])),
+      cycles: [...list].reverse().map((c) => ({ id: c.id, startsOn: c.starts_on, endsOn: c.ends_on })),
+      planBase,
+      planPeriod,
     }
   })

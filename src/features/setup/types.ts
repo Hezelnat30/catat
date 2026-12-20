@@ -1,3 +1,5 @@
+import type { WalletKind } from '@/features/transactions/types'
+import type { CategoryKind } from '@/lib/budget'
 import type { WeekendRule } from '@/lib/cycle'
 import type { SETUP_STEPS } from './constants'
 
@@ -10,11 +12,12 @@ export type SetupWallet = {
   role: string | null
   last4: string | null
   openingBalance: number
+  kind: WalletKind
 }
 
 export type SetupBudgetItem = {
   name: string
-  kind: 'fixed' | 'flexible'
+  kind: CategoryKind
   amount: number
   walletId: string | null
   isSystem: boolean

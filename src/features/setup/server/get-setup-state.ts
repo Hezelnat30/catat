@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
+import { toCategoryKind } from '@/features/cycle/server/get-money-summary'
 import { getSupabaseServerClient } from '@/integrations/supabase/server'
 import type { WeekendRule } from '@/lib/cycle'
 import { toJakartaDate } from '@/lib/date'
@@ -15,7 +16,7 @@ export const getSetupState = createServerFn({ method: 'GET' }).handler(async ():
   const [wallets, profile, cycle, receiptBanks] = await Promise.all([
     supabase
       .from('wallets')
-      .select('id, name, bank_code, role, last4, opening_balance')
+      .select('id, name, bank_code, role, last4, opening_balance, kind')
       .is('archived_at', null)
       .order('sort'),
     supabase.from('profiles').select('payday_day, payday_weekend_rule, salary_wallet_id').maybeSingle(),
@@ -39,7 +40,7 @@ export const getSetupState = createServerFn({ method: 'GET' }).handler(async ():
       .sort((a, b) => a.categories.sort - b.categories.sort)
       .map((row) => ({
         name: row.categories.name,
-        kind: row.categories.kind === 'fixed' ? 'fixed' : 'flexible',
+        kind: toCategoryKind(row.categories.kind),
         amount: row.amount,
         walletId: row.categories.default_wallet_id,
         isSystem: row.categories.is_system,
@@ -55,6 +56,7 @@ export const getSetupState = createServerFn({ method: 'GET' }).handler(async ():
       role: w.role,
       last4: w.last4,
       openingBalance: w.opening_balance,
+      kind: w.kind === 'savings' ? 'savings' : 'regular',
     })),
     payday: {
       day: profile.data?.payday_day ?? null,

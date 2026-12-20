@@ -4,13 +4,12 @@ import { type FormEvent, useState } from 'react'
 import { EmptyState } from '@/components/common'
 import { RupiahInput } from '@/components/forms'
 import { Button } from '@/components/ui/button'
-import { Segmented } from '@/components/ui/segmented'
 import { Sheet } from '@/components/ui/sheet'
 import { showToast } from '@/components/ui/toast'
 import { icons } from '@/constants/icons'
 import { isCategoryInDanger } from '@/lib/budget'
 import { cn } from '@/lib/cn'
-import { addDays, formatDayMonth, formatJakartaShort } from '@/lib/date'
+import { formatJakartaShort, formatPeriod } from '@/lib/date'
 import { formatRupiah, parseRupiahInput } from '@/lib/money'
 import { invalidateMoneyQueries } from '@/lib/query'
 import { categoryDetailQueryOptions } from '../queries'
@@ -20,13 +19,8 @@ import { BudgetHeader } from './budget-header'
 
 const InfoIcon = icons.info
 
-type Scope = 'forward' | 'once'
+const KIND_LABEL = { fixed: 'Pengeluaran utama', flexible: 'Pengeluaran sekunder', saving: 'Tabungan' } as const
 
-/** "25 Nov – 24 Des 2026". `endsOn` = hari gajian berikutnya (eksklusif). */
-function formatPeriod(startsOn: string, endsOn: string) {
-  const last = addDays(endsOn, -1)
-  return `${formatDayMonth(startsOn)} – ${formatDayMonth(last)} ${last.slice(0, 4)}`
-}
 
 /** Detail satu pos: sisa siklus itu, ubah/hapus anggaran, daftar pengeluarannya. */
 export function CategoryDetailScreen({
@@ -42,7 +36,8 @@ export function CategoryDetailScreen({
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
-  const danger = isCategoryInDanger(data)
+  const saving = data.kind === 'saving'
+  const danger = !saving && isCategoryInDanger(data)
   const ratio = data.budget > 0 ? Math.min(1, data.spent / data.budget) : 1
 
   const remove = useMutation({
@@ -60,7 +55,7 @@ export function CategoryDetailScreen({
 
   return (
     <div className="flex flex-col gap-3.5 py-6">
-      <BudgetHeader title={data.name} subtitle={data.kind === 'fixed' ? 'Pengeluaran utama' : 'Pengeluaran sekunder'} />
+      <BudgetHeader title={data.name} subtitle={KIND_LABEL[data.kind]} />
 
       <p className="flex items-start gap-2.5 rounded-md bg-primary-subtle px-4 py-3 text-sm text-primary">
         <InfoIcon size={18} aria-hidden className="mt-0.5 shrink-0" />
@@ -70,15 +65,15 @@ export function CategoryDetailScreen({
       </p>
 
       <section className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-4">
-        <p className="text-sm font-semibold text-muted-foreground">{data.remaining < 0 ? 'Lewat' : 'Sisa'}</p>
+        <p className="text-sm font-semibold text-muted-foreground">{data.remaining < 0 ? (saving ? 'Lebih' : 'Lewat') : saving ? 'Kurang' : 'Sisa'}</p>
         <p className={cn('text-3xl font-extrabold tracking-display tabular-nums', danger && 'text-danger')}>
           {formatRupiah(Math.abs(data.remaining))}
         </p>
         <div className="h-1.5 overflow-hidden rounded-full bg-track">
-          <div className={cn('h-full rounded-full', danger ? 'bg-danger' : 'bg-primary')} style={{ width: `${ratio * 100}%` }} />
+          <div className={cn('h-full rounded-full', saving ? 'bg-success' : danger ? 'bg-danger' : 'bg-primary')} style={{ width: `${ratio * 100}%` }} />
         </div>
         <p className="text-sm text-muted-foreground tabular-nums">
-          Terpakai {formatRupiah(data.spent)} dari {formatRupiah(data.budget)}
+          {saving ? 'Terkumpul' : 'Terpakai'} {formatRupiah(data.spent)} dari {formatRupiah(data.budget)}
         </p>
       </section>
 
@@ -103,7 +98,9 @@ export function CategoryDetailScreen({
         Transaksi · {data.transactions.length}
       </h2>
       {data.transactions.length === 0 ? (
-        <EmptyState title="Belum ada pengeluaran">Pengeluaran di pos ini bakal muncul di sini.</EmptyState>
+        <EmptyState title={saving ? 'Belum ada setoran' : 'Belum ada pengeluaran'}>
+          {saving ? 'Pindah ke rekening tabungan dengan pos ini bakal muncul di sini.' : 'Pengeluaran di pos ini bakal muncul di sini.'}
+        </EmptyState>
       ) : (
         <ul className="m-0 flex list-none flex-col rounded-[14px] border border-border bg-surface p-0">
           {data.transactions.map((t) => (
@@ -119,7 +116,10 @@ export function CategoryDetailScreen({
                     {t.walletName} · {formatJakartaShort(t.occurredAt)}
                   </span>
                 </span>
-                <span className="shrink-0 text-base font-bold tabular-nums">−{formatRupiah(t.amount)}</span>
+                <span className={cn('shrink-0 text-base font-bold tabular-nums', saving && 'text-success')}>
+                  {saving ? '+' : '−'}
+                  {formatRupiah(t.amount)}
+                </span>
               </Link>
             </li>
           ))}
@@ -129,24 +129,21 @@ export function CategoryDetailScreen({
   )
 }
 
-/**
- * Ubah nominal satu pos. Di siklus berjalan ada pilihan berlaku: "bulan ini dan seterusnya"
- * (default) atau "bulan ini aja". Siklus lama cuma mengubah siklus itu.
- */
+/** Ubah nominal satu pos di periode ini. Rencana periode depan diatur lewat Periode → Rencana. */
 function EditBudgetSheet({ data, isCurrent, onClose }: { data: CategoryDetail; isCurrent: boolean; onClose: () => void }) {
   const queryClient = useQueryClient()
-  const [scope, setScope] = useState<Scope>('forward')
 
   const save = useMutation({
     mutationFn: (amount: number) =>
       setCategoryBudget({
-        data: { cycleId: data.cycle.id, categoryId: data.categoryId, amount, forward: isCurrent && scope === 'forward' },
+        // Pos yang sudah ada di Rencana: rencananya dipertahankan. Selain itu siklus depan ikut angka ini.
+        data: { cycleId: data.cycle.id, categoryId: data.categoryId, amount, forward: isCurrent && !data.planned },
       }),
     onSuccess: async (_, amount) => {
       await invalidateMoneyQueries(queryClient)
       showToast({
         title: `Anggaran ${data.name} · ${formatRupiah(amount)}`,
-        description: isCurrent ? (scope === 'forward' ? 'Berlaku bulan ini dan seterusnya.' : 'Cuma bulan ini.') : undefined,
+        description: isCurrent && data.planned ? 'Rencana periode depan nggak berubah.' : undefined,
       })
     },
   })
@@ -169,25 +166,7 @@ function EditBudgetSheet({ data, isCurrent, onClose }: { data: CategoryDetail; i
               <RupiahInput name="amount" defaultValue={data.budget} placeholder="0" className="w-36" />
             </span>
           </label>
-          {isCurrent && (
-            <div className="flex flex-col gap-1.5">
-              <span className="px-1 text-sm text-muted-foreground">Berlaku</span>
-              <Segmented
-                label="Berlaku"
-                value={scope}
-                onChange={setScope}
-                options={[
-                  { value: 'forward', label: 'Seterusnya' },
-                  { value: 'once', label: 'Bulan ini aja' },
-                ]}
-              />
-              <p className="px-1 text-sm text-muted-foreground">
-                {scope === 'forward'
-                  ? 'Siklus berikutnya ikut angka ini.'
-                  : `Siklus berikutnya balik ke ${formatRupiah(data.budget)}.`}
-              </p>
-            </div>
-          )}
+
           {save.error && (
             <p role="alert" className="text-sm font-bold text-danger">
               {save.error.message}

@@ -104,3 +104,16 @@ export function addDays(isoDate: string, days: number): string {
   date.setUTCDate(date.getUTCDate() + days)
   return date.toISOString().slice(0, 10)
 }
+
+/**
+ * Periode siklus buat label: "25 Nov – 24 Des 2026", beda tahun "25 Des 2026 – 24 Jan 2027".
+ * `endsOn` = hari gajian berikutnya (eksklusif), jadi hari terakhir = sehari sebelumnya.
+ */
+export function formatPeriod(startsOn: string, endsOn: string): string {
+  const last = addDays(endsOn, -1)
+  const startYear = startsOn.slice(0, 4)
+  const lastYear = last.slice(0, 4)
+  return startYear === lastYear
+    ? `${formatDayMonth(startsOn)} – ${formatDayMonth(last)} ${lastYear}`
+    : `${formatDayMonth(startsOn)} ${startYear} – ${formatDayMonth(last)} ${lastYear}`
+}

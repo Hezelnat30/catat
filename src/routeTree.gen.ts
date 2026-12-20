@@ -34,6 +34,7 @@ import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/ind
 import { Route as AppSettingsShortcutRouteImport } from './routes/_app/settings/shortcut'
 import { Route as AppTransactionsIndexRouteImport } from './routes/_app/transactions/index'
 import { Route as AppTransactionsTransactionIdRouteImport } from './routes/_app/transactions/$transactionId'
+import { Route as AppWalletsWalletIdRouteImport } from './routes/_app/wallets/$walletId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -160,6 +161,11 @@ const AppTransactionsTransactionIdRoute =
     path: '/transactions/$transactionId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppWalletsWalletIdRoute = AppWalletsWalletIdRouteImport.update({
+  id: '/wallets/$walletId',
+  path: '/wallets/$walletId',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -183,6 +189,7 @@ export interface FileRoutesByFullPath {
   '/draft/$draftId': typeof AppDraftDraftIdRoute
   '/settings/shortcut': typeof AppSettingsShortcutRoute
   '/transactions/$transactionId': typeof AppTransactionsTransactionIdRoute
+  '/wallets/$walletId': typeof AppWalletsWalletIdRoute
   '/budget/': typeof AppBudgetIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
   '/transactions/': typeof AppTransactionsIndexRoute
@@ -208,6 +215,7 @@ export interface FileRoutesByTo {
   '/draft/$draftId': typeof AppDraftDraftIdRoute
   '/settings/shortcut': typeof AppSettingsShortcutRoute
   '/transactions/$transactionId': typeof AppTransactionsTransactionIdRoute
+  '/wallets/$walletId': typeof AppWalletsWalletIdRoute
   '/budget': typeof AppBudgetIndexRoute
   '/settings': typeof AppSettingsIndexRoute
   '/transactions': typeof AppTransactionsIndexRoute
@@ -236,6 +244,7 @@ export interface FileRoutesById {
   '/_app/draft/$draftId': typeof AppDraftDraftIdRoute
   '/_app/settings/shortcut': typeof AppSettingsShortcutRoute
   '/_app/transactions/$transactionId': typeof AppTransactionsTransactionIdRoute
+  '/_app/wallets/$walletId': typeof AppWalletsWalletIdRoute
   '/_app/budget/': typeof AppBudgetIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/transactions/': typeof AppTransactionsIndexRoute
@@ -264,6 +273,7 @@ export interface FileRouteTypes {
     | '/draft/$draftId'
     | '/settings/shortcut'
     | '/transactions/$transactionId'
+    | '/wallets/$walletId'
     | '/budget/'
     | '/settings/'
     | '/transactions/'
@@ -289,6 +299,7 @@ export interface FileRouteTypes {
     | '/draft/$draftId'
     | '/settings/shortcut'
     | '/transactions/$transactionId'
+    | '/wallets/$walletId'
     | '/budget'
     | '/settings'
     | '/transactions'
@@ -316,6 +327,7 @@ export interface FileRouteTypes {
     | '/_app/draft/$draftId'
     | '/_app/settings/shortcut'
     | '/_app/transactions/$transactionId'
+    | '/_app/wallets/$walletId'
     | '/_app/budget/'
     | '/_app/settings/'
     | '/_app/transactions/'
@@ -507,6 +519,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTransactionsTransactionIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/wallets/$walletId': {
+      id: '/_app/wallets/$walletId'
+      path: '/wallets/$walletId'
+      fullPath: '/wallets/$walletId'
+      preLoaderRoute: typeof AppWalletsWalletIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -519,6 +538,7 @@ interface AppRouteChildren {
   AppDraftDraftIdRoute: typeof AppDraftDraftIdRoute
   AppSettingsShortcutRoute: typeof AppSettingsShortcutRoute
   AppTransactionsTransactionIdRoute: typeof AppTransactionsTransactionIdRoute
+  AppWalletsWalletIdRoute: typeof AppWalletsWalletIdRoute
   AppBudgetIndexRoute: typeof AppBudgetIndexRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
   AppTransactionsIndexRoute: typeof AppTransactionsIndexRoute
@@ -533,6 +553,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDraftDraftIdRoute: AppDraftDraftIdRoute,
   AppSettingsShortcutRoute: AppSettingsShortcutRoute,
   AppTransactionsTransactionIdRoute: AppTransactionsTransactionIdRoute,
+  AppWalletsWalletIdRoute: AppWalletsWalletIdRoute,
   AppBudgetIndexRoute: AppBudgetIndexRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
   AppTransactionsIndexRoute: AppTransactionsIndexRoute,

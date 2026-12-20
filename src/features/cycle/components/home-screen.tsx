@@ -10,6 +10,7 @@ import {
   type BudgetTotals,
   getBudgetStatus,
   getBudgetTotals,
+  isSpendingCategory,
 } from '@/lib/budget'
 import { cn } from '@/lib/cn'
 import { daysBetween, formatDayMonth } from '@/lib/date'
@@ -20,6 +21,7 @@ import { SpendingChart } from './spending-chart'
 const PaydayIcon = icons.payday
 const WarningIcon = icons.warning
 const WalletIcon = icons.wallet
+const SavingsIcon = icons.savings
 const NextIcon = icons.next
 const { safe: SafeIcon, receipt: ReceiptIcon, over: OverIcon } = icons.homeStatus
 
@@ -28,7 +30,8 @@ export function HomeScreen({ cycleId }: { cycleId: string }) {
   const { data } = useSuspenseQuery(moneySummaryQueryOptions(cycleId))
   const { cycle, today, spend, wallets, nextNominalPayday } = data
 
-  const totals = getBudgetTotals(spend)
+  // Pos tabungan bukan pengeluaran: nggak ikut status & sisa Beranda.
+  const totals = getBudgetTotals(spend.filter(isSpendingCategory))
   const status = getBudgetStatus(totals)
   const daysUntilPayday = Math.max(1, daysBetween(today, cycle.endsOn))
   const isEarly = nextNominalPayday !== null && cycle.endsOn < nextNominalPayday
@@ -123,7 +126,7 @@ type SlotProps = { data: MoneySummary; totals: BudgetTotals; status: BudgetStatu
  */
 function StatusSlot({ data, totals, status, daysUntilPayday }: SlotProps) {
   const percentLeft = totals.budget > 0 ? Math.max(0, Math.round((totals.remaining / totals.budget) * 100)) : 0
-  const over = data.spend.filter((c) => c.remaining < 0)
+  const over = data.spend.filter((c) => isSpendingCategory(c) && c.remaining < 0)
 
   if (data.drafts[0]) {
     const count = data.drafts.length
@@ -205,56 +208,69 @@ function SlotBody({
   )
 }
 
-/** Satu baris total saldo; rincian per rekening di sheet (rapi berapa pun jumlah rekeningnya). */
-function WalletRow({ wallets }: { wallets: MoneySummary['wallets'] }) {
+type Wallets = MoneySummary['wallets']
+
+/**
+ * Saldo dipisah: rekening biasa (bisa dipakai) dan tabungan, dua baris dalam satu kartu.
+ * Rincian per rekening di sheet, dikelompokkan per jenis.
+ */
+function WalletRow({ wallets }: { wallets: Wallets }) {
   const [open, setOpen] = useState(false)
-  const total = wallets.reduce((sum, w) => sum + w.balance, 0)
+  const regular = wallets.filter((w) => w.kind !== 'savings')
+  const savings = wallets.filter((w) => w.kind === 'savings')
+  const sum = (list: Wallets) => list.reduce((total, w) => total + w.balance, 0)
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="flex h-14 w-full cursor-pointer items-center gap-3 rounded-lg border border-border bg-surface px-3.5 text-left"
-      >
-        <WalletIcon size={20} aria-hidden className="text-primary" />
-        <span className="flex-1 text-sm font-semibold text-muted-foreground">Saldo · {wallets.length} rekening</span>
-        <span className={cn('text-base font-extrabold tabular-nums', total < 0 && 'text-danger')}>{formatRupiah(total)}</span>
-        <NextIcon size={18} aria-hidden className="text-muted-foreground" />
-      </button>
+      <div className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
+        <button type="button" onClick={() => setOpen(true)} className="flex h-14 w-full cursor-pointer items-center gap-3 px-3.5 text-left">
+          <WalletIcon size={20} aria-hidden className="text-primary" />
+          <span className="flex-1 text-sm font-semibold text-muted-foreground">Saldo · {regular.length} rekening</span>
+          <span className={cn('text-base font-extrabold tabular-nums', sum(regular) < 0 && 'text-danger')}>{formatRupiah(sum(regular))}</span>
+          <NextIcon size={18} aria-hidden className="text-muted-foreground" />
+        </button>
+        {savings.length > 0 && (
+          <button type="button" onClick={() => setOpen(true)} className="flex h-13 w-full cursor-pointer items-center gap-3 px-3.5 text-left">
+            <SavingsIcon size={20} aria-hidden className="text-success" />
+            <span className="flex-1 text-sm font-semibold text-muted-foreground">Tabungan</span>
+            <span className="text-base font-extrabold tabular-nums">{formatRupiah(sum(savings))}</span>
+            <NextIcon size={18} aria-hidden className="text-muted-foreground" />
+          </button>
+        )}
+      </div>
       {open && (
-        <Sheet
-          label="Saldo rekening"
-          onClose={() => setOpen(false)}
-          header={
-            <div className="flex items-baseline justify-between">
-              <h2 className="text-xl font-extrabold">Saldo rekening</h2>
-              <span className="text-base font-extrabold tabular-nums">{formatRupiah(total)}</span>
-            </div>
-          }
-        >
-          <ul className="m-0 flex list-none flex-col rounded-[14px] border border-border bg-surface p-0">
-            {wallets.map((wallet) => (
-              <li key={wallet.id} className="border-b border-border last:border-b-0">
-                <Link
-                  to="/transactions"
-                  search={{ wallet: wallet.id }}
-                  className="flex min-h-15 items-center justify-between gap-3 px-4"
-                >
-                  <span className="text-base font-bold">{wallet.name}</span>
-                  <span className="flex items-center gap-1">
-                    <span className={cn('text-base font-extrabold tabular-nums', wallet.balance < 0 && 'text-danger')}>
-                      {formatRupiah(wallet.balance)}
-                    </span>
-                    <NextIcon size={18} aria-hidden className="text-muted-foreground" />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p className="px-1 text-sm text-muted-foreground">Tap rekening buat lihat transaksinya.</p>
+        <Sheet label="Rekening" onClose={() => setOpen(false)} header={<h2 className="text-xl font-extrabold">Rekening</h2>}>
+          <WalletGroup title="Bisa dipakai" wallets={regular} total={sum(regular)} />
+          {savings.length > 0 && <WalletGroup title="Tabungan" wallets={savings} total={sum(savings)} />}
+          <p className="px-1 text-sm text-muted-foreground tabular-nums">Total semua rekening {formatRupiah(sum(wallets))}</p>
         </Sheet>
       )}
     </>
+  )
+}
+
+function WalletGroup({ title, wallets, total }: { title: string; wallets: Wallets; total: number }) {
+  return (
+    <section className="flex flex-col gap-2">
+      <h3 className="flex justify-between px-1 text-xs font-bold tracking-wide text-muted-foreground uppercase">
+        <span>{title}</span>
+        <span className="tabular-nums">{formatRupiah(total)}</span>
+      </h3>
+      <ul className="m-0 flex list-none flex-col rounded-[14px] border border-border bg-surface p-0">
+        {wallets.map((wallet) => (
+          <li key={wallet.id} className="border-b border-border last:border-b-0">
+            <Link to="/wallets/$walletId" params={{ walletId: wallet.id }} className="flex min-h-15 items-center justify-between gap-3 px-4">
+              <span className="text-base font-bold">{wallet.name}</span>
+              <span className="flex items-center gap-1">
+                <span className={cn('text-base font-extrabold tabular-nums', wallet.balance < 0 && 'text-danger')}>
+                  {formatRupiah(wallet.balance)}
+                </span>
+                <NextIcon size={18} aria-hidden className="text-muted-foreground" />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

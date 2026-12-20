@@ -17,7 +17,7 @@ export function PaydayStep({ state }: { state: SetupState }) {
   const navigate = useNavigate()
   const [day, setDay] = useState(state.payday.day ?? 25)
   const [rule, setRule] = useState<WeekendRule>(state.payday.rule)
-  const [walletId, setWalletId] = useState(state.payday.salaryWalletId ?? state.wallets[0]?.id ?? '')
+  const [walletId, setWalletId] = useState(state.payday.salaryWalletId ?? state.wallets.find((w) => w.kind === 'regular')?.id ?? '')
 
   const mutation = useMutation({
     mutationFn: () => saveSetupPayday({ data: { day, rule, salaryWalletId: walletId } }),
@@ -83,7 +83,7 @@ export function PaydayStep({ state }: { state: SetupState }) {
           onChange={(event) => setWalletId(event.currentTarget.value)}
           className="h-11 min-w-36 text-sm"
         >
-          {state.wallets.map((wallet) => (
+          {state.wallets.filter((w) => w.kind === 'regular').map((wallet) => (
             <option key={wallet.id} value={wallet.id}>
               {wallet.name}
             </option>

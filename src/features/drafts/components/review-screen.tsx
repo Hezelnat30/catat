@@ -1,3 +1,4 @@
+import { isSpendingCategory } from '@/lib/budget'
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -195,7 +196,7 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
                 <CategoryField
                   label="Pos"
                   hint={draft.suggestedCategoryId && categoryId === draft.suggestedCategoryId ? 'saran dari nama merchant' : undefined}
-                  options={summary.spend}
+                  options={summary.spend.filter(isSpendingCategory)}
                   value={categoryId}
                   onChange={setCategoryId}
                 />

@@ -36,7 +36,7 @@ export const archiveCategory = createServerFn({ method: 'POST' })
     if (error) throw new Error(error.message)
   })
 
-export type AddCategoryInput = { cycleId: string; name: string; kind: 'fixed' | 'flexible'; amount: number }
+export type AddCategoryInput = { cycleId: string; name: string; kind: 'fixed' | 'flexible' | 'saving'; amount: number }
 
 /** Pos baru + anggarannya di siklus ini (`add_category`). */
 export const addCategory = createServerFn({ method: 'POST' })
@@ -44,7 +44,7 @@ export const addCategory = createServerFn({ method: 'POST' })
     const name = cleanText(input?.name, 40)
     if (!name) throw new Error('Nama pos kosong')
     if (!Number.isSafeInteger(input.amount) || input.amount < 0) throw new Error('Nominal anggaran nggak valid')
-    return { cycleId: assertId(input.cycleId, 'Siklus'), name, kind: input.kind === 'fixed' ? 'fixed' : 'flexible', amount: input.amount }
+    return { cycleId: assertId(input.cycleId, 'Siklus'), name, kind: input.kind === 'fixed' || input.kind === 'saving' ? input.kind : 'flexible', amount: input.amount }
   })
   .handler(async ({ data }): Promise<string> => {
     const { data: id, error } = await getSupabaseServerClient().rpc('add_category', {
@@ -84,6 +84,39 @@ export const confirmSalary = createServerFn({ method: 'POST' })
       p_cycle_id: data.cycleId,
       p_amount: data.amount,
       p_wallet_id: data.walletId,
+    })
+    if (error) throw new Error(error.message)
+  })
+
+export type SaveNextPlanInput = {
+  items: { categoryId: string; amount: number }[]
+  newPos: { name: string; kind: 'fixed' | 'flexible' | 'saving'; amount: number }[]
+}
+
+function toAmount(value: unknown): number {
+  if (!Number.isSafeInteger(value) || (value as number) < 0) throw new Error('Nominal anggaran nggak valid')
+  return value as number
+}
+
+/** Rencana siklus depan, disimpan sekaligus (`save_next_plan`): nominal semua pos + pos baru. */
+export const saveNextPlan = createServerFn({ method: 'POST' })
+  .validator((input: SaveNextPlanInput): SaveNextPlanInput => {
+    if (!Array.isArray(input?.items) || input.items.length > 100) throw new Error('Daftar pos nggak valid')
+    if (!Array.isArray(input.newPos) || input.newPos.length > 20) throw new Error('Pos baru kebanyakan')
+    return {
+      items: input.items.map((item) => ({ categoryId: assertId(item.categoryId, 'Pos'), amount: toAmount(item.amount) })),
+      newPos: input.newPos.map((pos) => {
+        const name = cleanText(pos.name, 40)
+        if (!name) throw new Error('Nama pos baru kosong')
+        const kind = pos.kind === 'fixed' || pos.kind === 'saving' ? pos.kind : 'flexible'
+        return { name, kind, amount: toAmount(pos.amount) }
+      }),
+    }
+  })
+  .handler(async ({ data }) => {
+    const { error } = await getSupabaseServerClient().rpc('save_next_plan', {
+      p_items: data.items.map((item) => ({ category_id: item.categoryId, amount: item.amount })),
+      p_new: data.newPos,
     })
     if (error) throw new Error(error.message)
   })

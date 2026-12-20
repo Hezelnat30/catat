@@ -7,6 +7,7 @@ import { Segmented } from '@/components/ui/segmented'
 import { showToast } from '@/components/ui/toast'
 import { moneySummaryQueryOptions } from '@/features/cycle/queries'
 import { icons } from '@/constants/icons'
+import { isSpendingCategory } from '@/lib/budget'
 import { cn } from '@/lib/cn'
 import { formatRupiah, formatRupiahInput } from '@/lib/money'
 import { invalidateMoneyQueries } from '@/lib/query'
@@ -15,6 +16,9 @@ import { createManualTransaction, createManualTransfer } from '../server/mutatio
 const CloseIcon = icons.close
 
 type Kind = 'expense' | 'income' | 'transfer'
+
+/** Pos biaya admin terakhir dipakai, biar transfer berikutnya langsung kepilih. */
+const FEE_CATEGORY_KEY = 'catat:fee-category'
 
 /** Tambah manual (PRD bagian 9.3): langsung jadi transaksi, tanpa draft. Pindah = transfer antar rekening sendiri. */
 export function QuickAddScreen({ cycleId }: { cycleId: string }) {
@@ -31,8 +35,27 @@ export function QuickAddScreen({ cycleId }: { cycleId: string }) {
   const [toWalletId, setToWalletId] = useState(summary.wallets[1]?.id ?? '')
   const [occurredAt, setOccurredAt] = useState(() => new Date().toISOString())
   const [note, setNote] = useState('')
+  const [savingCategoryId, setSavingCategoryId] = useState<string | null>(null)
+  const [feeDigits, setFeeDigits] = useState('')
+  const [feeCategoryId, setFeeCategoryId] = useState<string | null>(null)
 
   const amount = Number(digits || 0)
+  const fee = kind === 'transfer' ? Number(feeDigits || 0) : 0
+  const spendingOptions = summary.spend.filter(isSpendingCategory)
+  const savingOptions = summary.spend.filter((c) => c.kind === 'saving')
+  const toWallet = summary.wallets.find((w) => w.id === toWalletId)
+  // Ke rekening tabungan: pilih pos tabungan yang diisi (satu pos = otomatis).
+  const needsSavingPos = kind === 'transfer' && toWallet?.kind === 'savings' && savingOptions.length > 0
+  const savingPos = needsSavingPos ? (savingCategoryId ?? savingOptions[0]?.categoryId ?? null) : null
+
+  function changeFee(value: string) {
+    const next = value.replace(/\D/g, '').slice(0, 9)
+    setFeeDigits(next)
+    if (next && !feeCategoryId) {
+      const last = window.localStorage.getItem(FEE_CATEGORY_KEY)
+      if (last && spendingOptions.some((c) => c.categoryId === last)) setFeeCategoryId(last)
+    }
+  }
   const category = summary.spend.find((c) => c.categoryId === categoryId)
   const wallet = summary.wallets.find((w) => w.id === walletId)
   const defaultWalletId = categoryId ? summary.categoryWallet[categoryId] : undefined
@@ -48,18 +71,20 @@ export function QuickAddScreen({ cycleId }: { cycleId: string }) {
   const save = useMutation({
     mutationFn: () =>
       kind === 'transfer'
-        ? createManualTransfer({ data: { fromWalletId: walletId, toWalletId, amount, occurredAt, note } })
+        ? createManualTransfer({
+            data: { fromWalletId: walletId, toWalletId, amount, occurredAt, note, categoryId: savingPos, fee, feeCategoryId: fee ? feeCategoryId : null },
+          })
         : createManualTransaction({
             data: { type: kind, amount, categoryId: kind === 'expense' ? categoryId : null, walletId, occurredAt, note },
           }),
     onSuccess: async () => {
       await invalidateMoneyQueries(queryClient)
-      const toWallet = summary.wallets.find((w) => w.id === toWalletId)
+      if (fee && feeCategoryId) window.localStorage.setItem(FEE_CATEGORY_KEY, feeCategoryId)
       showToast({
         title: `Tersimpan · ${kind === 'expense' ? '−' : kind === 'income' ? '+' : ''}${formatRupiah(amount)}`,
         description:
           kind === 'transfer'
-            ? `${wallet?.name} → ${toWallet?.name}`
+            ? `${wallet?.name} → ${toWallet?.name}${fee ? ` · admin ${formatRupiah(fee)}` : ''}`
             : [kind === 'expense' ? category?.name : 'Pemasukan', wallet?.name].filter(Boolean).join(' · '),
       })
       navigate({ to: '/' })
@@ -69,7 +94,8 @@ export function QuickAddScreen({ cycleId }: { cycleId: string }) {
   const canSave =
     amount > 0 &&
     !!walletId &&
-    (kind === 'income' || (kind === 'expense' ? !!categoryId : !!toWalletId && toWalletId !== walletId))
+    (kind === 'income' ||
+      (kind === 'expense' ? !!categoryId : !!toWalletId && toWalletId !== walletId && (!fee || !!feeCategoryId)))
 
   return (
     // Muat satu layar di atas bottom nav (57px + safe area): numpad + Simpan nempel di bawah.
@@ -108,7 +134,7 @@ export function QuickAddScreen({ cycleId }: { cycleId: string }) {
 
       <div className="flex flex-col divide-y divide-border rounded-[14px] border border-border bg-surface">
         {kind === 'expense' && (
-          <CategoryField label="Pos" options={summary.spend} value={categoryId} onChange={pickCategory} />
+          <CategoryField label="Pos" options={spendingOptions} value={categoryId} onChange={pickCategory} />
         )}
         <WalletField
           id="add-wallet"
@@ -127,6 +153,28 @@ export function QuickAddScreen({ cycleId }: { cycleId: string }) {
             onChange={setToWalletId}
           />
         )}
+        {needsSavingPos && (
+          <CategoryField label="Pos tabungan" options={savingOptions} value={savingPos} onChange={setSavingCategoryId} />
+        )}
+        {kind === 'transfer' && (
+          <label className="flex min-h-14 items-center justify-between gap-3 px-4">
+            <span className="text-sm text-muted-foreground">Biaya admin</span>
+            <span className="flex items-center gap-1">
+              <span className="text-base font-semibold text-muted-foreground">Rp</span>
+              <input
+                value={formatRupiahInput(Number(feeDigits || 0)) || ''}
+                onChange={(event) => changeFee(event.currentTarget.value)}
+                inputMode="numeric"
+                placeholder="Opsional"
+                aria-label="Biaya admin"
+                className="w-28 bg-transparent text-right text-base font-semibold tabular-nums outline-none"
+              />
+            </span>
+          </label>
+        )}
+        {fee > 0 && (
+          <CategoryField label="Pos admin" options={spendingOptions} value={feeCategoryId} onChange={setFeeCategoryId} />
+        )}
         <DateTimeField id="add-time" label="Tanggal" value={occurredAt} onChange={setOccurredAt} />
         <label className="flex min-h-14 items-center justify-between gap-3 px-4">
           <span className="text-sm text-muted-foreground">Catatan</span>
@@ -140,9 +188,6 @@ export function QuickAddScreen({ cycleId }: { cycleId: string }) {
         </label>
       </div>
 
-      {kind === 'transfer' && (
-        <p className="px-1 text-sm text-muted-foreground">Biaya admin (kalau ada) dicatat terpisah lewat Keluar.</p>
-      )}
       {followsDefault && (
         <p className="px-1 text-sm text-muted-foreground">
           Rekening ikut default pos: {category.name} → {wallet.name}.

@@ -1,0 +1,43 @@
+import { createServerFn } from '@tanstack/react-start'
+import { getSupabaseServerClient } from '@/integrations/supabase/server'
+import { assertId } from '@/lib/validate'
+import type { WalletDetail } from '../types'
+
+type Input = { walletId: string; cycleId: string }
+
+/** Saldo rekening + total masuk/keluar di siklus berjalan (tanggal Jakarta). */
+export const getWalletDetail = createServerFn({ method: 'GET' })
+  .validator((input: Input): Input => ({ walletId: assertId(input.walletId, 'Rekening'), cycleId: assertId(input.cycleId, 'Siklus') }))
+  .handler(async ({ data: { walletId, cycleId } }): Promise<WalletDetail> => {
+    const supabase = getSupabaseServerClient()
+    const [wallet, cycle] = await Promise.all([
+      supabase.from('wallet_balances').select('wallet_id, name, balance, kind').eq('wallet_id', walletId).single(),
+      supabase.from('cycles').select('starts_on, ends_on').eq('id', cycleId).single(),
+    ])
+    if (wallet.error) throw new Error(wallet.error.message)
+    if (cycle.error) throw new Error(cycle.error.message)
+
+    const { data: rows, error } = await supabase
+      .from('transactions')
+      .select('type, amount, wallet_id, from_wallet_id, to_wallet_id')
+      .or(`wallet_id.eq.${walletId},from_wallet_id.eq.${walletId},to_wallet_id.eq.${walletId}`)
+      .gte('occurred_at', `${cycle.data.starts_on}T00:00:00+07:00`)
+      .lt('occurred_at', `${cycle.data.ends_on}T00:00:00+07:00`)
+    if (error) throw new Error(error.message)
+
+    let moneyIn = 0
+    let moneyOut = 0
+    for (const t of rows ?? []) {
+      if ((t.type === 'income' && t.wallet_id === walletId) || (t.type === 'transfer' && t.to_wallet_id === walletId)) moneyIn += t.amount
+      if ((t.type === 'expense' && t.wallet_id === walletId) || (t.type === 'transfer' && t.from_wallet_id === walletId)) moneyOut += t.amount
+    }
+    return {
+      id: walletId,
+      name: wallet.data.name ?? 'Rekening',
+      kind: wallet.data.kind === 'savings' ? 'savings' : 'regular',
+      balance: wallet.data.balance ?? 0,
+      moneyIn,
+      moneyOut,
+      cycle: { startsOn: cycle.data.starts_on, endsOn: cycle.data.ends_on },
+    }
+  })
