@@ -1,13 +1,13 @@
-import '@tanstack/react-start/server-only'
 import {
-  CAPTURE_RATE_LIMIT,
-  CAPTURE_RATE_WINDOW_SECONDS,
-  CAPTURE_TEXT_MAX_LENGTH,
+    CAPTURE_RATE_LIMIT,
+    CAPTURE_RATE_WINDOW_SECONDS,
+    CAPTURE_TEXT_MAX_LENGTH,
 } from '@/constants/app'
 import { getSupabaseAdminClient } from '@/integrations/supabase/admin'
 import type { Json } from '@/integrations/supabase/database.types'
 import { sha256Hex } from '@/lib/hash'
 import { formatRupiah } from '@/lib/money'
+import '@tanstack/react-start/server-only'
 import { getParseStatus, hasReceiptEvidence, parseReceipt, toMerchantKey } from '../parsers'
 import type { CaptureRequest, CaptureResponseBody, ParseStatus, ParsedReceipt } from '../types'
 import { type Suggestion, suggestForReceipt } from './suggest'
@@ -153,6 +153,14 @@ export async function handleCapture(request: Request): Promise<Response> {
       .update({ last_used_at: new Date().toISOString() })
       .eq('id', connectToken.id)
     if (touchError) throw touchError
+
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('setup_step')
+      .eq('user_id', userId)
+      .maybeSingle()
+    if (profileError) throw profileError
+    if (profile?.setup_step === 'tes') return responses.ignored()
 
     // 4. Parser (fungsi murni) + kunci anti dobel dari waktu struk, bukan waktu terima.
     const parsed = parseReceipt(capture.text)

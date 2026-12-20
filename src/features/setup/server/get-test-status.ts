@@ -1,10 +1,10 @@
-import { createServerFn } from '@tanstack/react-start'
 import { getSupabaseServerClient } from '@/integrations/supabase/server'
+import { createServerFn } from '@tanstack/react-start'
 
 export type SetupTestStatus = {
   connected: boolean
   /** Capture pertama sejak layar tes dibuka. */
-  capture: { receivedAt: string; preview: string } | null
+  capture: { receivedAt: string } | null
 }
 
 /** Dipolling layar tes: Shortcut pernah terhubung + ada capture baru sejak `since`. */
@@ -15,22 +15,16 @@ export const getSetupTestStatus = createServerFn({ method: 'GET' })
   })
   .handler(async ({ data: since }): Promise<SetupTestStatus> => {
     const supabase = getSupabaseServerClient()
-    const [token, draft] = await Promise.all([
-      supabase.from('connect_tokens_safe').select('last_used_at').is('revoked_at', null).maybeSingle(),
-      supabase
-        .from('drafts')
-        .select('received_at, raw_text')
-        .gte('received_at', since)
-        .order('received_at')
-        .limit(1)
-        .maybeSingle(),
-    ])
-    if (token.error) throw new Error(token.error.message)
-    if (draft.error) throw new Error(draft.error.message)
+    const { data: token, error } = await supabase
+      .from('connect_tokens_safe')
+      .select('last_used_at')
+      .is('revoked_at', null)
+      .maybeSingle()
+    if (error) throw new Error(error.message)
 
-    const preview = draft.data?.raw_text?.replace(/\s+/g, ' ').trim().slice(0, 32) ?? ''
+    const receivedAt = token?.last_used_at
     return {
-      connected: Boolean(token.data?.last_used_at),
-      capture: draft.data?.received_at ? { receivedAt: draft.data.received_at, preview } : null,
+      connected: Boolean(receivedAt),
+      capture: receivedAt && Date.parse(receivedAt) >= Date.parse(since) ? { receivedAt } : null,
     }
   })

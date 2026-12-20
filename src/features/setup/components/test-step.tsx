@@ -1,11 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
 import { icons } from '@/constants/icons'
 import { sessionQueryOptions } from '@/features/auth'
 import { cn } from '@/lib/cn'
-import { completeSetup } from '../server/save-setup'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
 import { getSetupTestStatus } from '../server/get-test-status'
+import { completeSetup } from '../server/save-setup'
 import { FormError, SetupPrimaryButton, SetupShell } from './setup-shell'
 
 const CheckIcon = icons.success
@@ -82,9 +82,9 @@ export function TestStep() {
           detail={capture ? `diterima ${jakartaTime.format(new Date(capture.receivedAt))}` : 'nunggu ketukan'}
         />
         <CheckRow
-          done={Boolean(capture?.preview)}
-          title="Teks kebaca"
-          detail={capture?.preview ? `“${capture.preview}…”` : 'nunggu teks'}
+          done={Boolean(capture)}
+          title="Capture tes nggak disimpan"
+          detail={capture ? 'hasil tes nggak masuk draft' : 'nunggu ketukan'}
         />
       </ul>
 
