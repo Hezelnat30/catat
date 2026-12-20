@@ -35,6 +35,7 @@ import { Route as AppSettingsShortcutRouteImport } from './routes/_app/settings/
 import { Route as AppTransactionsIndexRouteImport } from './routes/_app/transactions/index'
 import { Route as AppTransactionsTransactionIdRouteImport } from './routes/_app/transactions/$transactionId'
 import { Route as AppWalletsWalletIdIndexRouteImport } from './routes/_app/wallets/$walletId/index'
+import { Route as AppWalletsWalletIdReconciliationsRouteImport } from './routes/_app/wallets/$walletId/reconciliations'
 import { Route as AppWalletsWalletIdReconcileKindRouteImport } from './routes/_app/wallets/$walletId/reconcile.$kind'
 
 const AppRoute = AppRouteImport.update({
@@ -167,6 +168,12 @@ const AppWalletsWalletIdIndexRoute = AppWalletsWalletIdIndexRouteImport.update({
   path: '/wallets/$walletId/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppWalletsWalletIdReconciliationsRoute =
+  AppWalletsWalletIdReconciliationsRouteImport.update({
+    id: '/wallets/$walletId/reconciliations',
+    path: '/wallets/$walletId/reconciliations',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppWalletsWalletIdReconcileKindRoute =
   AppWalletsWalletIdReconcileKindRouteImport.update({
     id: '/wallets/$walletId/reconcile/$kind',
@@ -199,6 +206,7 @@ export interface FileRoutesByFullPath {
   '/budget/': typeof AppBudgetIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
   '/transactions/': typeof AppTransactionsIndexRoute
+  '/wallets/$walletId/reconciliations': typeof AppWalletsWalletIdReconciliationsRoute
   '/wallets/$walletId/': typeof AppWalletsWalletIdIndexRoute
   '/wallets/$walletId/reconcile/$kind': typeof AppWalletsWalletIdReconcileKindRoute
 }
@@ -226,6 +234,7 @@ export interface FileRoutesByTo {
   '/budget': typeof AppBudgetIndexRoute
   '/settings': typeof AppSettingsIndexRoute
   '/transactions': typeof AppTransactionsIndexRoute
+  '/wallets/$walletId/reconciliations': typeof AppWalletsWalletIdReconciliationsRoute
   '/wallets/$walletId': typeof AppWalletsWalletIdIndexRoute
   '/wallets/$walletId/reconcile/$kind': typeof AppWalletsWalletIdReconcileKindRoute
 }
@@ -256,6 +265,7 @@ export interface FileRoutesById {
   '/_app/budget/': typeof AppBudgetIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/transactions/': typeof AppTransactionsIndexRoute
+  '/_app/wallets/$walletId/reconciliations': typeof AppWalletsWalletIdReconciliationsRoute
   '/_app/wallets/$walletId/': typeof AppWalletsWalletIdIndexRoute
   '/_app/wallets/$walletId/reconcile/$kind': typeof AppWalletsWalletIdReconcileKindRoute
 }
@@ -286,6 +296,7 @@ export interface FileRouteTypes {
     | '/budget/'
     | '/settings/'
     | '/transactions/'
+    | '/wallets/$walletId/reconciliations'
     | '/wallets/$walletId/'
     | '/wallets/$walletId/reconcile/$kind'
   fileRoutesByTo: FileRoutesByTo
@@ -313,6 +324,7 @@ export interface FileRouteTypes {
     | '/budget'
     | '/settings'
     | '/transactions'
+    | '/wallets/$walletId/reconciliations'
     | '/wallets/$walletId'
     | '/wallets/$walletId/reconcile/$kind'
   id:
@@ -342,6 +354,7 @@ export interface FileRouteTypes {
     | '/_app/budget/'
     | '/_app/settings/'
     | '/_app/transactions/'
+    | '/_app/wallets/$walletId/reconciliations'
     | '/_app/wallets/$walletId/'
     | '/_app/wallets/$walletId/reconcile/$kind'
   fileRoutesById: FileRoutesById
@@ -539,6 +552,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWalletsWalletIdIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/wallets/$walletId/reconciliations': {
+      id: '/_app/wallets/$walletId/reconciliations'
+      path: '/wallets/$walletId/reconciliations'
+      fullPath: '/wallets/$walletId/reconciliations'
+      preLoaderRoute: typeof AppWalletsWalletIdReconciliationsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/wallets/$walletId/reconcile/$kind': {
       id: '/_app/wallets/$walletId/reconcile/$kind'
       path: '/wallets/$walletId/reconcile/$kind'
@@ -561,6 +581,7 @@ interface AppRouteChildren {
   AppBudgetIndexRoute: typeof AppBudgetIndexRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
   AppTransactionsIndexRoute: typeof AppTransactionsIndexRoute
+  AppWalletsWalletIdReconciliationsRoute: typeof AppWalletsWalletIdReconciliationsRoute
   AppWalletsWalletIdIndexRoute: typeof AppWalletsWalletIdIndexRoute
   AppWalletsWalletIdReconcileKindRoute: typeof AppWalletsWalletIdReconcileKindRoute
 }
@@ -577,6 +598,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppBudgetIndexRoute: AppBudgetIndexRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
   AppTransactionsIndexRoute: AppTransactionsIndexRoute,
+  AppWalletsWalletIdReconciliationsRoute:
+    AppWalletsWalletIdReconciliationsRoute,
   AppWalletsWalletIdIndexRoute: AppWalletsWalletIdIndexRoute,
   AppWalletsWalletIdReconcileKindRoute: AppWalletsWalletIdReconcileKindRoute,
 }

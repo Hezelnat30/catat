@@ -10,7 +10,7 @@ export const getWalletDetail = createServerFn({ method: 'GET' })
   .validator((input: Input): Input => ({ walletId: assertId(input.walletId, 'Rekening'), cycleId: assertId(input.cycleId, 'Siklus') }))
   .handler(async ({ data: { walletId, cycleId } }): Promise<WalletDetail> => {
     const supabase = getSupabaseServerClient()
-    const [wallet, cycle, drafts] = await Promise.all([
+    const [wallet, cycle, drafts, walletRow, lastRec] = await Promise.all([
       supabase.from('wallet_balances').select('wallet_id, name, balance, kind').eq('wallet_id', walletId).single(),
       supabase.from('cycles').select('starts_on, ends_on').eq('id', cycleId).single(),
       supabase
@@ -19,10 +19,29 @@ export const getWalletDetail = createServerFn({ method: 'GET' })
         .eq('status', 'pending')
         .eq('suggested_wallet_id', walletId)
         .order('received_at'),
+      supabase.from('wallets').select('created_at').eq('id', walletId).single(),
+      supabase
+        .from('wallet_reconciliations')
+        .select('created_at, diff')
+        .eq('wallet_id', walletId)
+        .is('undone_at', null)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
     ])
     if (wallet.error) throw new Error(wallet.error.message)
     if (cycle.error) throw new Error(cycle.error.message)
     if (drafts.error) throw new Error(drafts.error.message)
+    if (walletRow.error) throw new Error(walletRow.error.message)
+    if (lastRec.error) throw new Error(lastRec.error.message)
+
+    const sinceAt = lastRec.data?.created_at ?? walletRow.data.created_at
+    const { count: sinceCount, error: countError } = await supabase
+      .from('transactions')
+      .select('id', { count: 'exact', head: true })
+      .or(`wallet_id.eq.${walletId},from_wallet_id.eq.${walletId},to_wallet_id.eq.${walletId}`)
+      .gte('occurred_at', sinceAt)
+    if (countError) throw new Error(countError.message)
 
     const { data: rows, error } = await supabase
       .from('transactions')
@@ -47,5 +66,7 @@ export const getWalletDetail = createServerFn({ method: 'GET' })
       moneyOut,
       cycle: { startsOn: cycle.data.starts_on, endsOn: cycle.data.ends_on },
       pendingDrafts: { count: drafts.data.length, firstId: drafts.data[0]?.id ?? null },
+      lastReconciliation: lastRec.data ? { createdAt: lastRec.data.created_at, diff: lastRec.data.diff } : null,
+      since: { at: sinceAt, reconciled: !!lastRec.data, transactionCount: sinceCount ?? 0 },
     }
   })

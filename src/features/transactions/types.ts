@@ -64,6 +64,8 @@ export type TransactionDetail = {
   ref: string | null
   capturedAt: string | null
   merchantRule: { categoryName: string; walletName: string; confirmCount: number } | null
+  /** Riwayat Cocokkan saldo yang membuat transaksi ini ("Dari cocokkan"). */
+  reconciliation: { walletId: string; appBalance: number; actualBalance: number } | null
 }
 
 export type ReviewData = {
