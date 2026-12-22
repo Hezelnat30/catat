@@ -36,9 +36,9 @@ export function BottomNav() {
               {prominent ? (
                 <span
                   aria-hidden
-                 className="absolute -top-2 left-1/2 flex size-12 -translate-x-1/2 items-center justify-center rounded-full bg-primary text-on-brand"
+                 className="absolute -top-1.5 left-1/2 flex size-14 -translate-x-1/2 items-center justify-center rounded-full bg-primary text-on-brand"
                 >
-                  <TabIcon size={26} aria-hidden />
+                  <TabIcon size={30} aria-hidden />
                 </span>
               ) : (
                 <>
