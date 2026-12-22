@@ -1,9 +1,7 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import { Link, useNavigate } from '@tanstack/react-router'
-import { type FormEvent, useState } from 'react'
 import { EmptyState } from '@/components/common'
 import { RupiahInput } from '@/components/common/forms'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Sheet } from '@/components/ui/sheet'
 import { showToast } from '@/components/ui/toast'
 import { icons } from '@/constants/icons'
@@ -12,8 +10,11 @@ import { cn } from '@/lib/cn'
 import { formatJakartaShort, formatPeriod } from '@/lib/date'
 import { formatRupiah, parseRupiahInput } from '@/lib/money'
 import { invalidateMoneyQueries } from '@/lib/query'
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { type FormEvent, useState } from 'react'
 import { categoryDetailQueryOptions } from '../queries'
-import { archiveCategory, setCategoryBudget } from '../server/mutations'
+import { archiveCategory, updateCategoryAndBudget } from '../server/mutations'
 import type { CategoryDetail } from '../types'
 import { BudgetHeader } from './budget-header'
 
@@ -39,6 +40,7 @@ export function CategoryDetailScreen({
   const saving = data.kind === 'saving'
   const danger = !saving && isCategoryInDanger(data)
   const ratio = data.budget > 0 ? Math.min(1, data.spent / data.budget) : 1
+
 
   const remove = useMutation({
     mutationFn: () => archiveCategory({ data: categoryId }),
@@ -129,36 +131,44 @@ export function CategoryDetailScreen({
   )
 }
 
-/** Ubah nominal satu pos di periode ini. Rencana periode depan diatur lewat Periode → Rencana. */
+/** Ubah nama pos dan nominal di periode ini. Rencana periode depan diatur lewat Periode → Rencana. */
 function EditBudgetSheet({ data, isCurrent, onClose }: { data: CategoryDetail; isCurrent: boolean; onClose: () => void }) {
   const queryClient = useQueryClient()
 
   const save = useMutation({
-    mutationFn: (amount: number) =>
-      setCategoryBudget({
-        // Pos yang sudah ada di Rencana: rencananya dipertahankan. Selain itu siklus depan ikut angka ini.
-        data: { cycleId: data.cycle.id, categoryId: data.categoryId, amount, forward: isCurrent && !data.planned },
+    mutationFn: ({ name, amount }: { name: string; amount: number }) =>
+      updateCategoryAndBudget({
+        data: {
+          cycleId: data.cycle.id,
+          categoryId: data.categoryId,
+          name,
+          amount,
+          forward: isCurrent && !data.planned,
+        },
       }),
-    onSuccess: async (_, amount) => {
+    onSuccess: async () => {
       await invalidateMoneyQueries(queryClient)
-      showToast({
-        title: `Anggaran ${data.name} · ${formatRupiah(amount)}`,
-        description: isCurrent && data.planned ? 'Rencana periode depan nggak berubah.' : undefined,
-      })
+      showToast({ title: 'Perubahan tersimpan' })
     },
   })
 
   return (
-    <Sheet label={`Ubah anggaran ${data.name}`} onClose={onClose} header={<h2 className="text-xl font-extrabold">Ubah anggaran {data.name}</h2>}>
+    <Sheet label={`Ubah pos ${data.name}`} onClose={onClose} header={<h2 className="text-xl font-extrabold">Ubah pos</h2>}>
       {(close) => (
         <form
           onSubmit={(event: FormEvent<HTMLFormElement>) => {
             event.preventDefault()
-            const amount = parseRupiahInput(String(new FormData(event.currentTarget).get('amount') ?? ''))
-            save.mutate(amount, { onSuccess: close })
+            const values = new FormData(event.currentTarget)
+            const name = String(values.get('name') ?? '').trim()
+            const amount = parseRupiahInput(String(values.get('amount') ?? ''))
+            save.mutate({ name, amount }, { onSuccess: close })
           }}
           className="flex flex-col gap-3.5"
         >
+          <label className="flex flex-col gap-1.5 text-sm font-semibold">
+            Nama pos
+            <Input name="name" defaultValue={data.name} required maxLength={40} />
+          </label>
           <label className="flex min-h-16 items-center justify-between gap-3 rounded-md border border-border bg-surface px-4">
             <span className="text-sm text-muted-foreground">Anggaran</span>
             <span className="flex items-center gap-1.5">

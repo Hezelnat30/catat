@@ -1,6 +1,6 @@
-import { createServerFn } from '@tanstack/react-start'
 import { getSupabaseServerClient } from '@/integrations/supabase/server'
 import { assertAmount, assertId, assertIso, cleanText } from '@/lib/validate'
+import { createServerFn } from '@tanstack/react-start'
 
 export type ManualTransactionInput = {
   type: 'expense' | 'income'
@@ -95,9 +95,10 @@ export type UpdateTransactionInput = {
   categoryId: string | null
   walletId: string
   occurredAt: string
+  note: string
 }
 
-/** Ubah nominal/pos/rekening/waktu pengeluaran atau pemasukan (satu baris). */
+/** Ubah nominal/pos/rekening/waktu/catatan pengeluaran atau pemasukan (satu baris). */
 export const updateTransaction = createServerFn({ method: 'POST' })
   .validator((input: UpdateTransactionInput): UpdateTransactionInput => ({
     id: assertId(input.id, 'Transaksi'),
@@ -105,6 +106,7 @@ export const updateTransaction = createServerFn({ method: 'POST' })
     categoryId: input.categoryId === null ? null : assertId(input.categoryId, 'Pos'),
     walletId: assertId(input.walletId, 'Rekening'),
     occurredAt: assertIso(input.occurredAt),
+    note: cleanText(input.note, 240),
   }))
   .handler(async ({ data }) => {
     const supabase = getSupabaseServerClient()
@@ -119,6 +121,7 @@ export const updateTransaction = createServerFn({ method: 'POST' })
         category_id: tx.type === 'expense' ? data.categoryId : null,
         wallet_id: data.walletId,
         occurred_at: data.occurredAt,
+        note: data.note || null,
       })
       .eq('id', data.id)
     if (error) throw new Error(error.message)

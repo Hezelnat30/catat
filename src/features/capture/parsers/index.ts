@@ -10,7 +10,7 @@ export { parseWithAI } from './parse-with-ai'
 export function detectApp(text: string): SourceApp {
   if (/No\.?\s*Ref\.?\s*blu|haloblu/i.test(text) || (/Transaksi Berhasil/i.test(text) && /Tipe Transaksi/i.test(text)))
     return 'blu'
-  if (/(QRIS Payment|Payment|Transfer) Successful|^RRN$|Payment to/im.test(text)) return 'mybca'
+  if (/(QRIS Payment|Payment|Transfer) Successful|Flazz Top Up Successful|^RRN$|Payment to/im.test(text)) return 'mybca'
   return 'unknown'
 }
 

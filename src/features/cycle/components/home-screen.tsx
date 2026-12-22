@@ -1,4 +1,4 @@
-import { Fab } from '@/components/common'
+
 import { Sheet } from '@/components/ui/sheet'
 import { icons } from '@/constants/icons'
 import type { MoneySummary } from '@/features/transactions/types'
@@ -68,7 +68,6 @@ export function HomeScreen({ cycleId }: { cycleId: string }) {
         <SpendingChart days={data.dailySpend} today={today} />
       </section>
 
-      <Fab />
     </div>
   )
 }
@@ -222,22 +221,28 @@ function WalletRow({ wallets }: { wallets: Wallets }) {
 
   return (
     <>
-      <div className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
-        <button type="button" onClick={() => setOpen(true)} className="flex h-14 w-full cursor-pointer items-center gap-3 px-3.5 text-left">
-          <WalletIcon size={20} aria-hidden className="text-primary" />
-          <span className="flex-1 text-sm font-semibold text-muted-foreground">Saldo · {regular.length} rekening</span>
-          <span className={cn('text-base font-extrabold tabular-nums', sum(regular) < 0 && 'text-danger')}>{formatRupiah(sum(regular))}</span>
-          <NextIcon size={18} aria-hidden className="text-muted-foreground" />
-        </button>
-        {savings.length > 0 && (
-          <button type="button" onClick={() => setOpen(true)} className="flex h-13 w-full cursor-pointer items-center gap-3 px-3.5 text-left">
-            <SavingsIcon size={20} aria-hidden className="text-success" />
-            <span className="flex-1 text-sm font-semibold text-muted-foreground">Tabungan</span>
-            <span className="text-base font-extrabold tabular-nums">{formatRupiah(sum(savings))}</span>
-            <NextIcon size={18} aria-hidden className="text-muted-foreground" />
-          </button>
-        )}
-      </div>
+      <button
+        type="button"
+        aria-label={savings.length > 0 ? 'Lihat saldo rekening dan tabungan' : 'Lihat saldo rekening'}
+        onClick={() => setOpen(true)}
+        className="grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border border-border bg-surface px-3.5 text-left"
+      >
+        <span className="flex min-w-0 flex-col divide-y divide-border">
+          <span className="flex h-14 items-center gap-3">
+            <WalletIcon size={20} aria-hidden className="shrink-0 text-primary" />
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-muted-foreground">Saldo · {regular.length} rekening</span>
+            <span className={cn('shrink-0 text-base font-extrabold tabular-nums', sum(regular) < 0 && 'text-danger')}>{formatRupiah(sum(regular))}</span>
+          </span>
+          {savings.length > 0 && (
+            <span className="flex h-13 items-center gap-3">
+              <SavingsIcon size={20} aria-hidden className="shrink-0 text-success" />
+              <span className="flex-1 text-sm font-semibold text-muted-foreground">Tabungan</span>
+              <span className="shrink-0 text-base font-extrabold tabular-nums">{formatRupiah(sum(savings))}</span>
+            </span>
+          )}
+        </span>
+        <NextIcon size={18} aria-hidden className="text-muted-foreground" />
+      </button>
       {open && (
         <Sheet label="Rekening" onClose={() => setOpen(false)} header={<h2 className="text-xl font-extrabold">Rekening</h2>}>
           <WalletGroup title="Bisa dipakai" wallets={regular} total={sum(regular)} />

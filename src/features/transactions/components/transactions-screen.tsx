@@ -1,4 +1,4 @@
-import { Fab } from '@/components/common'
+
 import { Select } from '@/components/ui/select'
 import { moneySummaryQueryOptions } from '@/features/cycle/queries'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -60,7 +60,6 @@ export function TransactionsScreen({ cycleId, walletId, type }: { cycleId: strin
         emptyText="Back Tap di halaman struk, atau tap tombol + buat catat manual."
       />
 
-      <Fab />
     </div>
   )
 }

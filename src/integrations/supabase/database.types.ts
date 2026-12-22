@@ -984,6 +984,20 @@ export type Database = {
         }
         Returns: string
       }
+      save_draft_with_note: {
+        Args: {
+          p_amount: number
+          p_category_id: string
+          p_draft_id: string
+          p_merchant: string
+          p_merchant_key: string
+          p_note: string
+          p_occurred_at: string
+          p_remember: boolean
+          p_wallet_id: string
+        }
+        Returns: string
+      }
       save_next_budgets: { Args: { p_items: Json }; Returns: undefined }
       save_next_plan: {
         Args: { p_items: Json; p_new: Json }
@@ -994,6 +1008,17 @@ export type Database = {
           p_amount: number
           p_draft_id: string
           p_from_wallet_id: string
+          p_occurred_at: string
+          p_to_wallet_id: string
+        }
+        Returns: string
+      }
+      save_transfer_draft_with_note: {
+        Args: {
+          p_amount: number
+          p_draft_id: string
+          p_from_wallet_id: string
+          p_note: string
           p_occurred_at: string
           p_to_wallet_id: string
         }
@@ -1023,6 +1048,16 @@ export type Database = {
         Returns: undefined
       }
       undo_save_draft: { Args: { p_draft_id: string }; Returns: undefined }
+      update_category_and_budget: {
+        Args: {
+          p_amount: number
+          p_category_id: string
+          p_cycle_id: string
+          p_forward: boolean
+          p_name: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
