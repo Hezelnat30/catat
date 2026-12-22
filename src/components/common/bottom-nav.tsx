@@ -21,7 +21,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="bottom-nav fixed inset-x-0 bottom-0 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]"
+      className="bottom-nav fixed inset-x-0 bottom-0 border-t pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="mx-auto grid max-w-md grid-cols-5">
         {tabs.map(({ to, label, icon: TabIcon, prominent }) => (
@@ -36,23 +36,25 @@ export function BottomNav() {
               {prominent ? (
                 <span
                   aria-hidden
-                  className="absolute -top-7 left-1/2 flex size-16 -translate-x-1/2 items-center justify-center rounded-full bg-background shadow-lg"
+                 className="absolute -top-2 left-1/2 flex size-12 -translate-x-1/2 items-center justify-center rounded-full bg-primary text-on-brand"
                 >
-                  <span className="flex size-14 items-center justify-center rounded-full bg-primary text-on-brand transition-transform duration-150 group-active:scale-90">
-                    <TabIcon size={26} aria-hidden />
-                  </span>
+                  <TabIcon size={26} aria-hidden />
                 </span>
               ) : (
                 <>
                   {/* Penanda tab aktif: garis primary 20×3 di atas ikon (PRD §9.2). */}
                   <span
                     aria-hidden
-                    className="h-0.75 w-5 rounded-full bg-transparent group-data-[status=active]:bg-primary"
+                    className="h-0.75 w-5 rounded-full bg-transparent group-data-[status=active]:bg-primary group-data-[status=active]:[view-transition-name:nav-indicator]"
                   />
-                  <TabIcon size={20} aria-hidden className="transition-transform duration-150 group-active:scale-90" />
+                  <TabIcon
+                    size={20}
+                    aria-hidden
+                    className="transition-transform duration-150 group-active:scale-90"
+                  />
+                  {label}
                 </>
               )}
-              {label}
             </Link>
           </li>
         ))}

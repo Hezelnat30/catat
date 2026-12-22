@@ -1,6 +1,6 @@
-import { type PointerEvent, useState } from 'react'
-import { formatDayMonth, formatWeekdayDayMonth } from '@/lib/date'
-import { formatRupiah } from '@/lib/money'
+import { formatDayMonth, formatWeekdayDayMonth } from '@/lib/date';
+import { formatRupiah } from '@/lib/money';
+import { type PointerEvent, useState } from 'react';
 
 type Day = { date: string; amount: number }
 
@@ -45,12 +45,12 @@ export function SpendingChart({ days, today }: { days: Day[]; today: string }) {
 
   return (
     <figure className="m-0 flex flex-col gap-2">
-      <figcaption className="flex items-baseline justify-between gap-3 text-sm" aria-live="polite">
-        <span className="text-muted-foreground">
+      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm" aria-live="polite">
+        <span className="min-w-0 flex-1 text-muted-foreground">
           {active === null ? 'Paling boros' : formatWeekdayDayMonth(focusDay.date)}
           {active === null && ` · ${formatWeekdayDayMonth(focusDay.date)}`}
         </span>
-        <span className="font-extrabold tabular-nums">{formatRupiah(focusDay.amount)}</span>
+        <span className="shrink-0 font-extrabold tabular-nums">{formatRupiah(focusDay.amount)}</span>
       </figcaption>
       <svg
         viewBox={`-4 0 ${WIDTH + 8} ${HEIGHT}`}

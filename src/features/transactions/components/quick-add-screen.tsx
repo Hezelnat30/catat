@@ -1,19 +1,18 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import { useCanGoBack, useNavigate, useRouter } from '@tanstack/react-router'
-import { Controller, FormProvider, useForm, useWatch } from 'react-hook-form'
 import { CategoryField, FormDate, FormInput, Numpad, WalletField } from '@/components/common/forms'
 import { Button } from '@/components/ui/button'
 import { Segmented } from '@/components/ui/segmented'
 import { showToast } from '@/components/ui/toast'
+
 import { moneySummaryQueryOptions } from '@/features/cycle/queries'
-import { icons } from '@/constants/icons'
 import { isSpendingCategory } from '@/lib/budget'
 import { cn } from '@/lib/cn'
 import { formatRupiah, formatRupiahInput } from '@/lib/money'
 import { invalidateMoneyQueries } from '@/lib/query'
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
+import { Controller, FormProvider, useForm, useWatch } from 'react-hook-form'
 import { createManualTransaction, createManualTransfer } from '../server/mutations'
 
-const CloseIcon = icons.close
 
 type Kind = 'expense' | 'income' | 'transfer'
 
@@ -42,8 +41,6 @@ export function QuickAddScreen({ cycleId, prefill = {} }: { cycleId: string; pre
   const { data: summary } = useSuspenseQuery(moneySummaryQueryOptions(cycleId))
   const queryClient = useQueryClient()
   const navigate = useNavigate()
-  const router = useRouter()
-  const canGoBack = useCanGoBack()
 
   const spendingOptions = summary.spend.filter(isSpendingCategory)
   const savingOptions = summary.spend.filter((c) => c.kind === 'saving')
@@ -147,24 +144,14 @@ export function QuickAddScreen({ cycleId, prefill = {} }: { cycleId: string; pre
 
   return (
     <FormProvider {...form}>
-      {/* Muat satu layar di atas bottom nav (57px + safe area): numpad + Simpan nempel di bawah.
-          -mb-24 membatalkan pb-24 layout supaya tingginya pas; layar kecil tetap bisa scroll. */}
       <form
         onSubmit={handleSubmit((values) => {
           // Enter di keyboard tetap submit; abaikan kalau isian belum lengkap.
           if (canSave && !save.isPending) save.mutate(values)
         })}
-        className="-mb-24 flex min-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-57px)] flex-col gap-2.5 pt-2 pb-3"
+        className="-mb-[calc(6rem-57px-env(safe-area-inset-bottom))] flex min-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-57px)] flex-col gap-2.5 pt-2.5 pb-4"
       >
-        <div className="flex items-center justify-between">
-          <button
-            type="button"
-            aria-label="Tutup"
-            onClick={() => (canGoBack ? router.history.back() : navigate({ to: '/' }))}
-            className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-muted text-foreground"
-          >
-            <CloseIcon size={20} aria-hidden />
-          </button>
+        <div className="flex items-center justify-center">
           <Controller
             control={control}
             name="kind"
@@ -182,7 +169,6 @@ export function QuickAddScreen({ cycleId, prefill = {} }: { cycleId: string; pre
               />
             )}
           />
-          <span className="size-11" aria-hidden />
         </div>
 
         <p
