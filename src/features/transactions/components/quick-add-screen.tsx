@@ -149,7 +149,7 @@ export function QuickAddScreen({ cycleId, prefill = {} }: { cycleId: string; pre
           // Enter di keyboard tetap submit; abaikan kalau isian belum lengkap.
           if (canSave && !save.isPending) save.mutate(values)
         })}
-        className="-mb-22 flex min-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-69px)] flex-col gap-2.5 pt-2.5 pb-4"
+        className="-mb-22 flex min-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-66px)] flex-col gap-2.5 pt-2.5 pb-4"
       >
         <div className="flex items-center justify-center">
           <Controller
