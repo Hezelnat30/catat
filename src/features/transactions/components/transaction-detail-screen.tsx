@@ -112,12 +112,12 @@ function AdjustmentDetail({ tx, summary }: { tx: TransactionDetail; summary: Mon
   )
 }
 
-type DetailValues = { amount: number; categoryId: string | null; walletId: string; occurredAt: string }
+type DetailValues = { amount: number; categoryId: string | null; walletId: string; occurredAt: string; note: string }
 
 function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySummary }) {
   const queryClient = useQueryClient()
   const form = useForm<DetailValues>({
-    defaultValues: { amount: tx.amount, categoryId: tx.categoryId, walletId: tx.walletId ?? '', occurredAt: tx.occurredAt },
+    defaultValues: { amount: tx.amount, categoryId: tx.categoryId, walletId: tx.walletId ?? '', occurredAt: tx.occurredAt, note: tx.note ?? '' },
   })
   const { control, handleSubmit, reset, formState } = form
   const amount = useWatch({ control, name: 'amount' })
@@ -163,6 +163,12 @@ function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySumm
             <Row label="Dari" value={walletName(tx.fromWalletId)} />
             <Row label="Ke" value={walletName(tx.toWalletId)} />
             <Row label="Waktu" value={formatJakartaShort(tx.occurredAt)} />
+            {tx.note && (
+              <div className="flex flex-col gap-1 px-4 py-3">
+                <span className="text-sm text-muted-foreground">Catatan</span>
+                <p className="text-sm font-semibold">{tx.note}</p>
+              </div>
+            )}
           </>
         ) : (
           <FormProvider {...form}>
@@ -179,6 +185,7 @@ function DetailForm({ tx, summary }: { tx: TransactionDetail; summary: MoneySumm
               )}
               <WalletField name="walletId" label={tx.type === 'income' ? 'Ke' : 'Dari'} wallets={summary.wallets} />
               <FormDate name="occurredAt" label="Tanggal" />
+              <FormInput name="note" label="Catatan" placeholder="Opsional" maxLength={240} />
             </form>
           </FormProvider>
         )}

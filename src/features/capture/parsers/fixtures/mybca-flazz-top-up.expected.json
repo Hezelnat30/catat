@@ -1,0 +1,10 @@
+{
+  "sourceApp": "mybca",
+  "kind": "expense",
+  "amount": 50000,
+  "merchant": "Flazz Top Up",
+  "occurredAt": "2026-12-22T18:42:55+07:00",
+  "ref": null,
+  "appCategory": null,
+  "parseStatus": "ok"
+}

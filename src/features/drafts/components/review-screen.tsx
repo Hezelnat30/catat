@@ -67,6 +67,7 @@ type ReviewValues = {
   walletId: string
   toWalletId: string
   occurredAt: string
+  note: string
   remember: boolean
 }
 
@@ -114,6 +115,7 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
       walletId: draft.suggestedWalletId ?? '',
       toWalletId: review.suggestedToWalletId ?? '',
       occurredAt: parsed?.occurredAt ?? draft.receivedAt,
+      note: '',
       remember: true,
     },
   })
@@ -127,6 +129,7 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
       walletId: draft.suggestedWalletId ?? '',
       toWalletId: review.suggestedToWalletId ?? '',
       occurredAt: parsed?.occurredAt ?? draft.receivedAt,
+      note: '',
       remember: true,
     })
   }, [draft.id, draft.suggestedCategoryId, draft.suggestedWalletId, draft.receivedAt, parsed, review.suggestedToWalletId, reset])
@@ -164,16 +167,16 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
 
   const save = useMutation({
     mutationFn: async () => {
-      const { mode, amount, merchant, categoryId, walletId, toWalletId, occurredAt, remember } = getValues()
+      const { mode, amount, merchant, categoryId, walletId, toWalletId, occurredAt, note, remember } = getValues()
       if (mode === 'transfer') {
         await saveTransferDraft({
-          data: { draftId: draft.id, fromWalletId: walletId, toWalletId, amount, occurredAt },
+          data: { draftId: draft.id, fromWalletId: walletId, toWalletId, amount, occurredAt, note },
         })
         return
       }
       if (!categoryId) throw new Error('Pilih pos dulu')
       await saveDraft({
-        data: { draftId: draft.id, amount, categoryId, walletId, occurredAt, merchant, remember: remember && !!merchant.trim() },
+        data: { draftId: draft.id, amount, categoryId, walletId, occurredAt, merchant, note, remember: remember && !!merchant.trim() },
       })
     },
     onSuccess: () =>
@@ -292,6 +295,7 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
                 label="Tanggal"
                 hint={parsed?.occurredAt ? 'dari struk' : 'tanggal struk masuk'}
               />
+              <FormInput name="note" label="Catatan" placeholder="Opsional" maxLength={240} />
             </div>
 
             {mode === 'expense' && merchant.trim() && (
@@ -303,7 +307,7 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
                 />
                 <span className="flex flex-col text-sm">
                   <strong>Ingat pilihan untuk merchant ini</strong>
-                  <span className="text-muted-foreground">Pilihan ini akan disarankan lagi nanti.</span>
+                  <span className="text-muted-foreground">Saran ini bisa diganti di transaksi berikutnya.</span>
                 </span>
               </label>
             )}

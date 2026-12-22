@@ -1,5 +1,6 @@
-import { Link } from '@tanstack/react-router'
-import { icons } from '@/constants/icons'
+import { icons } from '@/constants/icons';
+import { Link } from '@tanstack/react-router';
+
 
 const BackIcon = icons.back
 

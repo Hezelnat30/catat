@@ -10,6 +10,7 @@ const END_OF_DETAILS = /^(View Details|Done|Source of Fund)$/i
  * - Transfer antar rekening: `Beneficiary Name` + `Beneficiary Account No.`
  * - Virtual Account (top up e-wallet): `Product Name`, tanpa ref per transaksi
  * - PLN prabayar: `PLN Product Type` + `Reference No.`
+ * - Flazz top up: `Transaction Type` (`Flazz Top Up`)
  */
 export function parseMyBca(text: string): ParsedReceipt {
   const lines = toLines(text)
@@ -21,7 +22,10 @@ export function parseMyBca(text: string): ParsedReceipt {
     valueAfter(lines, /^Payment to/i) ??
       (isTransfer ? valueAfter(lines, /^Beneficiary Name/i) : null) ??
       multilineValueAfter(lines, /^Product Name/i, END_OF_DETAILS) ??
-      valueAfter(lines, /^PLN Product Type/i),
+      valueAfter(lines, /^PLN Product Type/i) ??
+      (lines.some((line) => /^Flazz Top Up Successful$/i.test(line))
+        ? valueAfter(lines, /^Transaction Type$/i)
+        : null),
   )
 
   // Nomor VA itu tetap per pelanggan, jadi bukan ref transaksi.

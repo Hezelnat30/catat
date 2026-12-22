@@ -1,27 +1,34 @@
-import { createServerFn } from '@tanstack/react-start'
-import { getSupabaseServerClient } from '@/integrations/supabase/server'
-import { assertAmount, assertId, cleanText } from '@/lib/validate'
+import { getSupabaseServerClient } from '@/integrations/supabase/server';
+import { assertAmount, assertId, cleanText } from '@/lib/validate';
+import { createServerFn } from '@tanstack/react-start';
 
-export type SetCategoryBudgetInput = { cycleId: string; categoryId: string; amount: number; forward: boolean }
+export type UpdateCategoryAndBudgetInput = {
+  cycleId: string
+  categoryId: string
+  name: string
+  amount: number
+  forward: boolean
+}
 
-/**
- * Ubah anggaran satu pos (`set_category_budget`). `forward` = bulan ini dan seterusnya; false =
- * cuma siklus ini, siklus depan balik ke angka sebelumnya.
- */
-export const setCategoryBudget = createServerFn({ method: 'POST' })
-  .validator((input: SetCategoryBudgetInput): SetCategoryBudgetInput => {
-    if (!Number.isSafeInteger(input?.amount) || input.amount < 0) throw new Error('Nominal anggaran nggak valid')
+/** Ubah nama pos dan anggarannya secara atomik (`update_category_and_budget`). */
+export const updateCategoryAndBudget = createServerFn({ method: 'POST' })
+  .validator((input: UpdateCategoryAndBudgetInput): UpdateCategoryAndBudgetInput => {
+    const name = cleanText(input?.name, 40)
+    if (!name) throw new Error('Nama pos kosong')
+    if (!Number.isSafeInteger(input.amount) || input.amount < 0) throw new Error('Nominal anggaran nggak valid')
     return {
       cycleId: assertId(input.cycleId, 'Siklus'),
       categoryId: assertId(input.categoryId, 'Pos'),
+      name,
       amount: input.amount,
       forward: input.forward === true,
     }
   })
   .handler(async ({ data }) => {
-    const { error } = await getSupabaseServerClient().rpc('set_category_budget', {
+    const { error } = await getSupabaseServerClient().rpc('update_category_and_budget', {
       p_cycle_id: data.cycleId,
       p_category_id: data.categoryId,
+      p_name: data.name,
       p_amount: data.amount,
       p_forward: data.forward,
     })
