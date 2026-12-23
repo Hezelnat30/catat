@@ -1,9 +1,9 @@
-import appCss from '@/styles.css?url'
 import type { QueryClient } from '@tanstack/react-query'
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { SplashScreen } from '@/components/common'
 import { staleChunkListenerScript } from '@/lib/stale-chunk'
+import appCss from '@/styles.css?url'
 
 // Splash cuma sekali per sesi; dijalankan sebelum paint supaya nggak kedip.
 const splashOncePerSessionScript = `try{var k='catat:splash';if(sessionStorage.getItem(k))document.documentElement.setAttribute('data-splash-seen','');else sessionStorage.setItem(k,'1')}catch(e){}`

@@ -1,12 +1,11 @@
-import { icons } from '@/constants/icons'
-import { sessionQueryOptions } from '@/features/auth'
-import { cn } from '@/lib/cn'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { icons } from '@/constants/icons'
+import { cn } from '@/lib/cn'
 import { getSetupTestStatus } from '../server/get-test-status'
 import { completeSetup } from '../server/save-setup'
 import { FormError, SetupPrimaryButton, SetupShell } from './setup-shell'
+import { useEnterApp } from './use-enter-app'
 
 const CheckIcon = icons.success
 
@@ -34,8 +33,7 @@ function CheckRow({ done, title, detail }: { done: boolean; title: string; detai
 
 /** Langkah 6: tunggu Back Tap pertama (polling), lalu selesai → Beranda. */
 export function TestStep() {
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
+  const enterApp = useEnterApp()
   // Waktu layar dibuka: capture sebelum ini nggak dihitung sebagai tes.
   const [since] = useState(() => new Date().toISOString())
 
@@ -48,12 +46,7 @@ export function TestStep() {
 
   const finish = useMutation({
     mutationFn: () => completeSetup({ data: since }),
-    onSuccess: async () => {
-      // Ambil sesi baru dulu. invalidate saja nggak cukup: query sesi lagi nggak dipakai komponen,
-      // jadi nggak di-refetch, dan guard `/_app` membaca `setupCompletedAt` lama → balik ke /setup.
-      await queryClient.fetchQuery({ ...sessionQueryOptions(), staleTime: 0 })
-      await navigate({ to: '/' })
-    },
+    onSuccess: enterApp,
   })
 
   return (

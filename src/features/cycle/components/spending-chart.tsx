@@ -1,6 +1,6 @@
-import { formatDayMonth, formatWeekdayDayMonth } from '@/lib/date';
-import { formatRupiah } from '@/lib/money';
-import { type PointerEvent, useState } from 'react';
+import { type PointerEvent, useState } from 'react'
+import { formatDayMonth, formatWeekdayDayMonth } from '@/lib/date'
+import { formatRupiah } from '@/lib/money'
 
 type Day = { date: string; amount: number }
 

@@ -1,4 +1,5 @@
 import type { CategoryKind } from '@/lib/budget'
+import type { WeekendRule } from '@/lib/cycle'
 
 export type BudgetRow = {
   categoryId: string
@@ -55,4 +56,17 @@ export type CategoryDetail = {
   /** Ada di rencana siklus depan: ubah anggaran siklus ini nggak menimpa rencana. */
   planned: boolean
   transactions: { id: string; title: string; walletName: string; amount: number; occurredAt: string }[]
+}
+
+/** Pengaturan → Gajian. */
+export type PaydaySettingsData = {
+  today: string
+  day: number
+  rule: WeekendRule
+  salaryWalletId: string
+  /** Rekening biasa (bukan tabungan) buat pilihan "Gaji masuk ke". */
+  wallets: { id: string; name: string }[]
+  cycle: { startsOn: string; endsOn: string }
+  /** Gajian yang digeser manual di Anggaran dan belum lewat. Tetap dipakai walau aturan berubah. */
+  overrideDate: string | null
 }

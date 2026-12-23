@@ -41,3 +41,15 @@ export type ReconciliationHistory = {
   /** Σ selisih `adjustment` yang belum diurungkan. */
   unrecordedTotal: number
 }
+
+/** Baris di Pengaturan → Rekening. */
+export type AccountItem = {
+  id: string
+  name: string
+  kind: WalletKind
+  bankCode: string | null
+  balance: number
+  openingBalance: number
+  /** Sudah punya transaksi/riwayat cocokkan: saldo awal dikunci, jalannya lewat Cocokkan saldo. */
+  hasActivity: boolean
+}

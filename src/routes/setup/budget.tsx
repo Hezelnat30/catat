@@ -1,5 +1,5 @@
-import { BudgetStep, getSetupState, SETUP_PATHS } from '@/features/setup'
 import { createFileRoute, redirect } from '@tanstack/react-router'
+import { BudgetStep, getSetupState, SETUP_PATHS } from '@/features/setup'
 
 export const Route = createFileRoute('/setup/budget')({
   // Setup 5 -> 4 must read the saved budgets again, not reuse the loader snapshot.

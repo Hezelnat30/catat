@@ -873,6 +873,10 @@ export type Database = {
         }
         Returns: string
       }
+      add_wallet: {
+        Args: { p_bank_code: string; p_name: string; p_opening_balance: number }
+        Returns: string
+      }
       archive_category: { Args: { p_category_id: string }; Returns: undefined }
       complete_setup: { Args: { p_test_since: string }; Returns: undefined }
       compute_payday: {
@@ -963,6 +967,11 @@ export type Database = {
           transaction_id: string
         }[]
       }
+      rename_wallet: {
+        Args: { p_name: string; p_wallet_id: string }
+        Returns: undefined
+      }
+      reorder_categories: { Args: { p_ids: string[] }; Returns: undefined }
       rotate_connect_token: {
         Args: { p_token_hash: string; p_token_hint: string; p_user_id: string }
         Returns: string
@@ -1057,6 +1066,18 @@ export type Database = {
           p_name: string
         }
         Returns: undefined
+      }
+      update_category_settings: {
+        Args: {
+          p_category_id: string
+          p_default_wallet_id: string
+          p_due_day: number
+        }
+        Returns: undefined
+      }
+      update_payday_settings: {
+        Args: { p_day: number; p_rule: string; p_salary_wallet_id: string }
+        Returns: string
       }
     }
     Enums: {

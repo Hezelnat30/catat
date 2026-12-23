@@ -1,6 +1,6 @@
+import { createServerFn } from '@tanstack/react-start'
 import { getSupabaseServerClient } from '@/integrations/supabase/server'
 import { assertAmount, assertId, assertIso, cleanText } from '@/lib/validate'
-import { createServerFn } from '@tanstack/react-start'
 
 export type ManualTransactionInput = {
   type: 'expense' | 'income'

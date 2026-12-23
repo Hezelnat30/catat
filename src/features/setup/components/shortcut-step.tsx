@@ -1,13 +1,13 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { type ReactNode, useState } from 'react'
-import { cn } from '@/lib/cn'
 import {
   connectShortcut,
   getConnectionStatus,
   SHORTCUT_INSTALL_URL,
   type ShortcutConnection,
 } from '@/features/tokens'
+import { cn } from '@/lib/cn'
 import { SETUP_PATHS } from '../constants'
 import { advanceSetupStep } from '../server/save-setup'
 import { FormError, SetupPrimaryButton, SetupShell } from './setup-shell'

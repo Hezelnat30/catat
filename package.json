@@ -2,6 +2,9 @@
   "name": "catat",
   "private": true,
   "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
   "scripts": {
     "dev": "vite dev --port 3000",
     "generate-routes": "vite build",

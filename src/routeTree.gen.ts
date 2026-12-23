@@ -16,12 +16,12 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAddRouteImport } from './routes/_app/add'
 import { Route as ApiCaptureRouteImport } from './routes/api/capture'
 import { Route as ApiConnectRouteImport } from './routes/api/connect'
+import { Route as ApiExportRouteImport } from './routes/api/export'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as SetupIndexRouteImport } from './routes/setup/index'
 import { Route as SetupAccountsRouteImport } from './routes/setup/accounts'
 import { Route as SetupBackTapRouteImport } from './routes/setup/back-tap'
 import { Route as SetupBudgetRouteImport } from './routes/setup/budget'
-import { Route as SetupInstallRouteImport } from './routes/setup/install'
 import { Route as SetupPaydayRouteImport } from './routes/setup/payday'
 import { Route as SetupShortcutRouteImport } from './routes/setup/shortcut'
 import { Route as SetupTestRouteImport } from './routes/setup/test'
@@ -31,6 +31,11 @@ import { Route as AppBudgetPaydayRouteImport } from './routes/_app/budget/payday
 import { Route as AppBudgetSalaryRouteImport } from './routes/_app/budget/salary'
 import { Route as AppDraftDraftIdRouteImport } from './routes/_app/draft.$draftId'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
+import { Route as AppSettingsAccountsRouteImport } from './routes/_app/settings/accounts'
+import { Route as AppSettingsCategoriesRouteImport } from './routes/_app/settings/categories'
+import { Route as AppSettingsExportRouteImport } from './routes/_app/settings/export'
+import { Route as AppSettingsMerchantRulesRouteImport } from './routes/_app/settings/merchant-rules'
+import { Route as AppSettingsPaydayRouteImport } from './routes/_app/settings/payday'
 import { Route as AppSettingsShortcutRouteImport } from './routes/_app/settings/shortcut'
 import { Route as AppTransactionsIndexRouteImport } from './routes/_app/transactions/index'
 import { Route as AppTransactionsTransactionIdRouteImport } from './routes/_app/transactions/$transactionId'
@@ -72,6 +77,11 @@ const ApiConnectRoute = ApiConnectRouteImport.update({
   path: '/api/connect',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiExportRoute = ApiExportRouteImport.update({
+  id: '/api/export',
+  path: '/api/export',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
   path: '/auth/callback',
@@ -95,11 +105,6 @@ const SetupBackTapRoute = SetupBackTapRouteImport.update({
 const SetupBudgetRoute = SetupBudgetRouteImport.update({
   id: '/budget',
   path: '/budget',
-  getParentRoute: () => SetupRoute,
-} as any)
-const SetupInstallRoute = SetupInstallRouteImport.update({
-  id: '/install',
-  path: '/install',
   getParentRoute: () => SetupRoute,
 } as any)
 const SetupPaydayRoute = SetupPaydayRouteImport.update({
@@ -147,6 +152,32 @@ const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
   path: '/settings/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsAccountsRoute = AppSettingsAccountsRouteImport.update({
+  id: '/settings/accounts',
+  path: '/settings/accounts',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsCategoriesRoute = AppSettingsCategoriesRouteImport.update({
+  id: '/settings/categories',
+  path: '/settings/categories',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsExportRoute = AppSettingsExportRouteImport.update({
+  id: '/settings/export',
+  path: '/settings/export',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsMerchantRulesRoute =
+  AppSettingsMerchantRulesRouteImport.update({
+    id: '/settings/merchant-rules',
+    path: '/settings/merchant-rules',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppSettingsPaydayRoute = AppSettingsPaydayRouteImport.update({
+  id: '/settings/payday',
+  path: '/settings/payday',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsShortcutRoute = AppSettingsShortcutRouteImport.update({
   id: '/settings/shortcut',
   path: '/settings/shortcut',
@@ -188,11 +219,11 @@ export interface FileRoutesByFullPath {
   '/add': typeof AppAddRoute
   '/api/capture': typeof ApiCaptureRoute
   '/api/connect': typeof ApiConnectRoute
+  '/api/export': typeof ApiExportRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/setup/accounts': typeof SetupAccountsRoute
   '/setup/back-tap': typeof SetupBackTapRoute
   '/setup/budget': typeof SetupBudgetRoute
-  '/setup/install': typeof SetupInstallRoute
   '/setup/payday': typeof SetupPaydayRoute
   '/setup/shortcut': typeof SetupShortcutRoute
   '/setup/test': typeof SetupTestRoute
@@ -201,6 +232,11 @@ export interface FileRoutesByFullPath {
   '/budget/payday': typeof AppBudgetPaydayRoute
   '/budget/salary': typeof AppBudgetSalaryRoute
   '/draft/$draftId': typeof AppDraftDraftIdRoute
+  '/settings/accounts': typeof AppSettingsAccountsRoute
+  '/settings/categories': typeof AppSettingsCategoriesRoute
+  '/settings/export': typeof AppSettingsExportRoute
+  '/settings/merchant-rules': typeof AppSettingsMerchantRulesRoute
+  '/settings/payday': typeof AppSettingsPaydayRoute
   '/settings/shortcut': typeof AppSettingsShortcutRoute
   '/transactions/$transactionId': typeof AppTransactionsTransactionIdRoute
   '/budget/': typeof AppBudgetIndexRoute
@@ -215,11 +251,11 @@ export interface FileRoutesByTo {
   '/add': typeof AppAddRoute
   '/api/capture': typeof ApiCaptureRoute
   '/api/connect': typeof ApiConnectRoute
+  '/api/export': typeof ApiExportRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/setup/accounts': typeof SetupAccountsRoute
   '/setup/back-tap': typeof SetupBackTapRoute
   '/setup/budget': typeof SetupBudgetRoute
-  '/setup/install': typeof SetupInstallRoute
   '/setup/payday': typeof SetupPaydayRoute
   '/setup/shortcut': typeof SetupShortcutRoute
   '/setup/test': typeof SetupTestRoute
@@ -229,6 +265,11 @@ export interface FileRoutesByTo {
   '/budget/payday': typeof AppBudgetPaydayRoute
   '/budget/salary': typeof AppBudgetSalaryRoute
   '/draft/$draftId': typeof AppDraftDraftIdRoute
+  '/settings/accounts': typeof AppSettingsAccountsRoute
+  '/settings/categories': typeof AppSettingsCategoriesRoute
+  '/settings/export': typeof AppSettingsExportRoute
+  '/settings/merchant-rules': typeof AppSettingsMerchantRulesRoute
+  '/settings/payday': typeof AppSettingsPaydayRoute
   '/settings/shortcut': typeof AppSettingsShortcutRoute
   '/transactions/$transactionId': typeof AppTransactionsTransactionIdRoute
   '/budget': typeof AppBudgetIndexRoute
@@ -246,11 +287,11 @@ export interface FileRoutesById {
   '/_app/add': typeof AppAddRoute
   '/api/capture': typeof ApiCaptureRoute
   '/api/connect': typeof ApiConnectRoute
+  '/api/export': typeof ApiExportRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/setup/accounts': typeof SetupAccountsRoute
   '/setup/back-tap': typeof SetupBackTapRoute
   '/setup/budget': typeof SetupBudgetRoute
-  '/setup/install': typeof SetupInstallRoute
   '/setup/payday': typeof SetupPaydayRoute
   '/setup/shortcut': typeof SetupShortcutRoute
   '/setup/test': typeof SetupTestRoute
@@ -260,6 +301,11 @@ export interface FileRoutesById {
   '/_app/budget/payday': typeof AppBudgetPaydayRoute
   '/_app/budget/salary': typeof AppBudgetSalaryRoute
   '/_app/draft/$draftId': typeof AppDraftDraftIdRoute
+  '/_app/settings/accounts': typeof AppSettingsAccountsRoute
+  '/_app/settings/categories': typeof AppSettingsCategoriesRoute
+  '/_app/settings/export': typeof AppSettingsExportRoute
+  '/_app/settings/merchant-rules': typeof AppSettingsMerchantRulesRoute
+  '/_app/settings/payday': typeof AppSettingsPaydayRoute
   '/_app/settings/shortcut': typeof AppSettingsShortcutRoute
   '/_app/transactions/$transactionId': typeof AppTransactionsTransactionIdRoute
   '/_app/budget/': typeof AppBudgetIndexRoute
@@ -278,11 +324,11 @@ export interface FileRouteTypes {
     | '/add'
     | '/api/capture'
     | '/api/connect'
+    | '/api/export'
     | '/auth/callback'
     | '/setup/accounts'
     | '/setup/back-tap'
     | '/setup/budget'
-    | '/setup/install'
     | '/setup/payday'
     | '/setup/shortcut'
     | '/setup/test'
@@ -291,6 +337,11 @@ export interface FileRouteTypes {
     | '/budget/payday'
     | '/budget/salary'
     | '/draft/$draftId'
+    | '/settings/accounts'
+    | '/settings/categories'
+    | '/settings/export'
+    | '/settings/merchant-rules'
+    | '/settings/payday'
     | '/settings/shortcut'
     | '/transactions/$transactionId'
     | '/budget/'
@@ -305,11 +356,11 @@ export interface FileRouteTypes {
     | '/add'
     | '/api/capture'
     | '/api/connect'
+    | '/api/export'
     | '/auth/callback'
     | '/setup/accounts'
     | '/setup/back-tap'
     | '/setup/budget'
-    | '/setup/install'
     | '/setup/payday'
     | '/setup/shortcut'
     | '/setup/test'
@@ -319,6 +370,11 @@ export interface FileRouteTypes {
     | '/budget/payday'
     | '/budget/salary'
     | '/draft/$draftId'
+    | '/settings/accounts'
+    | '/settings/categories'
+    | '/settings/export'
+    | '/settings/merchant-rules'
+    | '/settings/payday'
     | '/settings/shortcut'
     | '/transactions/$transactionId'
     | '/budget'
@@ -335,11 +391,11 @@ export interface FileRouteTypes {
     | '/_app/add'
     | '/api/capture'
     | '/api/connect'
+    | '/api/export'
     | '/auth/callback'
     | '/setup/accounts'
     | '/setup/back-tap'
     | '/setup/budget'
-    | '/setup/install'
     | '/setup/payday'
     | '/setup/shortcut'
     | '/setup/test'
@@ -349,6 +405,11 @@ export interface FileRouteTypes {
     | '/_app/budget/payday'
     | '/_app/budget/salary'
     | '/_app/draft/$draftId'
+    | '/_app/settings/accounts'
+    | '/_app/settings/categories'
+    | '/_app/settings/export'
+    | '/_app/settings/merchant-rules'
+    | '/_app/settings/payday'
     | '/_app/settings/shortcut'
     | '/_app/transactions/$transactionId'
     | '/_app/budget/'
@@ -365,6 +426,7 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   ApiCaptureRoute: typeof ApiCaptureRoute
   ApiConnectRoute: typeof ApiConnectRoute
+  ApiExportRoute: typeof ApiExportRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
 }
 
@@ -419,6 +481,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiConnectRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/export': {
+      id: '/api/export'
+      path: '/api/export'
+      fullPath: '/api/export'
+      preLoaderRoute: typeof ApiExportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/callback': {
       id: '/auth/callback'
       path: '/auth/callback'
@@ -452,13 +521,6 @@ declare module '@tanstack/react-router' {
       path: '/budget'
       fullPath: '/setup/budget'
       preLoaderRoute: typeof SetupBudgetRouteImport
-      parentRoute: typeof SetupRoute
-    }
-    '/setup/install': {
-      id: '/setup/install'
-      path: '/install'
-      fullPath: '/setup/install'
-      preLoaderRoute: typeof SetupInstallRouteImport
       parentRoute: typeof SetupRoute
     }
     '/setup/payday': {
@@ -524,6 +586,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/accounts': {
+      id: '/_app/settings/accounts'
+      path: '/settings/accounts'
+      fullPath: '/settings/accounts'
+      preLoaderRoute: typeof AppSettingsAccountsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/categories': {
+      id: '/_app/settings/categories'
+      path: '/settings/categories'
+      fullPath: '/settings/categories'
+      preLoaderRoute: typeof AppSettingsCategoriesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/export': {
+      id: '/_app/settings/export'
+      path: '/settings/export'
+      fullPath: '/settings/export'
+      preLoaderRoute: typeof AppSettingsExportRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/merchant-rules': {
+      id: '/_app/settings/merchant-rules'
+      path: '/settings/merchant-rules'
+      fullPath: '/settings/merchant-rules'
+      preLoaderRoute: typeof AppSettingsMerchantRulesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/payday': {
+      id: '/_app/settings/payday'
+      path: '/settings/payday'
+      fullPath: '/settings/payday'
+      preLoaderRoute: typeof AppSettingsPaydayRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/shortcut': {
       id: '/_app/settings/shortcut'
       path: '/settings/shortcut'
@@ -576,6 +673,11 @@ interface AppRouteChildren {
   AppBudgetPaydayRoute: typeof AppBudgetPaydayRoute
   AppBudgetSalaryRoute: typeof AppBudgetSalaryRoute
   AppDraftDraftIdRoute: typeof AppDraftDraftIdRoute
+  AppSettingsAccountsRoute: typeof AppSettingsAccountsRoute
+  AppSettingsCategoriesRoute: typeof AppSettingsCategoriesRoute
+  AppSettingsExportRoute: typeof AppSettingsExportRoute
+  AppSettingsMerchantRulesRoute: typeof AppSettingsMerchantRulesRoute
+  AppSettingsPaydayRoute: typeof AppSettingsPaydayRoute
   AppSettingsShortcutRoute: typeof AppSettingsShortcutRoute
   AppTransactionsTransactionIdRoute: typeof AppTransactionsTransactionIdRoute
   AppBudgetIndexRoute: typeof AppBudgetIndexRoute
@@ -593,6 +695,11 @@ const AppRouteChildren: AppRouteChildren = {
   AppBudgetPaydayRoute: AppBudgetPaydayRoute,
   AppBudgetSalaryRoute: AppBudgetSalaryRoute,
   AppDraftDraftIdRoute: AppDraftDraftIdRoute,
+  AppSettingsAccountsRoute: AppSettingsAccountsRoute,
+  AppSettingsCategoriesRoute: AppSettingsCategoriesRoute,
+  AppSettingsExportRoute: AppSettingsExportRoute,
+  AppSettingsMerchantRulesRoute: AppSettingsMerchantRulesRoute,
+  AppSettingsPaydayRoute: AppSettingsPaydayRoute,
   AppSettingsShortcutRoute: AppSettingsShortcutRoute,
   AppTransactionsTransactionIdRoute: AppTransactionsTransactionIdRoute,
   AppBudgetIndexRoute: AppBudgetIndexRoute,
@@ -610,7 +717,6 @@ interface SetupRouteChildren {
   SetupAccountsRoute: typeof SetupAccountsRoute
   SetupBackTapRoute: typeof SetupBackTapRoute
   SetupBudgetRoute: typeof SetupBudgetRoute
-  SetupInstallRoute: typeof SetupInstallRoute
   SetupPaydayRoute: typeof SetupPaydayRoute
   SetupShortcutRoute: typeof SetupShortcutRoute
   SetupTestRoute: typeof SetupTestRoute
@@ -621,7 +727,6 @@ const SetupRouteChildren: SetupRouteChildren = {
   SetupAccountsRoute: SetupAccountsRoute,
   SetupBackTapRoute: SetupBackTapRoute,
   SetupBudgetRoute: SetupBudgetRoute,
-  SetupInstallRoute: SetupInstallRoute,
   SetupPaydayRoute: SetupPaydayRoute,
   SetupShortcutRoute: SetupShortcutRoute,
   SetupTestRoute: SetupTestRoute,
@@ -636,6 +741,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   ApiCaptureRoute: ApiCaptureRoute,
   ApiConnectRoute: ApiConnectRoute,
+  ApiExportRoute: ApiExportRoute,
   AuthCallbackRoute: AuthCallbackRoute,
 }
 export const routeTree = rootRouteImport

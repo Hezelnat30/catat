@@ -10,6 +10,12 @@ function subscribe() {
 // Browser di dalam aplikasi lain (Instagram, Facebook, LINE, TikTok, app Google) nggak bisa pasang PWA.
 const IN_APP_BROWSER = /FBAN|FBAV|Instagram|Line\/|TikTok|musical_ly|Twitter|GSA\//
 
+/** iPhone/iPad, termasuk yang dibuka dari Home Screen. iPadOS 13+ ngaku Macintosh; bedanya layar sentuh. */
+function isIosDevice(): boolean {
+  const ua = navigator.userAgent
+  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+}
+
 function detectPlatform(): InstallPlatform {
   const standalone =
     window.matchMedia('(display-mode: standalone)').matches ||
@@ -18,9 +24,7 @@ function detectPlatform(): InstallPlatform {
 
   const ua = navigator.userAgent
   if (IN_APP_BROWSER.test(ua)) return 'in-app'
-  // iPadOS 13+ ngaku Macintosh; bedanya ada layar sentuh.
-  const isIos = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
-  if (isIos) return /CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/.test(ua) ? 'ios-other' : 'ios-safari'
+  if (isIosDevice()) return /CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/.test(ua) ? 'ios-other' : 'ios-safari'
   if (/Android/.test(ua)) return 'android'
   return 'desktop'
 }
@@ -31,4 +35,12 @@ function detectPlatform(): InstallPlatform {
  */
 export function useInstallPlatform(): InstallPlatform | null {
   return useSyncExternalStore(subscribe, detectPlatform, () => null)
+}
+
+/**
+ * Catat otomatis (Shortcut + Back Tap) cuma ada di iOS. `null` = belum tahu (SSR/hydrate):
+ * pemanggil sebaiknya menganggapnya iPhone supaya tampilan awal nggak loncat untuk mayoritas user.
+ */
+export function useIsIos(): boolean | null {
+  return useSyncExternalStore(subscribe, isIosDevice, () => null)
 }

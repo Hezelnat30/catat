@@ -11,7 +11,23 @@ export const queryKeys = {
   wallet: (walletId: string, cycleId: string) => ['wallet', walletId, cycleId] as const,
   budgetCategory: (cycleId: string, categoryId: string) => ['budget', cycleId, categoryId] as const,
   reconciliations: (walletId: string) => ['reconciliations', walletId] as const,
+  accounts: ['accounts'],
+  paydaySettings: ['payday-settings'],
+  categorySettings: ['category-settings'],
+  merchantRules: ['merchant-rules'],
+  exportCycles: ['export-cycles'],
 } as const
 
 /** Key yang berubah tiap ada transaksi/draft. Di-invalidate setelah simpan, urungkan, hapus. */
-export const MONEY_QUERY_ROOTS = ['home', 'review', 'transactions', 'transaction', 'budget', 'wallet', 'reconciliations'] as const
+export const MONEY_QUERY_ROOTS = [
+  'home',
+  'review',
+  'transactions',
+  'transaction',
+  'budget',
+  'wallet',
+  'reconciliations',
+  'accounts',
+  'category-settings',
+  'merchant-rules',
+] as const

@@ -36,6 +36,8 @@ for (const file of readdirSync(FIXTURES_DIR).filter((name) => name.endsWith('.tx
   }
 }
 
+// Teks sintetis (bukan OCR asli): bentuk umum layar, buat menjaga arah aturan hasReceiptEvidence.
+// Kalau ada teks OCR asli dari Shortcut, tambahkan di sini dengan label "asli".
 const evidenceCases = [
   {
     label: 'generic receipt signals',
@@ -43,8 +45,53 @@ const evidenceCases = [
     expected: true,
   },
   {
+    label: 'bank lain: transfer berhasil + no. referensi',
+    text: "Livin' by mandiri\nTransfer Berhasil\nRp 150.000\n23 Des 2026 • 10:12:33 WIB\nPenerima\nBUDI SANTOSO\nNo. Referensi\n2312261012330001\nBagikan",
+    expected: true,
+  },
+  {
+    label: 'bank lain: QRIS dengan nomor referensi, tanpa kata berhasil',
+    text: 'Pembayaran QRIS\nRp25.000\nMerchant\nKOPI SUSU TETANGGA\nNomor Referensi\n123456789',
+    expected: true,
+  },
+  {
+    label: 'bank lain: format IDR bahasa Inggris',
+    text: 'Transaction Successful\nIDR 50,000.00\n23 Dec 2026 08:00\nReference No\n998877',
+    expected: true,
+  },
+  {
     label: 'non-receipt screenshot text',
     text: 'Home\nMessages\nCuaca cerah\n10:45',
+    expected: false,
+  },
+  {
+    label: 'Play Store app gratis',
+    text: 'Google Play\nInstagram\nInstagram\n4,3★\n10 jt ulasan\n1 M+\nDownload\nInstal\nTentang aplikasi ini',
+    expected: false,
+  },
+  {
+    label: 'Play Store app berbayar',
+    text: 'Minecraft\nMojang Studios\n4,6★\n5 jt ulasan\nRp 99.000\nBeli\nTentang game ini\nDiperbarui pada 12 Des 2026',
+    expected: false,
+  },
+  {
+    label: 'Instagram feed dengan promo',
+    text: 'Instagram\nraisa6690\nDisukai oleh john dan 12.345 lainnya\nDiskon sampai Rp 50.000 buat pembayaran pakai QRIS!\n2 hari yang lalu\nLihat semua 120 komentar',
+    expected: false,
+  },
+  {
+    label: 'Instagram profil',
+    text: 'raisa6690\n1.234 postingan\n12,3 jt pengikut\n567 mengikuti\nIkuti\nKirim pesan',
+    expected: false,
+  },
+  {
+    label: 'iklan "berhasil hemat"',
+    text: 'Bersponsor\nBerhasil hemat Rp 50.000!\nSuka\nKomentar\nBagikan\nIkuti',
+    expected: false,
+  },
+  {
+    label: 'halaman produk e-commerce',
+    text: 'Sepatu Lari Pria\nRp 350.000\n4.8 (2,1 rb ulasan)\nTerjual 5 rb+\nBeli Sekarang\n+ Keranjang',
     expected: false,
   },
 ]

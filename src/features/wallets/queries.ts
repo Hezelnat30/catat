@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import { queryKeys } from '@/constants/query-keys'
+import { getAccounts } from './server/accounts'
 import { getReconciliations } from './server/get-reconciliations'
 import { getWalletDetail } from './server/get-wallet-detail'
 
@@ -15,4 +16,8 @@ export function reconciliationsQueryOptions(walletId: string) {
     queryKey: queryKeys.reconciliations(walletId),
     queryFn: () => getReconciliations({ data: walletId }),
   })
+}
+
+export function accountsQueryOptions() {
+  return queryOptions({ queryKey: queryKeys.accounts, queryFn: () => getAccounts() })
 }
