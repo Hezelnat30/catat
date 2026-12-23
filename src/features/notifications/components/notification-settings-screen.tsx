@@ -6,7 +6,6 @@ import { queryKeys } from '@/constants/query-keys'
 import { usePushStatus } from '../lib/push'
 import { notificationPrefsQueryOptions } from '../queries'
 import { updateNotificationPrefs } from '../server/notification-settings'
-import { sendTestPush } from '../server/send-test-push'
 import type { NotificationKind, NotificationPrefs, PushStatus } from '../types'
 import { useEnablePush } from './use-enable-push'
 
@@ -23,66 +22,26 @@ const STATUS_TEXT: Record<Exclude<PushStatus, 'default' | 'granted'>, string> = 
   denied: 'Izin notifikasi ditolak. Nyalakan lagi di Pengaturan HP → Notifikasi → Catat.',
 }
 
-/** Jalur cron harian tapi cuma untuk akun ini, dikirim 10 detik setelah tap. */
-function TestPushButton() {
-  const test = useMutation({ mutationFn: () => sendTestPush() })
-
-  return (
-    <div className="flex flex-col gap-2">
-      <Button
-        type="button"
-        variant="outline"
-        className="h-11 text-sm font-bold"
-        disabled={test.isPending}
-        onClick={() => test.mutate()}
-      >
-        {test.isPending ? 'Dikirim 10 detik lagi…' : 'Tes notifikasi'}
-      </Button>
-      <p role="status" className="text-sm text-muted-foreground">
-        {test.isPending
-          ? 'Keluar ke Home Screen sekarang (jangan tutup paksa app), notif masuk sebentar lagi.'
-          : test.data
-            ? test.data.plannedKind
-              ? 'Terkirim: pengingat yang jatuh tempo hari ini, versi tes.'
-              : 'Terkirim. Hari ini belum ada pengingat yang jatuh tempo.'
-            : 'Kirim notif ke HP ini lewat jalur yang sama dengan pengingat harian.'}
-      </p>
-      {test.error && (
-        <p role="alert" className="text-sm font-bold text-danger">
-          {test.error.message}
-        </p>
-      )}
-    </div>
-  )
-}
-
 function DeviceStatus({ status }: { status: PushStatus | null }) {
   const push = useEnablePush()
   if (status === null) return null
 
-  if (status === 'default' || status === 'granted') {
+  if (status === 'granted') {
+    return <p className="rounded-lg border border-border bg-surface p-4 text-sm">Notifikasi nyala di HP ini.</p>
+  }
+
+  if (status === 'default') {
     return (
       <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4">
-        <p className="text-sm">
-          {status === 'granted'
-            ? 'Notifikasi nyala di HP ini. Kalau pengingat nggak pernah masuk, daftarkan ulang.'
-            : 'Nyalakan supaya pengingat masuk ke HP ini, walau app lagi ditutup.'}
-        </p>
-        <Button
-          type="button"
-          variant={status === 'granted' ? 'outline' : 'default'}
-          className="h-11 text-sm font-bold"
-          disabled={push.isPending}
-          onClick={push.enable}
-        >
-          {push.isPending ? 'Menyalakan…' : status === 'granted' ? 'Daftarkan ulang HP ini' : 'Nyalakan notifikasi'}
+        <p className="text-sm">Nyalakan supaya pengingat masuk ke HP ini, walau app lagi ditutup.</p>
+        <Button type="button" className="h-11 text-sm font-bold" disabled={push.isPending} onClick={push.enable}>
+          {push.isPending ? 'Menyalakan…' : 'Nyalakan notifikasi'}
         </Button>
         {push.error && (
           <p role="alert" className="text-sm font-bold text-danger">
             {push.error.message}
           </p>
         )}
-        {status === 'granted' && <TestPushButton />}
       </div>
     )
   }

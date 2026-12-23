@@ -38,7 +38,7 @@ export type DeliveryResult = { devices: number; sent: number; gone: number; fail
 
 /**
  * Kirim satu notif ke semua HP milik `userId` (dari sesi/cron, bukan input). Langganan yang
- * sudah mati (404/410) dihapus, yang sukses dicatat `last_success_at`. Dipakai cron dan tombol tes.
+ * sudah mati (404/410) dihapus, yang sukses dicatat `last_success_at`.
  */
 export async function deliverToUser(userId: string, message: PushMessage): Promise<DeliveryResult> {
   const admin = getSupabaseAdminClient()
