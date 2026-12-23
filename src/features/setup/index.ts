@@ -1,6 +1,7 @@
 export { BackTapStep } from './components/back-tap-step'
 export { BudgetStep } from './components/budget-step'
-export { InstallStep } from './components/install-step'
+export { IosOnlyStep } from './components/ios-only-step'
+export { PaydayFields, type PaydayValue } from './components/payday-fields'
 export { PaydayStep } from './components/payday-step'
 export { ShortcutStep } from './components/shortcut-step'
 export { TestStep } from './components/test-step'

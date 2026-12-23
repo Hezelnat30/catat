@@ -1,5 +1,6 @@
-export { CategoryDetailScreen } from './components/category-detail-screen'
 export { BudgetScreen } from './components/budget-screen'
+export { CategoryDetailScreen } from './components/category-detail-screen'
 export { PaydayScreen } from './components/payday-screen'
+export { PaydaySettingsScreen } from './components/payday-settings-screen'
 export { SalaryScreen } from './components/salary-screen'
-export { budgetQueryOptions, categoryDetailQueryOptions } from './queries'
+export { budgetQueryOptions, categoryDetailQueryOptions, paydaySettingsQueryOptions } from './queries'

@@ -1,5 +1,5 @@
-import type { CategorySpend } from '@/lib/budget'
 import type { ParsedReceipt } from '@/features/capture/types'
+import type { CategorySpend } from '@/lib/budget'
 
 export type WalletKind = 'regular' | 'savings'
 

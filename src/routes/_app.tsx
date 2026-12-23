@@ -1,9 +1,9 @@
+import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 import { BottomNav } from '@/components/common'
 import { Toaster } from '@/components/ui/toast'
 import { sessionQueryOptions } from '@/features/auth'
 import { currentCycleQueryOptions } from '@/features/cycle'
 import { toJakartaDate } from '@/lib/date'
-import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/_app')({
   beforeLoad: async ({ context }) => {

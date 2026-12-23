@@ -1,8 +1,8 @@
-import { icons } from '@/constants/icons'
-import { getSupabaseBrowserClient } from '@/integrations/supabase/browser'
 import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
+import { icons } from '@/constants/icons'
+import { getSupabaseBrowserClient } from '@/integrations/supabase/browser'
 
 const SignOutIcon = icons.signOut
 

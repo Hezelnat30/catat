@@ -1,3 +1,7 @@
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { useEffect, useRef } from 'react'
+import { Controller, FormProvider, useForm, useWatch } from 'react-hook-form'
 import { CategoryField, FormDate, FormInput, WalletField } from '@/components/common/forms'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Segmented } from '@/components/ui/segmented'
@@ -9,10 +13,6 @@ import type { MoneySummary, ReviewData } from '@/features/transactions/types'
 import { isSpendingCategory } from '@/lib/budget'
 import { formatRupiah, formatRupiahInput, parseRupiahInput } from '@/lib/money'
 import { invalidateMoneyQueries } from '@/lib/query'
-import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import { Link, useNavigate } from '@tanstack/react-router'
-import { useEffect } from 'react'
-import { Controller, FormProvider, useForm, useWatch } from 'react-hook-form'
 import { reviewQueryOptions } from '../queries'
 import { discardDraft, saveDraft, saveTransferDraft, undoSaveDraft } from '../server/mutations'
 
@@ -71,6 +71,23 @@ type ReviewValues = {
   remember: boolean
 }
 
+/** Nilai awal form dari data draft (saran pos/rekening, hasil parser). */
+function toReviewValues(review: ReviewData): ReviewValues {
+  const { draft } = review
+  const parsed = draft.parsed
+  return {
+    mode: parsed?.kind === 'transfer' ? 'transfer' : 'expense',
+    amount: parsed?.amount ?? 0,
+    merchant: parsed?.merchant ?? '',
+    categoryId: draft.suggestedCategoryId,
+    walletId: draft.suggestedWalletId ?? '',
+    toWalletId: review.suggestedToWalletId ?? '',
+    occurredAt: parsed?.occurredAt ?? draft.receivedAt,
+    note: '',
+    remember: true,
+  }
+}
+
 /**
  * Review draft (PRD bagian 3.4–3.6). Simpan/Buang = drawer turun ke Beranda. Draft lain bisa
  * dibuka langsung lewat tombol ‹ › di header tanpa harus memproses draft ini dulu. Angka diambil ulang setelah drawer tertutup, supaya isi drawer
@@ -106,33 +123,17 @@ function ReviewForm({ review, summary, onClose }: { review: ReviewData; summary:
   const queryClient = useQueryClient()
   const navigate = useNavigate()
 
-  const form = useForm<ReviewValues>({
-    defaultValues: {
-      mode: parsed?.kind === 'transfer' ? 'transfer' : 'expense',
-      amount: parsed?.amount ?? 0,
-      merchant: parsed?.merchant ?? '',
-      categoryId: draft.suggestedCategoryId,
-      walletId: draft.suggestedWalletId ?? '',
-      toWalletId: review.suggestedToWalletId ?? '',
-      occurredAt: parsed?.occurredAt ?? draft.receivedAt,
-      note: '',
-      remember: true,
-    },
-  })
+  const form = useForm<ReviewValues>({ defaultValues: toReviewValues(review) })
   const { control, register, getValues, setValue, reset } = form
+  // Pager ‹ › ganti draft tanpa remount Sheet (biar drawer nggak animasi naik lagi), jadi isian
+  // direset di sini, sekali per draft. Refetch draft yang sama (fokus tab, invalidate) nggak
+  // menimpa isian yang lagi diketik.
+  const loadedDraftId = useRef(draft.id)
   useEffect(() => {
-    reset({
-      mode: parsed?.kind === 'transfer' ? 'transfer' : 'expense',
-      amount: parsed?.amount ?? 0,
-      merchant: parsed?.merchant ?? '',
-      categoryId: draft.suggestedCategoryId,
-      walletId: draft.suggestedWalletId ?? '',
-      toWalletId: review.suggestedToWalletId ?? '',
-      occurredAt: parsed?.occurredAt ?? draft.receivedAt,
-      note: '',
-      remember: true,
-    })
-  }, [draft.id, draft.suggestedCategoryId, draft.suggestedWalletId, draft.receivedAt, parsed, review.suggestedToWalletId, reset])
+    if (loadedDraftId.current === draft.id) return
+    loadedDraftId.current = draft.id
+    reset(toReviewValues(review))
+  }, [draft.id, review, reset])
 
   const values = useWatch({ control })
   const mode = values.mode ?? 'expense'

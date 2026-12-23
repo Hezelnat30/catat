@@ -1,6 +1,6 @@
-import { icons } from '@/constants/icons'
 import type { Icon } from '@tabler/icons-react'
 import { Link } from '@tanstack/react-router'
+import { icons } from '@/constants/icons'
 
 type Tab = {
   to: '/' | '/transactions' | '/add' | '/budget' | '/settings'

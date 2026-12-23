@@ -1,14 +1,16 @@
 import type { WeekendRule } from '@/lib/cycle'
 
 /**
- * Urutan langkah setup = segmen URL `/setup/<step>`. `pasang` cuma panduan (nggak disimpan),
- * jadi `profiles.setup_step` kosong = mulai dari `pasang`.
+ * Urutan langkah setup = segmen URL `/setup/<step>`. `profiles.setup_step` kosong = mulai dari
+ * `rekening`. Pasang ke Home Screen ada sebelum login (halaman Masuk), bukan di sini.
  */
-export const SETUP_STEPS = ['pasang', 'rekening', 'gajian', 'anggaran', 'shortcut', 'back-tap', 'tes'] as const
+export const SETUP_STEPS = ['rekening', 'gajian', 'anggaran', 'shortcut', 'back-tap', 'tes'] as const
+
+/** HP selain iPhone nggak punya Shortcut/Back Tap: setup selesai di langkah anggaran, nyatet manual. */
+export const MANUAL_SETUP_STEPS = ['rekening', 'gajian', 'anggaran'] as const
 
 /** Path route tiap langkah (literal, biar `<Link to>` tetap type-safe). */
 export const SETUP_PATHS = {
-  pasang: '/setup/install',
   rekening: '/setup/accounts',
   gajian: '/setup/payday',
   anggaran: '/setup/budget',

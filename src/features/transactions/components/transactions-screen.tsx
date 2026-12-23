@@ -1,8 +1,9 @@
 
-import { Select } from '@/components/ui/select'
-import { moneySummaryQueryOptions } from '@/features/cycle/queries'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import { Select } from '@/components/ui/select'
+import { moneySummaryQueryOptions } from '@/features/cycle/queries'
+import { useIsIos } from '@/hooks/use-install-platform'
 import { TransactionFeed } from './transaction-feed'
 
 /** Daftar transaksi per hari Jakarta. Draft hanya muncul di alur review. */
@@ -11,6 +12,7 @@ type TypeFilter = 'expense' | 'income' | null
 export function TransactionsScreen({ cycleId, walletId, type }: { cycleId: string; walletId: string | null; type: TypeFilter }) {
   const { data: summary } = useSuspenseQuery(moneySummaryQueryOptions(cycleId))
   const navigate = useNavigate()
+  const isIos = useIsIos()
 
   return (
     <div className="flex flex-col gap-4 py-6">
@@ -53,13 +55,15 @@ export function TransactionsScreen({ cycleId, walletId, type }: { cycleId: strin
         )}
       </div>
 
-
       <TransactionFeed
         filter={{ walletId, type }}
         emptyTitle="Belum ada transaksi"
-        emptyText="Back Tap di halaman struk, atau tap tombol + buat catat manual."
+        emptyText={
+          isIos === false
+            ? 'Tap tombol + di tengah bawah buat catat.'
+            : 'Back Tap di halaman struk, atau tap tombol + buat catat manual.'
+        }
       />
-
     </div>
   )
 }

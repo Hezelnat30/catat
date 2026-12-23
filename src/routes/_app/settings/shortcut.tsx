@@ -1,6 +1,6 @@
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { icons } from '@/constants/icons'
 import { ensureConnection, ShortcutConnectionCard } from '@/features/tokens'
-import { createFileRoute, Link } from '@tanstack/react-router'
 
 const BackIcon = icons.back
 

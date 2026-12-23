@@ -1,7 +1,7 @@
+import '@tanstack/react-start/server-only'
 import { getSupabaseAdminClient } from '@/integrations/supabase/admin'
 import { sha256Hex } from '@/lib/hash'
 import type { ApiResponse } from '@/types/api'
-import '@tanstack/react-start/server-only'
 
 type ConnectResponseBody = ApiResponse<'connected' | 'error'>
 

@@ -1,3 +1,4 @@
+import '@tanstack/react-start/server-only'
 import {
     CAPTURE_RATE_LIMIT,
     CAPTURE_RATE_WINDOW_SECONDS,
@@ -7,7 +8,6 @@ import { getSupabaseAdminClient } from '@/integrations/supabase/admin'
 import type { Json } from '@/integrations/supabase/database.types'
 import { sha256Hex } from '@/lib/hash'
 import { formatRupiah } from '@/lib/money'
-import '@tanstack/react-start/server-only'
 import { getParseStatus, hasReceiptEvidence, parseReceipt, toMerchantKey } from '../parsers'
 import type { CaptureRequest, CaptureResponseBody, ParseStatus, ParsedReceipt } from '../types'
 import { type Suggestion, suggestForReceipt } from './suggest'

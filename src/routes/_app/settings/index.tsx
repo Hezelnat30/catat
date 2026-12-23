@@ -1,35 +1,64 @@
+import { createFileRoute, Link, type LinkProps } from '@tanstack/react-router'
+import type { ComponentType, ReactNode } from 'react'
 import { icons } from '@/constants/icons'
 import { ProfileCard, SignOutButton } from '@/features/auth'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { useIsIos } from '@/hooks/use-install-platform'
 
-const ShortcutIcon = icons.shortcut
 const NextIcon = icons.next
 
-// Versi minimal (Keluar + Shortcut). Halaman lengkap dibangun di F7.
 export const Route = createFileRoute('/_app/settings/')({ component: SettingsPage })
+
+type SettingsLinkProps = {
+  to: LinkProps['to']
+  icon: ComponentType<{ size?: number; 'aria-hidden'?: boolean }>
+  label: string
+  /** Matikan preload kalau loader tujuan menulis data (Shortcut membuat kode koneksi). */
+  preload?: false
+}
+
+function SettingsLink({ to, icon: Icon, label, preload }: SettingsLinkProps) {
+  return (
+    <Link to={to} preload={preload} className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-bold">
+      <Icon size={20} aria-hidden />
+      <span className="flex-1">{label}</span>
+      <NextIcon size={20} aria-hidden className="text-muted-foreground" />
+    </Link>
+  )
+}
+
+function SettingsGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-2">
+      <h2 className="px-1 text-sm font-extrabold">{title}</h2>
+      <div className="flex flex-col rounded-lg border border-border bg-surface p-1">{children}</div>
+    </section>
+  )
+}
 
 function SettingsPage() {
   const { user } = Route.useRouteContext()
+  // Shortcut + ingatan merchant cuma berguna di iPhone (Back Tap). `null` = belum tahu, tampilkan.
+  const canCapture = useIsIos() !== false
 
   return (
-    <div className="flex flex-col gap-4 py-8">
+    <div className="flex flex-col gap-5 py-8">
       <h1 className="text-2xl font-extrabold tracking-display">Pengaturan</h1>
       <ProfileCard user={user} />
-      <section aria-label="Catat otomatis" className="rounded-lg border border-border bg-surface p-1">
-        {/* preload mati: loader halaman Shortcut bisa membuat kode, jangan dipicu hover/tap. */}
-        <Link
-          to="/settings/shortcut"
-          preload={false}
-          className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-bold"
-        >
-          <ShortcutIcon size={20} aria-hidden />
-          <span className="flex-1">Shortcut</span>
-          <NextIcon size={20} aria-hidden className="text-muted-foreground" />
-        </Link>
-      </section>
-      <section aria-label="Akun" className="rounded-lg border border-border bg-surface p-1">
+      <SettingsGroup title="Uang">
+        <SettingsLink to="/settings/accounts" icon={icons.wallet} label="Rekening" />
+        <SettingsLink to="/settings/payday" icon={icons.payday} label="Gajian" />
+        <SettingsLink to="/settings/categories" icon={icons.budget} label="Pos anggaran" />
+        <SettingsLink to="/settings/export" icon={icons.exportCsv} label="Unduh CSV" />
+      </SettingsGroup>
+      {canCapture && (
+        <SettingsGroup title="Catat otomatis">
+          <SettingsLink to="/settings/shortcut" icon={icons.shortcut} label="Shortcut" preload={false} />
+          <SettingsLink to="/settings/merchant-rules" icon={icons.merchantMemory} label="Ingatan merchant" />
+        </SettingsGroup>
+      )}
+      <SettingsGroup title="Akun">
         <SignOutButton />
-      </section>
+      </SettingsGroup>
     </div>
   )
 }

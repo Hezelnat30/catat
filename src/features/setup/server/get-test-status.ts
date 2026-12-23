@@ -1,5 +1,5 @@
-import { getSupabaseServerClient } from '@/integrations/supabase/server'
 import { createServerFn } from '@tanstack/react-start'
+import { getSupabaseServerClient } from '@/integrations/supabase/server'
 
 export type SetupTestStatus = {
   connected: boolean

@@ -1,18 +1,20 @@
+import { useMutation } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
+import { type FocusEvent, type FormEvent, useState } from 'react'
 import { RupiahInput } from '@/components/common/forms'
 import { Select } from '@/components/ui/select'
 import { icons } from '@/constants/icons'
+import { useIsIos } from '@/hooks/use-install-platform'
 import type { CategoryKind } from '@/lib/budget'
 import { cn } from '@/lib/cn'
 import { getCycleForDate } from '@/lib/cycle'
 import { formatDayMonth } from '@/lib/date'
 import { formatRupiah, parseRupiahInput } from '@/lib/money'
-import { useMutation } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
-import { type FocusEvent, type FormEvent, useState } from 'react'
 import { BUDGET_TEMPLATE, SETUP_PATHS } from '../constants'
-import { saveSetupBudgets } from '../server/save-setup'
+import { completeSetup, saveSetupBudgets } from '../server/save-setup'
 import type { SetupBudgetItem, SetupState } from '../types'
 import { FormError, SetupPrimaryButton, SetupShell } from './setup-shell'
+import { useEnterApp } from './use-enter-app'
 
 const RemoveIcon = icons.close
 
@@ -70,9 +72,16 @@ export function BudgetStep({ state }: { state: SetupState }) {
       : templateRows(state),
   )
   const [pasteOpen, setPasteOpen] = useState(false)
+  const enterApp = useEnterApp()
+  // Selain iPhone nggak ada Shortcut/Back Tap: setup selesai di sini, nyatet manual.
+  const manual = useIsIos() === false
   const mutation = useMutation({
-    mutationFn: (data: SetupBudgetItem[]) => saveSetupBudgets({ data }),
-    onSuccess: () => navigate({ to: SETUP_PATHS.shortcut }),
+    mutationFn: async (data: SetupBudgetItem[]) => {
+      await saveSetupBudgets({ data })
+      // Kalau langkah ini gagal, setup_step sudah 'shortcut' dan layar itu menawarkan selesai lagi.
+      if (manual) await completeSetup({ data: null })
+    },
+    onSuccess: () => (manual ? enterApp() : navigate({ to: SETUP_PATHS.shortcut })),
   })
 
   const cycle = state.payday.day ? getCycleForDate({ day: state.payday.day, rule: state.payday.rule }, state.today) : null
@@ -152,7 +161,7 @@ export function BudgetStep({ state }: { state: SetupState }) {
             <>
               <FormError error={mutation.error} />
               <SetupPrimaryButton type="submit" form="budget-form" pending={mutation.isPending}>
-                Lanjut pasang Shortcut
+                {manual ? 'Selesai, mulai nyatet' : 'Lanjut pasang Shortcut'}
               </SetupPrimaryButton>
             </>
           }

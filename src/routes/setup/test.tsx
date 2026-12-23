@@ -1,6 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { TestStep } from '@/features/setup'
+import { IosOnlyStep, TestStep } from '@/features/setup'
 
 export const Route = createFileRoute('/setup/test')({
-  component: TestStep,
+  component: () => (
+    <IosOnlyStep>
+      <TestStep />
+    </IosOnlyStep>
+  ),
 })
