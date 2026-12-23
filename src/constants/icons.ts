@@ -4,6 +4,7 @@ import {
   IconAlertTriangle,
   IconArrowRight,
   IconBackspace,
+  IconBell,
   IconBolt,
   IconBrandGoogle,
   IconBuildingStore,
@@ -47,6 +48,7 @@ export const icons = {
   merchantMemory: IconBuildingStore,
   exportCsv: IconDownload,
   signOut: IconLogout,
+  notifications: IconBell,
   transfer: IconArrowRight,
   /** Cocokkan saldo. */
   reconcile: IconScale,

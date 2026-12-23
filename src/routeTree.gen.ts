@@ -34,10 +34,12 @@ import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/ind
 import { Route as AppSettingsAccountsRouteImport } from './routes/_app/settings/accounts'
 import { Route as AppSettingsExportRouteImport } from './routes/_app/settings/export'
 import { Route as AppSettingsMerchantRulesRouteImport } from './routes/_app/settings/merchant-rules'
+import { Route as AppSettingsNotificationsRouteImport } from './routes/_app/settings/notifications'
 import { Route as AppSettingsPaydayRouteImport } from './routes/_app/settings/payday'
 import { Route as AppSettingsShortcutRouteImport } from './routes/_app/settings/shortcut'
 import { Route as AppTransactionsIndexRouteImport } from './routes/_app/transactions/index'
 import { Route as AppTransactionsTransactionIdRouteImport } from './routes/_app/transactions/$transactionId'
+import { Route as ApiCronDailyRouteImport } from './routes/api/cron/daily'
 import { Route as AppWalletsWalletIdIndexRouteImport } from './routes/_app/wallets/$walletId/index'
 import { Route as AppWalletsWalletIdReconciliationsRouteImport } from './routes/_app/wallets/$walletId/reconciliations'
 import { Route as AppWalletsWalletIdReconcileKindRouteImport } from './routes/_app/wallets/$walletId/reconcile.$kind'
@@ -167,6 +169,12 @@ const AppSettingsMerchantRulesRoute =
     path: '/settings/merchant-rules',
     getParentRoute: () => AppRoute,
   } as any)
+const AppSettingsNotificationsRoute =
+  AppSettingsNotificationsRouteImport.update({
+    id: '/settings/notifications',
+    path: '/settings/notifications',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppSettingsPaydayRoute = AppSettingsPaydayRouteImport.update({
   id: '/settings/payday',
   path: '/settings/payday',
@@ -188,6 +196,11 @@ const AppTransactionsTransactionIdRoute =
     path: '/transactions/$transactionId',
     getParentRoute: () => AppRoute,
   } as any)
+const ApiCronDailyRoute = ApiCronDailyRouteImport.update({
+  id: '/api/cron/daily',
+  path: '/api/cron/daily',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppWalletsWalletIdIndexRoute = AppWalletsWalletIdIndexRouteImport.update({
   id: '/wallets/$walletId/',
   path: '/wallets/$walletId/',
@@ -229,9 +242,11 @@ export interface FileRoutesByFullPath {
   '/settings/accounts': typeof AppSettingsAccountsRoute
   '/settings/export': typeof AppSettingsExportRoute
   '/settings/merchant-rules': typeof AppSettingsMerchantRulesRoute
+  '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/payday': typeof AppSettingsPaydayRoute
   '/settings/shortcut': typeof AppSettingsShortcutRoute
   '/transactions/$transactionId': typeof AppTransactionsTransactionIdRoute
+  '/api/cron/daily': typeof ApiCronDailyRoute
   '/budget/': typeof AppBudgetIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
   '/transactions/': typeof AppTransactionsIndexRoute
@@ -261,9 +276,11 @@ export interface FileRoutesByTo {
   '/settings/accounts': typeof AppSettingsAccountsRoute
   '/settings/export': typeof AppSettingsExportRoute
   '/settings/merchant-rules': typeof AppSettingsMerchantRulesRoute
+  '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/payday': typeof AppSettingsPaydayRoute
   '/settings/shortcut': typeof AppSettingsShortcutRoute
   '/transactions/$transactionId': typeof AppTransactionsTransactionIdRoute
+  '/api/cron/daily': typeof ApiCronDailyRoute
   '/budget': typeof AppBudgetIndexRoute
   '/settings': typeof AppSettingsIndexRoute
   '/transactions': typeof AppTransactionsIndexRoute
@@ -296,9 +313,11 @@ export interface FileRoutesById {
   '/_app/settings/accounts': typeof AppSettingsAccountsRoute
   '/_app/settings/export': typeof AppSettingsExportRoute
   '/_app/settings/merchant-rules': typeof AppSettingsMerchantRulesRoute
+  '/_app/settings/notifications': typeof AppSettingsNotificationsRoute
   '/_app/settings/payday': typeof AppSettingsPaydayRoute
   '/_app/settings/shortcut': typeof AppSettingsShortcutRoute
   '/_app/transactions/$transactionId': typeof AppTransactionsTransactionIdRoute
+  '/api/cron/daily': typeof ApiCronDailyRoute
   '/_app/budget/': typeof AppBudgetIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/transactions/': typeof AppTransactionsIndexRoute
@@ -331,9 +350,11 @@ export interface FileRouteTypes {
     | '/settings/accounts'
     | '/settings/export'
     | '/settings/merchant-rules'
+    | '/settings/notifications'
     | '/settings/payday'
     | '/settings/shortcut'
     | '/transactions/$transactionId'
+    | '/api/cron/daily'
     | '/budget/'
     | '/settings/'
     | '/transactions/'
@@ -363,9 +384,11 @@ export interface FileRouteTypes {
     | '/settings/accounts'
     | '/settings/export'
     | '/settings/merchant-rules'
+    | '/settings/notifications'
     | '/settings/payday'
     | '/settings/shortcut'
     | '/transactions/$transactionId'
+    | '/api/cron/daily'
     | '/budget'
     | '/settings'
     | '/transactions'
@@ -397,9 +420,11 @@ export interface FileRouteTypes {
     | '/_app/settings/accounts'
     | '/_app/settings/export'
     | '/_app/settings/merchant-rules'
+    | '/_app/settings/notifications'
     | '/_app/settings/payday'
     | '/_app/settings/shortcut'
     | '/_app/transactions/$transactionId'
+    | '/api/cron/daily'
     | '/_app/budget/'
     | '/_app/settings/'
     | '/_app/transactions/'
@@ -416,6 +441,7 @@ export interface RootRouteChildren {
   ApiConnectRoute: typeof ApiConnectRoute
   ApiExportRoute: typeof ApiExportRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  ApiCronDailyRoute: typeof ApiCronDailyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -595,6 +621,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsMerchantRulesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/notifications': {
+      id: '/_app/settings/notifications'
+      path: '/settings/notifications'
+      fullPath: '/settings/notifications'
+      preLoaderRoute: typeof AppSettingsNotificationsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/payday': {
       id: '/_app/settings/payday'
       path: '/settings/payday'
@@ -622,6 +655,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/transactions/$transactionId'
       preLoaderRoute: typeof AppTransactionsTransactionIdRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/cron/daily': {
+      id: '/api/cron/daily'
+      path: '/api/cron/daily'
+      fullPath: '/api/cron/daily'
+      preLoaderRoute: typeof ApiCronDailyRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/wallets/$walletId/': {
       id: '/_app/wallets/$walletId/'
@@ -657,6 +697,7 @@ interface AppRouteChildren {
   AppSettingsAccountsRoute: typeof AppSettingsAccountsRoute
   AppSettingsExportRoute: typeof AppSettingsExportRoute
   AppSettingsMerchantRulesRoute: typeof AppSettingsMerchantRulesRoute
+  AppSettingsNotificationsRoute: typeof AppSettingsNotificationsRoute
   AppSettingsPaydayRoute: typeof AppSettingsPaydayRoute
   AppSettingsShortcutRoute: typeof AppSettingsShortcutRoute
   AppTransactionsTransactionIdRoute: typeof AppTransactionsTransactionIdRoute
@@ -678,6 +719,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsAccountsRoute: AppSettingsAccountsRoute,
   AppSettingsExportRoute: AppSettingsExportRoute,
   AppSettingsMerchantRulesRoute: AppSettingsMerchantRulesRoute,
+  AppSettingsNotificationsRoute: AppSettingsNotificationsRoute,
   AppSettingsPaydayRoute: AppSettingsPaydayRoute,
   AppSettingsShortcutRoute: AppSettingsShortcutRoute,
   AppTransactionsTransactionIdRoute: AppTransactionsTransactionIdRoute,
@@ -722,6 +764,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiConnectRoute: ApiConnectRoute,
   ApiExportRoute: ApiExportRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  ApiCronDailyRoute: ApiCronDailyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

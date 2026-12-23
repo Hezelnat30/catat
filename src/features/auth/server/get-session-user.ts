@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getSupabaseServerClient } from '@/integrations/supabase/server'
+import { isPushAllowed } from '@/integrations/web-push/access'
 import type { SessionUser } from '../types'
 
 /** Google mengisi `avatar_url` dan `picture` di user_metadata. Selain https diabaikan. */
@@ -35,6 +36,7 @@ export const getSessionUser = createServerFn({ method: 'GET' }).handler(
       avatarUrl: readAvatarUrl(userMetadata),
       setupStep: profile?.setup_step ?? null,
       setupCompletedAt: profile?.setup_completed_at ?? null,
+      canUsePush: isPushAllowed(typeof email === 'string' ? email : null),
     }
   },
 )

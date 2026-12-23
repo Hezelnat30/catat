@@ -94,3 +94,41 @@ self.addEventListener('fetch', (event) => {
   }
   // Sisanya (/_serverFn, /api, dll.) lewat jaringan biasa, nggak disentuh.
 })
+
+// ── Web Push (F9.2, PRD bagian 11) ─────────────────────────────────────────────
+// Payload dari server: { title, body, url, tag }. Isi dienkripsi sampai ke HP ini.
+self.addEventListener('push', (event) => {
+  let data = {}
+  try {
+    data = event.data ? event.data.json() : {}
+  } catch {
+    data = {}
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'Catat', {
+      body: data.body || '',
+      tag: data.tag,
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      data: { url: typeof data.url === 'string' ? data.url : '/' },
+    }),
+  )
+})
+
+// Tap notif → buka halaman tujuan di app (cuma path di origin sendiri).
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const target = new URL(event.notification.data?.url || '/', self.location.origin)
+  if (target.origin !== self.location.origin) return
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (windows) => {
+      const open = windows[0]
+      if (open && 'navigate' in open) {
+        await open.focus()
+        return open.navigate(target.href)
+      }
+      return self.clients.openWindow(target.href)
+    }),
+  )
+})
