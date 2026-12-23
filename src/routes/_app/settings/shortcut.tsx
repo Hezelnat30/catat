@@ -1,8 +1,6 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
-import { icons } from '@/constants/icons'
+import { createFileRoute } from '@tanstack/react-router'
+import { PageHeader } from '@/components/common'
 import { ensureConnection, ShortcutConnectionCard } from '@/features/tokens'
-
-const BackIcon = icons.back
 
 export const Route = createFileRoute('/_app/settings/shortcut')({
   // Loader bisa membuat kode (sekali, kalau belum ada). gcTime 0: kode utuh nggak boleh
@@ -16,16 +14,9 @@ function ShortcutSettingsPage() {
   const connection = Route.useLoaderData()
 
   return (
-    <div className="flex flex-col gap-4 py-8">
-      <Link
-        to="/settings"
-        className="-ml-1 flex min-h-11 w-fit items-center gap-1 text-sm font-bold text-muted-foreground"
-      >
-        <BackIcon size={20} aria-hidden />
-        Pengaturan
-      </Link>
-      <h1 className="text-2xl font-extrabold tracking-display">Shortcut</h1>
-      <p className="text-sm text-muted-foreground">
+    <div className="flex flex-col gap-4 py-6">
+      <PageHeader title="Shortcut" back={{ to: '/settings', label: 'Pengaturan' }} />
+      <p className="px-1 text-sm text-muted-foreground">
         Shortcut “Catat” kirim teks struk ke akun ini lewat koneksi rahasia yang tersimpan di iPhone.
       </p>
       <ShortcutConnectionCard initial={connection} />
