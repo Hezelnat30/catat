@@ -13,7 +13,6 @@ export const queryKeys = {
   reconciliations: (walletId: string) => ['reconciliations', walletId] as const,
   accounts: ['accounts'],
   paydaySettings: ['payday-settings'],
-  categorySettings: ['category-settings'],
   merchantRules: ['merchant-rules'],
   exportCycles: ['export-cycles'],
 } as const
@@ -28,6 +27,5 @@ export const MONEY_QUERY_ROOTS = [
   'wallet',
   'reconciliations',
   'accounts',
-  'category-settings',
   'merchant-rules',
 ] as const

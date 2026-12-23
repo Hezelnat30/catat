@@ -1,8 +1,9 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { icons } from '@/constants/icons'
 import { TransactionFeed } from '@/features/transactions'
+import { useGoBack } from '@/hooks/use-go-back'
 import { cn } from '@/lib/cn'
 import { formatJakartaDayMonth, formatPeriod } from '@/lib/date'
 import { formatRupiah, formatRupiahDiff } from '@/lib/money'
@@ -44,13 +45,21 @@ function LastReconciledRow({ wallet }: { wallet: WalletDetail }) {
 export function WalletDetailScreen({ walletId, cycleId, since }: { walletId: string; cycleId: string; since: string | null }) {
   const { data } = useSuspenseQuery(walletDetailQueryOptions(walletId, cycleId))
   const [reconciling, setReconciling] = useState(false)
+  const navigate = useNavigate()
+  // Balik ke asal (Beranda, Pengaturan → Rekening, Transaksi), bukan selalu Beranda.
+  const goBack = useGoBack(() => navigate({ to: '/' }))
 
   return (
     <div className="flex flex-col gap-4 py-6">
       <header className="flex items-center gap-2">
-        <Link to="/" aria-label="Kembali ke Beranda" className="-ml-2 flex size-11 items-center justify-center rounded-full">
+        <button
+          type="button"
+          onClick={goBack}
+          aria-label="Kembali"
+          className="-ml-2 flex size-11 cursor-pointer items-center justify-center rounded-full"
+        >
           <BackIcon size={24} aria-hidden />
-        </Link>
+        </button>
         <div>
           <h1 className="text-xl font-extrabold">{data.name}</h1>
           <p className="text-sm text-muted-foreground">{data.kind === 'savings' ? 'Rekening tabungan' : 'Rekening'}</p>

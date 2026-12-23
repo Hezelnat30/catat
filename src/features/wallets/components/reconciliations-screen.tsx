@@ -1,7 +1,8 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { EmptyState } from '@/components/common'
 import { icons } from '@/constants/icons'
+import { useGoBack } from '@/hooks/use-go-back'
 import { cn } from '@/lib/cn'
 import { formatJakartaShort } from '@/lib/date'
 import { formatRupiah, formatRupiahDiff } from '@/lib/money'
@@ -63,18 +64,20 @@ function ReconciliationRow({ item }: { item: ReconciliationItem }) {
 /** Riwayat cocokkan per rekening (PRD bagian 3.9): read-only, yang diurungkan tetap tampil. */
 export function ReconciliationsScreen({ walletId }: { walletId: string }) {
   const { data } = useSuspenseQuery(reconciliationsQueryOptions(walletId))
+  const navigate = useNavigate()
+  const goBack = useGoBack(() => navigate({ to: '/wallets/$walletId', params: { walletId }, replace: true }))
 
   return (
     <div className="flex flex-col gap-4 py-6">
       <header className="flex items-center gap-2">
-        <Link
-          to="/wallets/$walletId"
-          params={{ walletId }}
+        <button
+          type="button"
+          onClick={goBack}
           aria-label={`Kembali ke ${data.walletName}`}
-          className="-ml-2 flex size-11 items-center justify-center rounded-full"
+          className="-ml-2 flex size-11 cursor-pointer items-center justify-center rounded-full"
         >
           <BackIcon size={24} aria-hidden />
-        </Link>
+        </button>
         <div>
           <h1 className="text-xl font-extrabold">Riwayat cocokkan</h1>
           <p className="text-sm text-muted-foreground">{data.walletName}</p>

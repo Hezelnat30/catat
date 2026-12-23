@@ -47,7 +47,6 @@ function SettingsPage() {
       <SettingsGroup title="Uang">
         <SettingsLink to="/settings/accounts" icon={icons.wallet} label="Rekening" />
         <SettingsLink to="/settings/payday" icon={icons.payday} label="Gajian" />
-        <SettingsLink to="/settings/categories" icon={icons.budget} label="Pos anggaran" />
         <SettingsLink to="/settings/export" icon={icons.exportCsv} label="Unduh CSV" />
       </SettingsGroup>
       {canCapture && (

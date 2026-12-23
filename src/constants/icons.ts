@@ -2,9 +2,7 @@
 import {
   IconAdjustmentsHorizontal,
   IconAlertTriangle,
-  IconArrowDown,
   IconArrowRight,
-  IconArrowUp,
   IconBackspace,
   IconBarrierBlock,
   IconBolt,
@@ -49,8 +47,6 @@ export const icons = {
   exportCsv: IconDownload,
   signOut: IconLogout,
   transfer: IconArrowRight,
-  moveUp: IconArrowUp,
-  moveDown: IconArrowDown,
   /** Cocokkan saldo. */
   reconcile: IconScale,
   search: IconSearch,

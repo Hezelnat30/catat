@@ -971,7 +971,6 @@ export type Database = {
         Args: { p_name: string; p_wallet_id: string }
         Returns: undefined
       }
-      reorder_categories: { Args: { p_ids: string[] }; Returns: undefined }
       rotate_connect_token: {
         Args: { p_token_hash: string; p_token_hint: string; p_user_id: string }
         Returns: string
@@ -1064,14 +1063,6 @@ export type Database = {
           p_cycle_id: string
           p_forward: boolean
           p_name: string
-        }
-        Returns: undefined
-      }
-      update_category_settings: {
-        Args: {
-          p_category_id: string
-          p_default_wallet_id: string
-          p_due_day: number
         }
         Returns: undefined
       }

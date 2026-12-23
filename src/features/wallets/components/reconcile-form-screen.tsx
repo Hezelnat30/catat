@@ -1,10 +1,11 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import { CategoryField, FormDate, FormInput } from '@/components/common/forms'
 import { Button } from '@/components/ui/button'
 import { icons } from '@/constants/icons'
 import { moneySummaryQueryOptions } from '@/features/cycle/queries'
+import { useGoBack } from '@/hooks/use-go-back'
 import { isSpendingCategory } from '@/lib/budget'
 import { formatRupiah } from '@/lib/money'
 import { walletDetailQueryOptions } from '../queries'
@@ -30,7 +31,10 @@ export function ReconcileFormScreen({ walletId, cycleId, kind, actual }: Props) 
     defaultValues: { categoryId: null, occurredAt: new Date().toISOString(), note: '' },
   })
   const categoryId = useWatch({ control: form.control, name: 'categoryId' })
-  const save = useReconcile(wallet, () => navigate({ to: '/wallets/$walletId', params: { walletId } }))
+  // Form dibuka dari detail rekening: kembali (dan selesai simpan) = balik ke situ, bukan
+  // menumpuk halaman detail baru di riwayat.
+  const goBack = useGoBack(() => navigate({ to: '/wallets/$walletId', params: { walletId }, replace: true }))
+  const save = useReconcile(wallet, () => goBack())
 
   const diff = actual - wallet.balance
   const amount = Math.abs(diff)
@@ -54,14 +58,14 @@ export function ReconcileFormScreen({ walletId, cycleId, kind, actual }: Props) 
   return (
     <div className="flex flex-col gap-4 py-6">
       <header className="flex items-center justify-between">
-        <Link
-          to="/wallets/$walletId"
-          params={{ walletId }}
+        <button
+          type="button"
+          onClick={goBack}
           aria-label={`Kembali ke ${wallet.name}`}
-          className="-ml-2 flex size-11 items-center justify-center rounded-full"
+          className="-ml-2 flex size-11 cursor-pointer items-center justify-center rounded-full"
         >
           <BackIcon size={24} aria-hidden />
-        </Link>
+        </button>
         <span className="rounded-full bg-muted px-2.5 py-1 text-sm font-bold">Dari cocokkan saldo</span>
       </header>
 

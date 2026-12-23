@@ -32,7 +32,6 @@ import { Route as AppBudgetSalaryRouteImport } from './routes/_app/budget/salary
 import { Route as AppDraftDraftIdRouteImport } from './routes/_app/draft.$draftId'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
 import { Route as AppSettingsAccountsRouteImport } from './routes/_app/settings/accounts'
-import { Route as AppSettingsCategoriesRouteImport } from './routes/_app/settings/categories'
 import { Route as AppSettingsExportRouteImport } from './routes/_app/settings/export'
 import { Route as AppSettingsMerchantRulesRouteImport } from './routes/_app/settings/merchant-rules'
 import { Route as AppSettingsPaydayRouteImport } from './routes/_app/settings/payday'
@@ -157,11 +156,6 @@ const AppSettingsAccountsRoute = AppSettingsAccountsRouteImport.update({
   path: '/settings/accounts',
   getParentRoute: () => AppRoute,
 } as any)
-const AppSettingsCategoriesRoute = AppSettingsCategoriesRouteImport.update({
-  id: '/settings/categories',
-  path: '/settings/categories',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppSettingsExportRoute = AppSettingsExportRouteImport.update({
   id: '/settings/export',
   path: '/settings/export',
@@ -233,7 +227,6 @@ export interface FileRoutesByFullPath {
   '/budget/salary': typeof AppBudgetSalaryRoute
   '/draft/$draftId': typeof AppDraftDraftIdRoute
   '/settings/accounts': typeof AppSettingsAccountsRoute
-  '/settings/categories': typeof AppSettingsCategoriesRoute
   '/settings/export': typeof AppSettingsExportRoute
   '/settings/merchant-rules': typeof AppSettingsMerchantRulesRoute
   '/settings/payday': typeof AppSettingsPaydayRoute
@@ -266,7 +259,6 @@ export interface FileRoutesByTo {
   '/budget/salary': typeof AppBudgetSalaryRoute
   '/draft/$draftId': typeof AppDraftDraftIdRoute
   '/settings/accounts': typeof AppSettingsAccountsRoute
-  '/settings/categories': typeof AppSettingsCategoriesRoute
   '/settings/export': typeof AppSettingsExportRoute
   '/settings/merchant-rules': typeof AppSettingsMerchantRulesRoute
   '/settings/payday': typeof AppSettingsPaydayRoute
@@ -302,7 +294,6 @@ export interface FileRoutesById {
   '/_app/budget/salary': typeof AppBudgetSalaryRoute
   '/_app/draft/$draftId': typeof AppDraftDraftIdRoute
   '/_app/settings/accounts': typeof AppSettingsAccountsRoute
-  '/_app/settings/categories': typeof AppSettingsCategoriesRoute
   '/_app/settings/export': typeof AppSettingsExportRoute
   '/_app/settings/merchant-rules': typeof AppSettingsMerchantRulesRoute
   '/_app/settings/payday': typeof AppSettingsPaydayRoute
@@ -338,7 +329,6 @@ export interface FileRouteTypes {
     | '/budget/salary'
     | '/draft/$draftId'
     | '/settings/accounts'
-    | '/settings/categories'
     | '/settings/export'
     | '/settings/merchant-rules'
     | '/settings/payday'
@@ -371,7 +361,6 @@ export interface FileRouteTypes {
     | '/budget/salary'
     | '/draft/$draftId'
     | '/settings/accounts'
-    | '/settings/categories'
     | '/settings/export'
     | '/settings/merchant-rules'
     | '/settings/payday'
@@ -406,7 +395,6 @@ export interface FileRouteTypes {
     | '/_app/budget/salary'
     | '/_app/draft/$draftId'
     | '/_app/settings/accounts'
-    | '/_app/settings/categories'
     | '/_app/settings/export'
     | '/_app/settings/merchant-rules'
     | '/_app/settings/payday'
@@ -593,13 +581,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsAccountsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/settings/categories': {
-      id: '/_app/settings/categories'
-      path: '/settings/categories'
-      fullPath: '/settings/categories'
-      preLoaderRoute: typeof AppSettingsCategoriesRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/settings/export': {
       id: '/_app/settings/export'
       path: '/settings/export'
@@ -674,7 +655,6 @@ interface AppRouteChildren {
   AppBudgetSalaryRoute: typeof AppBudgetSalaryRoute
   AppDraftDraftIdRoute: typeof AppDraftDraftIdRoute
   AppSettingsAccountsRoute: typeof AppSettingsAccountsRoute
-  AppSettingsCategoriesRoute: typeof AppSettingsCategoriesRoute
   AppSettingsExportRoute: typeof AppSettingsExportRoute
   AppSettingsMerchantRulesRoute: typeof AppSettingsMerchantRulesRoute
   AppSettingsPaydayRoute: typeof AppSettingsPaydayRoute
@@ -696,7 +676,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppBudgetSalaryRoute: AppBudgetSalaryRoute,
   AppDraftDraftIdRoute: AppDraftDraftIdRoute,
   AppSettingsAccountsRoute: AppSettingsAccountsRoute,
-  AppSettingsCategoriesRoute: AppSettingsCategoriesRoute,
   AppSettingsExportRoute: AppSettingsExportRoute,
   AppSettingsMerchantRulesRoute: AppSettingsMerchantRulesRoute,
   AppSettingsPaydayRoute: AppSettingsPaydayRoute,
