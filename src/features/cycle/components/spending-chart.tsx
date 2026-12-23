@@ -103,7 +103,7 @@ export function SpendingChart({ days, today }: { days: Day[]; today: string }) {
   if (!focusDay || !peakDay || !first || !last) return null
 
   return (
-    <figure className="m-0 flex flex-col gap-2">
+    <figure className="m-0 flex flex-col gap-2 select-none [-webkit-touch-callout:none]">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm" aria-live="polite">
         <span className="min-w-0 flex-1 text-muted-foreground">
           {active === null ? 'Paling boros' : formatWeekdayDayMonth(focusDay.date)}
