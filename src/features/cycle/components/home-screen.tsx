@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { type ReactNode, useState } from 'react'
 import { Sheet } from '@/components/ui/sheet'
 import { icons } from '@/constants/icons'
+import { EnableRemindersCard } from '@/features/notifications'
 import type { MoneySummary } from '@/features/transactions/types'
 import {
     type BudgetStatus,
@@ -54,6 +55,7 @@ export function HomeScreen({ cycleId }: { cycleId: string }) {
 
       <BudgetCard totals={totals} status={status} daysUntilPayday={daysUntilPayday} />
       <StatusSlot data={data} totals={totals} status={status} daysUntilPayday={daysUntilPayday} />
+      <EnableRemindersCard />
       <WalletRow wallets={wallets} />
 
       <section aria-labelledby="home-spending" className="rounded-lg border border-border bg-surface p-4">

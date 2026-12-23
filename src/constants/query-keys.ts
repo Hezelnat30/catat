@@ -15,6 +15,7 @@ export const queryKeys = {
   paydaySettings: ['payday-settings'],
   merchantRules: ['merchant-rules'],
   exportCycles: ['export-cycles'],
+  notificationPrefs: ['notification-prefs'],
 } as const
 
 /** Key yang berubah tiap ada transaksi/draft. Di-invalidate setelah simpan, urungkan, hapus. */

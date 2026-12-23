@@ -16,11 +16,16 @@ function isIosDevice(): boolean {
   return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
 }
 
-function detectPlatform(): InstallPlatform {
-  const standalone =
+/** Dibuka dari ikon Home Screen (PWA terpasang), bukan tab browser. Client only. */
+export function isStandalone(): boolean {
+  return (
     window.matchMedia('(display-mode: standalone)').matches ||
     ('standalone' in navigator && (navigator as Navigator & { standalone?: boolean }).standalone === true)
-  if (standalone) return 'standalone'
+  )
+}
+
+function detectPlatform(): InstallPlatform {
+  if (isStandalone()) return 'standalone'
 
   const ua = navigator.userAgent
   if (IN_APP_BROWSER.test(ua)) return 'in-app'

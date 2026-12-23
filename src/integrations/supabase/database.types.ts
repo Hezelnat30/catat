@@ -448,6 +448,9 @@ export type Database = {
         Row: {
           created_at: string
           display_name: string | null
+          notify_idle: boolean
+          notify_payday: boolean
+          notify_payday_soon: boolean
           payday_day: number | null
           payday_weekend_rule: string
           salary_wallet_id: string | null
@@ -459,6 +462,9 @@ export type Database = {
         Insert: {
           created_at?: string
           display_name?: string | null
+          notify_idle?: boolean
+          notify_payday?: boolean
+          notify_payday_soon?: boolean
           payday_day?: number | null
           payday_weekend_rule?: string
           salary_wallet_id?: string | null
@@ -469,6 +475,9 @@ export type Database = {
         Update: {
           created_at?: string
           display_name?: string | null
+          notify_idle?: boolean
+          notify_payday?: boolean
+          notify_payday_soon?: boolean
           payday_day?: number | null
           payday_weekend_rule?: string
           salary_wallet_id?: string | null
@@ -492,6 +501,28 @@ export type Database = {
             referencedColumns: ["id", "user_id"]
           },
         ]
+      }
+      push_log: {
+        Row: {
+          created_at: string
+          kind: string
+          sent_on: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          kind: string
+          sent_on: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          kind?: string
+          sent_on?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       push_subscriptions: {
         Row: {
@@ -901,6 +932,14 @@ export type Database = {
         }
         Returns: string
       }
+      daily_push_plan: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          kind: string
+          salary_wallet_name: string
+          user_id: string
+        }[]
+      }
       delete_transaction: {
         Args: { p_transaction_id: string }
         Returns: undefined
@@ -1009,6 +1048,15 @@ export type Database = {
       save_next_budgets: { Args: { p_items: Json }; Returns: undefined }
       save_next_plan: {
         Args: { p_items: Json; p_new: Json }
+        Returns: undefined
+      }
+      save_push_subscription: {
+        Args: {
+          p_auth: string
+          p_endpoint: string
+          p_p256dh: string
+          p_user_agent: string
+        }
         Returns: undefined
       }
       save_transfer_draft: {

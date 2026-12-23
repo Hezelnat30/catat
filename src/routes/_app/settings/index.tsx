@@ -55,6 +55,11 @@ function SettingsPage() {
           <SettingsLink to="/settings/merchant-rules" icon={icons.merchantMemory} label="Ingatan merchant" />
         </SettingsGroup>
       )}
+      {user.canUsePush && (
+        <SettingsGroup title="Pengingat">
+          <SettingsLink to="/settings/notifications" icon={icons.notifications} label="Notifikasi" />
+        </SettingsGroup>
+      )}
       <SettingsGroup title="Akun">
         <SignOutButton />
       </SettingsGroup>

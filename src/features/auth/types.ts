@@ -6,4 +6,6 @@ export type SessionUser = {
   avatarUrl: string | null
   setupStep: string | null
   setupCompletedAt: string | null
+  /** Boleh menyalakan notifikasi (rilis bertahap, env `PUSH_ALLOWED_EMAILS`). */
+  canUsePush: boolean
 }
