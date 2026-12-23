@@ -6,6 +6,10 @@ import { staleChunkListenerScript } from '@/lib/stale-chunk'
 import appCss from '@/styles.css?url'
 
 // Splash cuma sekali per sesi; dijalankan sebelum paint supaya nggak kedip.
+// Service worker cuma di produksi: di dev bentrok dengan HMR Vite. Didaftarkan setelah load
+// supaya nggak rebutan bandwidth dengan pembukaan pertama.
+const registerServiceWorkerScript = `if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})`
+
 const splashOncePerSessionScript = `try{var k='catat:splash';if(sessionStorage.getItem(k))document.documentElement.setAttribute('data-splash-seen','');else sessionStorage.setItem(k,'1')}catch(e){}`
 
 function RootDocument({ children }: { children: ReactNode }) {
@@ -48,11 +52,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
       { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
       { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
-      // Manifest minimal (standalone) dimajukan dari F8 untuk tes login Home Screen.
       { rel: 'manifest', href: '/manifest.webmanifest' },
     ],
     // Reload otomatis kalau chunk lama hilang setelah deploy.
-    scripts: [{ children: staleChunkListenerScript }, { children: splashOncePerSessionScript }],
+    scripts: [
+      { children: staleChunkListenerScript },
+      { children: splashOncePerSessionScript },
+      ...(import.meta.env.PROD ? [{ children: registerServiceWorkerScript }] : []),
+    ],
   }),
   component: RootComponent,
 })

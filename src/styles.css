@@ -81,6 +81,22 @@
     @apply bg-background text-foreground font-sans font-medium antialiased;
     font-variant-numeric: tabular-nums;
     -webkit-tap-highlight-color: transparent;
+    /* Rasa app, bukan halaman web: tahan lama nggak memblok teks / munculin menu salin. */
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* Ketik & tempel tetap jalan. Teks lain yang perlu bisa disalin: kasih class `select-text`. */
+  input,
+  textarea,
+  [contenteditable] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  /* Matikan pantulan karet di atas halaman: diganti tarik-untuk-refresh (PullToRefresh). */
+  html,
+  body {
+    overscroll-behavior-y: none;
   }
 }
 

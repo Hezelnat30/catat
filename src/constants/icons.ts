@@ -23,9 +23,11 @@ import {
   IconPigMoney,
   IconPlus,
   IconReceipt,
+  IconRefresh,
   IconScale,
   IconSearch,
   IconWallet,
+  IconWifiOff,
   IconX,
 } from '@tabler/icons-react'
 
@@ -55,6 +57,9 @@ export const icons = {
   warning: IconAlertTriangle,
   info: IconInfoCircle,
   google: IconBrandGoogle,
+  /** Tarik untuk refresh. */
+  refresh: IconRefresh,
+  offline: IconWifiOff,
   /** Slot pesan Beranda. */
   homeStatus: { safe: IconMoodSmile, receipt: IconReceipt, over: IconFlame },
 } as const
