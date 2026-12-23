@@ -4,7 +4,6 @@ import {
   IconAlertTriangle,
   IconArrowRight,
   IconBackspace,
-  IconBarrierBlock,
   IconBolt,
   IconBrandGoogle,
   IconBuildingStore,
@@ -56,7 +55,6 @@ export const icons = {
   warning: IconAlertTriangle,
   info: IconInfoCircle,
   google: IconBrandGoogle,
-  underConstruction: IconBarrierBlock,
   /** Slot pesan Beranda. */
   homeStatus: { safe: IconMoodSmile, receipt: IconReceipt, over: IconFlame },
 } as const
