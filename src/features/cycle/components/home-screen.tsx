@@ -6,6 +6,7 @@ import { Sheet } from '@/components/ui/sheet'
 import { icons } from '@/constants/icons'
 import { EnableRemindersCard } from '@/features/notifications'
 import type { MoneySummary } from '@/features/transactions/types'
+import { useAmountHidden, useMoneyFormatter } from '@/hooks/use-amount-hidden'
 import {
     type BudgetStatus,
     type BudgetTotals,
@@ -15,7 +16,7 @@ import {
 } from '@/lib/budget'
 import { cn } from '@/lib/cn'
 import { daysBetween, formatDayMonth } from '@/lib/date'
-import { formatRupiah, formatRupiahCompact } from '@/lib/money'
+import { formatRupiahCompact } from '@/lib/money'
 import { moneySummaryQueryOptions } from '../queries'
 import { SpendingChart } from './spending-chart'
 
@@ -78,6 +79,9 @@ const BAR_COLOR: Record<BudgetStatus, string> = { safe: 'bg-on-brand', tight: 'b
 
 /** Kartu utama: warnanya tetap; kondisi kelihatan dari bar, chip, dan angka. */
 function BudgetCard({ totals, status, daysUntilPayday }: { totals: BudgetTotals; status: BudgetStatus; daysUntilPayday: number }) {
+  const [hidden, toggleHidden] = useAmountHidden()
+  const money = useMoneyFormatter()
+  const ToggleIcon = hidden ? icons.show : icons.hide
   const ratio = totals.budget > 0 ? Math.min(1, totals.spent / totals.budget) : 0
   const percent = totals.budget > 0 ? Math.round((Math.abs(totals.remaining) / totals.budget) * 100) : 0
   const payday = daysUntilPayday === 1 ? 'Besok gajian' : `${daysUntilPayday} hari lagi gajian`
@@ -87,16 +91,27 @@ function BudgetCard({ totals, status, daysUntilPayday }: { totals: BudgetTotals;
       <span aria-hidden className="absolute -top-14 -right-10 -z-10 size-44 rounded-full border-18 border-on-brand/7" />
       <span aria-hidden className="absolute -top-2 right-12 -z-10 size-16 rounded-full border-10 border-on-brand/6" />
       <p className="text-sm font-semibold text-on-brand/80">{totals.remaining < 0 ? 'Anggaran lewat' : 'Sisa anggaran bulan ini'}</p>
-      <p className="mt-1 text-4xl font-extrabold tracking-display tabular-nums">
-        {totals.remaining < 0 ? `−${formatRupiah(-totals.remaining)}` : formatRupiah(totals.remaining)}
-      </p>
+      <div className="mt-1 flex items-center justify-between gap-2">
+        <p className="min-w-0 text-4xl font-extrabold tracking-display tabular-nums">
+          {hidden && <span className="sr-only">Nominal disembunyikan</span>}
+          <span aria-hidden={hidden}>{totals.remaining < 0 ? `−${money(-totals.remaining)}` : money(totals.remaining)}</span>
+        </p>
+        <button
+          type="button"
+          onClick={toggleHidden}
+          aria-label={hidden ? 'Tampilkan nominal' : 'Sembunyikan nominal'}
+          className="-mr-2 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-on-brand/80"
+        >
+          <ToggleIcon size={22} aria-hidden />
+        </button>
+      </div>
       <div className="mt-3 flex flex-col gap-2.5">
         <div className="h-1.5 overflow-hidden rounded-full bg-on-brand/20">
           <div className={cn('h-full rounded-full', BAR_COLOR[status])} style={{ width: `${(status === 'over' ? 1 : ratio) * 100}%` }} />
         </div>
         <p className="flex justify-between text-[13px] font-semibold text-on-brand/80 tabular-nums">
-          <span>Terpakai {formatRupiah(totals.spent)}</span>
-          <span>dari {formatRupiah(totals.budget)}</span>
+          <span>Terpakai {money(totals.spent)}</span>
+          <span>dari {money(totals.budget)}</span>
         </p>
         {status === 'safe' ? (
           <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-on-brand/14 px-2.5 py-1 text-xs font-bold">
@@ -126,7 +141,8 @@ type SlotProps = { data: MoneySummary; totals: BudgetTotals; status: BudgetStatu
  * Copy sengaja santai pakai "lu" (pengecualian aturan tanpa kata ganti, keputusan owner).
  */
 function StatusSlot({ data, totals, status, daysUntilPayday }: SlotProps) {
-  const percentLeft = totals.budget > 0 ? Math.max(0, Math.round((totals.remaining / totals.budget) * 100)) : 0
+  const [hidden] = useAmountHidden()
+  const percentLeft =totals.budget > 0 ? Math.max(0, Math.round((totals.remaining / totals.budget) * 100)) : 0
   const over = data.spend.filter((c) => isSpendingCategory(c) && c.remaining < 0)
 
   if (data.drafts[0]) {
@@ -148,7 +164,13 @@ function StatusSlot({ data, totals, status, daysUntilPayday }: SlotProps) {
     const name = over.length > 1 ? `${over[0].name} +${over.length - 1} pos` : over[0].name
     return (
       <Link to="/budget" className="block">
-        <SlotBody tone="over" icon={<OverIcon size={20} aria-hidden />} title="Bro kira Elon Musk" text={`${name} udah jebol ${amount}.`} arrow />
+        <SlotBody
+          tone="over"
+          icon={<OverIcon size={20} aria-hidden />}
+          title="Bro kira Elon Musk"
+          text={hidden ? `${name} udah jebol.` : `${name} udah jebol ${amount}.`}
+          arrow
+        />
       </Link>
     )
   }
@@ -217,6 +239,7 @@ type Wallets = MoneySummary['wallets']
  */
 function WalletRow({ wallets }: { wallets: Wallets }) {
   const [open, setOpen] = useState(false)
+  const money = useMoneyFormatter()
   const regular = wallets.filter((w) => w.kind !== 'savings')
   const savings = wallets.filter((w) => w.kind === 'savings')
   const sum = (list: Wallets) => list.reduce((total, w) => total + w.balance, 0)
@@ -233,13 +256,13 @@ function WalletRow({ wallets }: { wallets: Wallets }) {
           <span className="flex h-14 items-center gap-3">
             <WalletIcon size={20} aria-hidden className="shrink-0 text-primary" />
             <span className="min-w-0 flex-1 truncate text-sm font-semibold text-muted-foreground">Saldo · {regular.length} rekening</span>
-            <span className={cn('shrink-0 text-base font-extrabold tabular-nums', sum(regular) < 0 && 'text-danger')}>{formatRupiah(sum(regular))}</span>
+            <span className={cn('shrink-0 text-base font-extrabold tabular-nums', sum(regular) < 0 && 'text-danger')}>{money(sum(regular))}</span>
           </span>
           {savings.length > 0 && (
             <span className="flex h-13 items-center gap-3">
               <SavingsIcon size={20} aria-hidden className="shrink-0 text-success" />
               <span className="flex-1 text-sm font-semibold text-muted-foreground">Tabungan</span>
-              <span className="shrink-0 text-base font-extrabold tabular-nums">{formatRupiah(sum(savings))}</span>
+              <span className="shrink-0 text-base font-extrabold tabular-nums">{money(sum(savings))}</span>
             </span>
           )}
         </span>
@@ -249,7 +272,7 @@ function WalletRow({ wallets }: { wallets: Wallets }) {
         <Sheet label="Rekening" onClose={() => setOpen(false)} header={<h2 className="text-xl font-extrabold">Rekening</h2>}>
           <WalletGroup title="Bisa dipakai" wallets={regular} total={sum(regular)} />
           {savings.length > 0 && <WalletGroup title="Tabungan" wallets={savings} total={sum(savings)} />}
-          <p className="px-1 text-sm text-muted-foreground tabular-nums">Total semua rekening {formatRupiah(sum(wallets))}</p>
+          <p className="px-1 text-sm text-muted-foreground tabular-nums">Total semua rekening {money(sum(wallets))}</p>
         </Sheet>
       )}
     </>
@@ -257,11 +280,12 @@ function WalletRow({ wallets }: { wallets: Wallets }) {
 }
 
 function WalletGroup({ title, wallets, total }: { title: string; wallets: Wallets; total: number }) {
+  const money = useMoneyFormatter()
   return (
     <section className="flex flex-col gap-2">
       <h3 className="flex justify-between px-1 text-xs font-bold tracking-wide text-muted-foreground uppercase">
         <span>{title}</span>
-        <span className="tabular-nums">{formatRupiah(total)}</span>
+        <span className="tabular-nums">{money(total)}</span>
       </h3>
       <ul className="m-0 flex list-none flex-col rounded-[14px] border border-border bg-surface p-0">
         {wallets.map((wallet) => (
@@ -270,7 +294,7 @@ function WalletGroup({ title, wallets, total }: { title: string; wallets: Wallet
               <span className="text-base font-bold">{wallet.name}</span>
               <span className="flex items-center gap-1">
                 <span className={cn('text-base font-extrabold tabular-nums', wallet.balance < 0 && 'text-danger')}>
-                  {formatRupiah(wallet.balance)}
+                  {money(wallet.balance)}
                 </span>
                 <NextIcon size={18} aria-hidden className="text-muted-foreground" />
               </span>

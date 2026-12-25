@@ -15,6 +15,8 @@ import {
   IconChevronLeft,
   IconChevronRight,
   IconDownload,
+  IconEye,
+  IconEyeOff,
   IconFlame,
   IconHome,
   IconInfoCircle,
@@ -62,6 +64,9 @@ export const icons = {
   /** Tarik untuk refresh. */
   refresh: IconRefresh,
   offline: IconWifiOff,
+  /** Tampilkan / sembunyikan nominal. */
+  show: IconEye,
+  hide: IconEyeOff,
   /** Slot pesan Beranda. */
   homeStatus: { safe: IconMoodSmile, receipt: IconReceipt, over: IconFlame },
 } as const
