@@ -5,6 +5,11 @@ export function formatRupiah(amount: number): string {
   return `Rp${rupiahNumber.format(amount)}`
 }
 
+/** "Rp4.200.000" → "Rp*******" (satu bintang per digit, titik dibuang). */
+export function maskRupiah(formatted: string): string {
+  return formatted.replace(/\./g, '').replace(/\d/g, '*')
+}
+
 /** "4.200.000" / "Rp 4.200.000" → 4200000. Kosong → 0. Selain digit diabaikan. */
 export function parseRupiahInput(value: string): number {
   const digits = value.replace(/\D/g, '')

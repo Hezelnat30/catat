@@ -1,6 +1,6 @@
 import { type PointerEvent, useId, useState } from 'react'
+import { useMoneyFormatter } from '@/hooks/use-amount-hidden'
 import { formatDayMonth, formatWeekdayDayMonth } from '@/lib/date'
-import { formatRupiah } from '@/lib/money'
 
 type Day = { date: string; amount: number }
 
@@ -70,6 +70,7 @@ function smoothPath(points: Point[]): string {
  */
 export function SpendingChart({ days, today }: { days: Day[]; today: string }) {
   const [active, setActive] = useState<number | null>(null)
+  const money = useMoneyFormatter()
   // id unik per instance: id gradient SVG bersifat global di dokumen.
   const gradientId = useId()
   const lastIndex = days.findIndex((d) => d.date === today)
@@ -109,13 +110,13 @@ export function SpendingChart({ days, today }: { days: Day[]; today: string }) {
           {active === null ? 'Paling boros' : formatWeekdayDayMonth(focusDay.date)}
           {active === null && ` · ${formatWeekdayDayMonth(focusDay.date)}`}
         </span>
-        <span className="shrink-0 font-extrabold tabular-nums">{formatRupiah(focusDay.amount)}</span>
+        <span className="shrink-0 font-extrabold tabular-nums">{money(focusDay.amount)}</span>
       </figcaption>
       <svg
         viewBox={`-4 0 ${WIDTH + 8} ${HEIGHT}`}
         className="h-28 w-full touch-pan-y overflow-visible"
         role="img"
-        aria-label={`Pengeluaran per hari. Tertinggi ${formatWeekdayDayMonth(peakDay.date)}, ${formatRupiah(peakDay.amount)}.`}
+        aria-label={`Pengeluaran per hari. Tertinggi ${formatWeekdayDayMonth(peakDay.date)}, ${money(peakDay.amount)}.`}
         onPointerDown={onPointer}
         onPointerMove={(event) => event.buttons > 0 || event.pointerType === 'mouse' ? onPointer(event) : undefined}
         onPointerLeave={() => setActive(null)}
@@ -148,7 +149,7 @@ export function SpendingChart({ days, today }: { days: Day[]; today: string }) {
             .map((d) => (
               <tr key={d.date}>
                 <th scope="row">{formatWeekdayDayMonth(d.date)}</th>
-                <td>{formatRupiah(d.amount)}</td>
+                <td>{money(d.amount)}</td>
               </tr>
             ))}
         </tbody>
