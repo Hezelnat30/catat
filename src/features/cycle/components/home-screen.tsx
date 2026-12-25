@@ -90,21 +90,22 @@ function BudgetCard({ totals, status, daysUntilPayday }: { totals: BudgetTotals;
     <section aria-label="Sisa anggaran" className="relative isolate overflow-hidden rounded-xl bg-primary p-5 text-on-brand">
       <span aria-hidden className="absolute -top-14 -right-10 -z-10 size-44 rounded-full border-18 border-on-brand/7" />
       <span aria-hidden className="absolute -top-2 right-12 -z-10 size-16 rounded-full border-10 border-on-brand/6" />
-      <p className="text-sm font-semibold text-on-brand/80">{totals.remaining < 0 ? 'Anggaran lewat' : 'Sisa anggaran bulan ini'}</p>
-      <div className="mt-1 flex items-center justify-between gap-2">
-        <p className="min-w-0 text-4xl font-extrabold tracking-display tabular-nums">
-          {hidden && <span className="sr-only">Nominal disembunyikan</span>}
-          <span aria-hidden={hidden}>{totals.remaining < 0 ? `−${money(-totals.remaining)}` : money(totals.remaining)}</span>
-        </p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-on-brand/80">{totals.remaining < 0 ? 'Anggaran lewat' : 'Sisa anggaran bulan ini'}</p>
+        {/* Margin negatif: area tap tetap 44px tanpa meninggikan baris label. */}
         <button
           type="button"
           onClick={toggleHidden}
           aria-label={hidden ? 'Tampilkan nominal' : 'Sembunyikan nominal'}
-          className="-mr-2 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-on-brand/80"
+          className="-my-3 -mr-2.5 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-on-brand/80"
         >
           <ToggleIcon size={22} aria-hidden />
         </button>
       </div>
+      <p className="mt-1 text-4xl font-extrabold tracking-display tabular-nums">
+        {hidden && <span className="sr-only">Nominal disembunyikan</span>}
+        <span aria-hidden={hidden}>{totals.remaining < 0 ? `−${money(-totals.remaining)}` : money(totals.remaining)}</span>
+      </p>
       <div className="mt-3 flex flex-col gap-2.5">
         <div className="h-1.5 overflow-hidden rounded-full bg-on-brand/20">
           <div className={cn('h-full rounded-full', BAR_COLOR[status])} style={{ width: `${(status === 'over' ? 1 : ratio) * 100}%` }} />
