@@ -64,8 +64,8 @@ export function HomeScreen({ cycleId }: { cycleId: string }) {
           <h2 id="home-spending" className="text-base font-extrabold">
             Pengeluaran harian
           </h2>
-          <Link to="/budget" className="text-sm font-bold text-primary">
-            Lihat anggaran
+          <Link to="/transactions" search={{ type: 'expense' }} className="text-sm font-bold text-primary">
+            Lihat transaksi
           </Link>
         </div>
         <SpendingChart days={data.dailySpend} today={today} />
