@@ -1,10 +1,8 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
-import { EmptyState } from '@/components/common'
-import { cn } from '@/lib/cn'
-import { formatJakartaTime, formatWeekdayDayMonth, toJakartaDate } from '@/lib/date'
-import { formatRupiah, formatSignedRupiah } from '@/lib/money'
+import { EmptyState, TransactionList } from '@/components/common'
+import { formatWeekdayDayMonth, toJakartaDate } from '@/lib/date'
+import { formatRupiah } from '@/lib/money'
 import { transactionsQueryOptions } from '../queries'
 import type { TransactionFilter } from '../server/get-transactions'
 import type { TransactionListItem } from '../types'
@@ -41,33 +39,21 @@ export function TransactionFeed({ filter, emptyTitle, emptyText }: { filter: Tra
               <span>{formatWeekdayDayMonth(group.date)}</span>
               {group.expenseTotal > 0 && <span className="tabular-nums">−{formatRupiah(group.expenseTotal)}</span>}
             </h2>
-            <ul className="m-0 flex list-none flex-col rounded-[14px] border border-border bg-surface p-0">
-              {group.items.map((item) => (
-                <li key={item.id} className="border-b border-border last:border-b-0">
-                  <Link
-                    to="/transactions/$transactionId"
-                    params={{ transactionId: item.id }}
-                    className="flex min-h-16 items-center justify-between gap-3 px-4 py-2.5"
-                  >
-                    <span className="flex min-w-0 flex-col">
-                      <span className="truncate text-base font-semibold">{item.title}</span>
-                      <span className="truncate text-sm text-muted-foreground">
-                        {[item.categoryName, item.walletLabel, formatJakartaTime(item.occurredAt)].filter(Boolean).join(' · ')}
-                      </span>
-                    </span>
-                    <span
-                      className={cn(
-                        'shrink-0 text-base font-bold tabular-nums',
-                        (item.type === 'transfer' || item.type === 'adjustment') && 'text-muted-foreground',
-                        item.type === 'income' && 'text-success',
-                      )}
-                    >
-                      {formatSignedRupiah(item.amount, item.type, item.direction)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <TransactionList
+              items={group.items.map((item) => {
+                const isTransfer = item.type === 'transfer'
+                return {
+                  id: item.id,
+                  type: item.type,
+                  direction: item.direction,
+                  title: item.title,
+                  subtitle: isTransfer ? item.walletLabel : (item.categoryName ?? 'Tanpa pos'),
+                  // Satu rekening = badge-nya cuma pengulangan. Transfer sudah menyebut dua rekeningnya.
+                  badge: isTransfer || filter.walletId ? undefined : item.walletLabel,
+                  amount: item.amount,
+                }
+              })}
+            />
           </section>
         ))
       )}

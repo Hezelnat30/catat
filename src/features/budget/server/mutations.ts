@@ -8,9 +8,11 @@ export type UpdateCategoryAndBudgetInput = {
   name: string
   amount: number
   forward: boolean
+  /** Kosong = jenis nggak berubah. */
+  kind?: 'fixed' | 'flexible'
 }
 
-/** Ubah nama pos dan anggarannya secara atomik (`update_category_and_budget`). */
+/** Ubah nama, jenis (Utama/Sekunder), dan anggaran pos secara atomik (`update_category_and_budget`). */
 export const updateCategoryAndBudget = createServerFn({ method: 'POST' })
   .validator((input: UpdateCategoryAndBudgetInput): UpdateCategoryAndBudgetInput => {
     const name = cleanText(input?.name, 40)
@@ -22,6 +24,7 @@ export const updateCategoryAndBudget = createServerFn({ method: 'POST' })
       name,
       amount: input.amount,
       forward: input.forward === true,
+      kind: input.kind === 'fixed' || input.kind === 'flexible' ? input.kind : undefined,
     }
   })
   .handler(async ({ data }) => {
@@ -31,6 +34,7 @@ export const updateCategoryAndBudget = createServerFn({ method: 'POST' })
       p_name: data.name,
       p_amount: data.amount,
       p_forward: data.forward,
+      p_kind: data.kind,
     })
     if (error) throw new Error(error.message)
   })
