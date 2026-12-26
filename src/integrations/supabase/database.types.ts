@@ -1110,6 +1110,7 @@ export type Database = {
           p_category_id: string
           p_cycle_id: string
           p_forward: boolean
+          p_kind?: string
           p_name: string
         }
         Returns: undefined
