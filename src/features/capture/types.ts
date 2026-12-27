@@ -8,7 +8,7 @@ export type CaptureRequest = {
   capturedAt: string | null
 }
 
-export type SourceApp = 'mybca' | 'blu' | 'unknown'
+export type SourceApp = 'mybca' | 'blu' | 'mandiri' | 'seabank' | 'jago' | 'unknown'
 
 /** Hasil parser struk (PRD bagian 8.2). */
 export type ParsedReceipt = {

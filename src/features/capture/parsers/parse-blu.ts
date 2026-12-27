@@ -1,5 +1,5 @@
 import type { ParsedReceipt } from '../types'
-import { cleanMerchant } from './merchant'
+import { cleanMerchant, LOCATION } from './merchant'
 import { findAmount, findIndonesianDateTime, normalizeRef, toLines, valueAfter } from './text'
 
 // OCR blu sering membaca QRIS sebagai GRIS.
@@ -9,8 +9,6 @@ const MERCHANT_SECTION_END = /^Tipe Transaksi/i
 const PROMO_LINE = /^(Tabung pembulatan|Buka blu\s*Genie)|^[x×✕]$/i
 // Promo yang belum dikenal: ada nominal uang atau berupa pertanyaan. Lebih baik kosong daripada salah.
 const SUSPICIOUS_MERCHANT = /\bR[pD]\s*\d|\?$/i
-// Baris lokasi di bawah nama merchant ("JAKARTA PUSAT", "Kota Jakarta Se"), kadang nempel di baris merchant.
-const LOCATION = /\b(KOTA|KAB(UPATEN)?\.?|JAKARTA|BANDUNG|BOGOR|DEPOK|TANGERANG|BEKASI|SURABAYA)\b.*$/i
 
 function findMerchant(lines: string[], amountLineIndex: number): string | null {
   for (const line of lines.slice(amountLineIndex + 1)) {

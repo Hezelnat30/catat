@@ -35,14 +35,15 @@ const NON_RECEIPT_SIGNALS = [
 ]
 
 /**
- * Penyaring screenshot non-struk untuk app yang belum dikenal parser (PRD bagian 3.5).
- * - App dikenal (myBCA, blu) selalu lolos: penandanya sudah spesifik.
+ * Penyaring screenshot non-struk (PRD bagian 3.5).
+ * - myBCA & blu selalu lolos: penandanya sudah spesifik. Bank lain cuma dikenali dari logo/rekening
+ *   sumber, yang juga muncul di layar beranda app-nya, jadi tetap disaring.
  * - Wajib ada nominal bermata uang. Home Screen & Play Store gratis berhenti di sini.
  * - Penanda kuat (berhasil / no. referensi) → lolos, kecuali layarnya penuh sinyal feed (iklan "Berhasil hemat Rp…").
  * - Penanda lemah (total / pembayaran / transfer) → butuh tanggal dan nyaris tanpa sinyal app lain.
  */
 export function hasReceiptEvidence(text: string, receipt: ParsedReceipt): boolean {
-  if (receipt.sourceApp !== 'unknown') return true
+  if (receipt.sourceApp === 'mybca' || receipt.sourceApp === 'blu') return true
   if (!CURRENCY_AMOUNT.test(text)) return false
 
   const uiSignals = NON_RECEIPT_SIGNALS.filter((pattern) => pattern.test(text)).length

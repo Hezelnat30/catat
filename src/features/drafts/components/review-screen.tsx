@@ -16,7 +16,13 @@ import { invalidateMoneyQueries } from '@/lib/query'
 import { reviewQueryOptions } from '../queries'
 import { discardDraft, saveDraft, saveTransferDraft, undoSaveDraft } from '../server/mutations'
 
-const SOURCE_APP_LABEL: Record<string, string> = { mybca: 'myBCA', blu: 'blu' }
+const SOURCE_APP_LABEL: Record<string, string> = {
+  mybca: 'myBCA',
+  blu: 'blu',
+  mandiri: 'Mandiri',
+  seabank: 'SeaBank',
+  jago: 'Jago',
+}
 const PrevIcon = icons.back
 const NextIcon = icons.next
 
