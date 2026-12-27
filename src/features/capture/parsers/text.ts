@@ -22,7 +22,7 @@ export function valueAfter(lines: string[], label: RegExp): string | null {
 export function multilineValueAfter(lines: string[], label: RegExp, stop: RegExp): string | null {
   const index = lines.findIndex((line) => label.test(line))
   if (index === -1) return null
-  const parts: string[] = []
+  const parts = [lines[index]!.replace(label, '').trim()].filter(Boolean)
   for (const line of lines.slice(index + 1)) {
     if (stop.test(line)) break
     parts.push(line)

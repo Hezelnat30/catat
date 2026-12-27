@@ -106,5 +106,44 @@ for (const sample of evidenceCases) {
   }
 }
 
+// Teks sintetis: watermark BCA yang kebaca OCR di sela detail struk myBCA.
+const QRIS_HEAD = 'BCA\nQRIS Payment Successful\n27 Dec 2026 10:38:47\nIDR 44,000.00\n'
+const merchantCases = [
+  {
+    label: 'myBCA: watermark sebelum merchant dua baris',
+    text: 'Payment to\nBCA\nMARIA LAUNDRY\nBUKIT DURI\nAcquirer\nBRI\nRRN\n268580573',
+    merchant: 'Maria Laundry Bukit Duri',
+    ref: '268580573',
+  },
+  {
+    label: 'myBCA: watermark di tengah merchant dan sebelum RRN',
+    text: 'Payment to\nWARUNG BU\nS BCA\nSRI JAYA\nAcquirer\nBRI\nRRN\nBCA\n268580573',
+    merchant: 'Warung Bu Sri Jaya',
+    ref: '268580573',
+  },
+  {
+    label: 'myBCA: merchant yang memang mengandung BCA',
+    text: 'Payment to\nKANTIN BCA\nAcquirer\nBCA\nRRN\n268580573',
+    merchant: 'Kantin BCA',
+    ref: '268580573',
+  },
+  {
+    label: 'myBCA: OCR per kolom, nama merchant jangan jadi ref',
+    text: 'Payment to\nAcquirer\nRRN\nTOKO ABADI\nBRI\n268580573',
+    merchant: null,
+    ref: null,
+  },
+]
+
+for (const sample of merchantCases) {
+  const { merchant, ref } = parseReceipt(QRIS_HEAD + sample.text)
+  if (merchant === sample.merchant && ref === sample.ref) {
+    console.log(`✓ ${sample.label}`)
+  } else {
+    mismatches += 1
+    console.log(`✗ ${sample.label}: dapat ${merchant} / ${ref}`)
+  }
+}
+
 console.log(mismatches === 0 ? '\nSemua cocok.' : `\n${mismatches} field beda.`)
 process.exitCode = mismatches === 0 ? 0 : 1
