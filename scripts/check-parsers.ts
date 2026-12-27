@@ -60,6 +60,16 @@ const evidenceCases = [
     expected: true,
   },
   {
+    label: 'SeaBank: bukti transaksi',
+    text: 'SeaBank\nBukti Transaksi\nRp 1.500.000\nNo. Transaksi\n20251212000000000001\nWaktu Transaksi\n12 Des 2025, 10:15',
+    expected: true,
+  },
+  {
+    label: 'Livin: beranda app',
+    text: "livin' by mandiri\nTabungan\nRp 5.250.000\nTransfer Rupiah\nBayar\nTop Up\nQRIS",
+    expected: false,
+  },
+  {
     label: 'non-receipt screenshot text',
     text: 'Home\nMessages\nCuaca cerah\n10:45',
     expected: false,
@@ -142,6 +152,94 @@ for (const sample of merchantCases) {
   } else {
     mismatches += 1
     console.log(`✗ ${sample.label}: dapat ${merchant} / ${ref}`)
+  }
+}
+
+// Teks sintetis bank lain. Susunan label Livin & SeaBank mengikuti struk transfer asli yang dipublikasikan,
+// tapi urutan baris OCR-nya belum dari Shortcut. Kasus berlabel "perkiraan" layout-nya belum ada contoh asli.
+// Ganti dengan fixture begitu ada OCR asli.
+const SEABANK_TRANSFER =
+  'SeaBank\nBukti Transaksi\nRp 1.500.000\nDari\nN65\nNAMA PENGIRIM\nSeaBank: ********1111\nKe\nBUDI SANTOSO\nSeaBank: ********2222\nJumlah Transfer\nRp 1.500.000\nBiaya Transfer\nGRATIS\nJumlah Total\nRp 1.500.000\nNo. Transaksi\n20251212000000000001\nMetode Transaksi\nRealtime Online\nWaktu Transaksi\n12 Des 2025, 10:15'
+const LIVIN_TRANSFER =
+  "09.41\nlivin'\nby mandiri\nTransfer Rupiah\nTransfer Berhasil!\n01 Sep 2025 • 10:20:30 WIB\nPenerima\nBUDI SANTOSO\nBank Central Asia - ••••1234\nDetail Transaksi\nNominal Transfer\nRp 130.000\nMetode Transfer\nBI Fast\nNo. Referensi\nBI Fast\n20250901BMRIIDJA010O01\n12345678\nTujuan Transaksi\nPembelian\nBiaya Transaksi\nRp 2.500\nTotal Transaksi\nRp 132.500\nRekening Sumber\nNAMA PENGIRIM\nBank Mandiri - ••••9876\nKeterangan Transaksi\n-"
+const bankCases: { label: string; text: string; expected: Record<string, unknown> }[] = [
+  {
+    label: 'SeaBank transfer',
+    text: SEABANK_TRANSFER,
+    expected: {
+      sourceApp: 'seabank', kind: 'transfer', amount: 1500000, merchant: 'Budi Santoso',
+      occurredAt: '2025-12-12T10:15:00+07:00', ref: '20251212000000000001',
+      transfer: { toLast4: '2222', toBank: 'SeaBank' },
+    },
+  },
+  {
+    label: 'Livin transfer: nominal tanpa biaya admin, ref dua baris',
+    text: LIVIN_TRANSFER,
+    expected: {
+      sourceApp: 'mandiri', kind: 'transfer', amount: 130000, merchant: 'Budi Santoso',
+      occurredAt: '2025-09-01T10:20:30+07:00', ref: '20250901BMRIIDJA010O0112345678',
+      transfer: { toLast4: '1234', toBank: 'Bank Central Asia' },
+    },
+  },
+  {
+    label: 'Livin transfer: logo nggak kebaca, ref kepotong dibuang',
+    text: LIVIN_TRANSFER.replace("livin'\nby mandiri\n", '').replace('010O01\n12345678', ''),
+    expected: { sourceApp: 'mandiri', amount: 130000, ref: null },
+  },
+  {
+    label: 'Livin ke SeaBank tetap Mandiri',
+    text: LIVIN_TRANSFER.replace('Bank Central Asia', 'SeaBank'),
+    expected: { sourceApp: 'mandiri', transfer: { toLast4: '1234', toBank: 'SeaBank' } },
+  },
+  {
+    label: 'Livin QRIS (perkiraan): merchant dua baris + lokasi',
+    text: "livin' by mandiri\nPembayaran Berhasil!\n23 Des 2026 • 10:12:33 WIB\nPenerima\nKEDAI KOPI TETANGGA\nTOTAL BUAH SEGAR\nJAKARTA SELATAN\nNominal Pembayaran\nRp 25.000\nTotal Pembayaran\nRp 27.000\nMetode Pembayaran\nQRIS\nNo. Referensi\n2612231234567890",
+    expected: {
+      sourceApp: 'mandiri', kind: 'expense', amount: 27000, merchant: 'Kedai Kopi Tetangga Total Buah Segar',
+      occurredAt: '2026-12-23T10:12:33+07:00', ref: '2612231234567890',
+    },
+  },
+  {
+    label: 'Jago QRIS (perkiraan)',
+    text: 'Jago\nPembayaran berhasil\nRp50,000\nMerchant\nWARUNG BU SRI\nTanggal\n1 Jun 2026 08:05\nID Transaksi\nQR12345678901',
+    expected: {
+      sourceApp: 'jago', kind: 'expense', amount: 50000, merchant: 'Warung Bu Sri',
+      occurredAt: '2026-06-01T08:05:00+07:00', ref: 'QR12345678901',
+    },
+  },
+  {
+    label: 'bank belum dikenal: nilai sebaris label',
+    text: 'BRImo\nTransaksi Berhasil\n27 Okt 2026 16:45 WIB\nPENERIMA\nBUDI SANTOSO\nBRI 0456-01-112233-53-8\nBIAYA ADMIN : Rp 0\nTOTAL TRANSAKSI : Rp 1.200.000\nNO. REFERENSI : 882010481928',
+    expected: {
+      sourceApp: 'unknown', amount: 1200000, merchant: 'Budi Santoso',
+      occurredAt: '2026-10-27T16:45:00+07:00', ref: '882010481928',
+    },
+  },
+  {
+    label: 'app nggak dikenal dengan banyak nominal: jangan ditebak',
+    text: 'Pesanan berhasil\nBarang A\nRp 10.000\nBarang B\nRp 20.000',
+    expected: { sourceApp: 'unknown', amount: null },
+  },
+  {
+    label: 'OCR per kolom: merchant kosong, bukan label lain',
+    text: 'SeaBank\nBukti Transaksi\nRp 75.000\nDari\nKe\nJumlah Transfer\nNo. Transaksi\nWaktu Transaksi\nNAMA PENGIRIM\nBUDI SANTOSO\nRp 75.000\n20251212000000000001\n12 Des 2025, 10:15',
+    expected: { sourceApp: 'seabank', amount: 75000, merchant: null },
+  },
+]
+
+for (const sample of bankCases) {
+  const receipt: Record<string, unknown> = { ...parseReceipt(sample.text) }
+  const diffs = Object.entries(sample.expected).filter(
+    ([key, value]) => JSON.stringify(receipt[key]) !== JSON.stringify(value),
+  )
+  if (diffs.length === 0) {
+    console.log(`✓ ${sample.label}`)
+    continue
+  }
+  mismatches += diffs.length
+  console.log(`✗ ${sample.label}`)
+  for (const [key, value] of diffs) {
+    console.log(`  ${key}: dapat ${JSON.stringify(receipt[key])}, harusnya ${JSON.stringify(value)}`)
   }
 }
 

@@ -1,6 +1,6 @@
 import '@tanstack/react-start/server-only'
 import type { getSupabaseAdminClient } from '@/integrations/supabase/admin'
-import { toMerchantKey } from '../parsers'
+import { findBankCode, toMerchantKey } from '../parsers'
 import type { ParsedReceipt } from '../types'
 
 type AdminClient = ReturnType<typeof getSupabaseAdminClient>
@@ -19,25 +19,23 @@ const KEYWORD_CATEGORIES: [RegExp, string][] = [
   [/\bPLN\b/, 'listrik'],
 ]
 const APP_CATEGORIES: Record<string, string> = { 'makanan & minuman': 'makan' }
+
 /**
  * Nama bank tujuan di struk → kode bank (`banks.code`). Dipakai buat menebak transfer ke
- * rekening sendiri tanpa menanyakan nomor rekening. Cuma saran: transfer ke rekening blu orang
- * lain ikut ketebak transfer, dan dikoreksi di Review draft.
+ * rekening sendiri tanpa menanyakan nomor rekening. Cuma saran: transfer ke rekening orang
+ * lain di bank yang sama ikut ketebak transfer, dan dikoreksi di Review draft.
  */
-const BENEFICIARY_BANK_CODES: [RegExp, string][] = [
-  [/\bBLU\b/i, 'blu'],
-  [/^(BCA|BANK CENTRAL ASIA)$/i, 'bca'],
-]
-
-/** Nama bank tujuan di struk → kode bank, atau `undefined` kalau nggak dikenal. */
 export function toBeneficiaryBankCode(toBank: string | null | undefined): string | undefined {
-  return toBank ? BENEFICIARY_BANK_CODES.find(([pattern]) => pattern.test(toBank.trim()))?.[1] : undefined
+  return toBank ? findBankCode(toBank) : undefined
 }
 
 /** App sumber struk → kode bank rekening sumber. */
 const SOURCE_BANK_CODES: Record<ParsedReceipt['sourceApp'], string | null> = {
   mybca: 'bca',
   blu: 'blu',
+  mandiri: 'mandiri',
+  seabank: 'seabank',
+  jago: 'jago',
   unknown: null,
 }
 

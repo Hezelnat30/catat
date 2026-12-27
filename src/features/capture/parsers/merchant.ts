@@ -12,6 +12,14 @@ export function toTitleCase(value: string): string {
     .join(' ')
 }
 
+// Baris lokasi di bawah nama merchant ("JAKARTA PUSAT", "Kota Jakarta Se"), kadang nempel di baris merchant.
+export const LOCATION = /\b(KOTA|KAB(UPATEN)?\.?|JAKARTA|BANDUNG|BOGOR|DEPOK|TANGERANG|BEKASI|SURABAYA)\b.*$/i
+
+/** Seluruh baris isinya lokasi, bukan nama merchant yang mengandung nama kota. */
+export function isLocationLine(line: string): boolean {
+  return line.search(LOCATION) === 0
+}
+
 /** Kunci ingatan merchant (PRD bagian 3.7): uppercase, spasi tunggal, angka cabang di akhir dibuang. */
 export function toMerchantKey(merchant: string): string {
   return merchant

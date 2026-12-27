@@ -53,7 +53,14 @@ const responses = {
   ignored: () => reply(200, { status: 'ignored', title: 'Bukan struk', body: 'Screenshot nggak masuk draft.' }),
 }
 
-const APP_LABELS: Record<ParsedReceipt['sourceApp'], string> = { mybca: 'BCA', blu: 'blu', unknown: '' }
+const APP_LABELS: Record<ParsedReceipt['sourceApp'], string> = {
+  mybca: 'BCA',
+  blu: 'blu',
+  mandiri: 'Mandiri',
+  seabank: 'SeaBank',
+  jago: 'Jago',
+  unknown: '',
+}
 
 /** Contoh: "−Rp38.400 · Happynest Laundry" / "Masuk draft · BCA · saran pos Laundry". */
 function draftNotification({ receipt, categoryName }: Suggestion, parseStatus: ParseStatus): CaptureResponseBody {
